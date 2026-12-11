@@ -61,6 +61,15 @@ final class FoundationTest extends KernelTestCase
         self::assertNull($this->db->fetchOne('SELECT tempo.current_person_id()'));
     }
 
+    public function testTodayIsTheGermanDay(): void
+    {
+        self::assertSame('Europe/Berlin', $this->db->fetchOne('SHOW TIME ZONE'));
+        $berlin = new \DateTimeImmutable('now', new \DateTimeZone('Europe/Berlin'));
+        self::assertSame($berlin->format('Y-m-d'), $this->db->fetchOne('SELECT current_date::text'));
+        // A moment just after midnight in Germany (still the day before in UTC) belongs to the German day
+        self::assertSame('2026-12-12', $this->db->fetchOne("SELECT ('2026-12-11 23:30:00+00'::timestamptz)::date::text"));
+    }
+
     public function testContextIsAppliedToAConnectionOpenedLater(): void
     {
         $this->db->close();

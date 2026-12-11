@@ -11,6 +11,9 @@ use Doctrine\DBAL\ParameterType;
 
 final class RequestContextDriver extends AbstractDriverMiddleware
 {
+    /** Same as date.timezone of PHP (docker/php/myPhp.ini) */
+    public const TIME_ZONE = 'Europe/Berlin';
+
     public function __construct(Driver $driver, private readonly RequestContext $context)
     {
         parent::__construct($driver);
@@ -19,6 +22,9 @@ final class RequestContextDriver extends AbstractDriverMiddleware
     public function connect(#[\SensitiveParameter] array $params): Connection
     {
         $connection = parent::connect($params);
+        // "Today" in the database (current_date, valid_from/valid_to, the working day) is the German day, not the UTC
+        // day; timestamptz values are stored in UTC either way (tempo-d3x)
+        $connection->exec("SET TIME ZONE '".self::TIME_ZONE."'");
         foreach ($this->context->statements() as [$sql, $values]) {
             $statement = $connection->prepare($sql);
             foreach ($values as $index => $value) {

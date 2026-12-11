@@ -33,6 +33,9 @@ Gesetzt **nur zentral** in `api/src/System/Infrastructure` (nie verstreut im Cod
 
 Ablauf einer Anfrage unter `/api`:
 
+0. Jede Verbindung (Anfrage, Konsole, Tests): `SET TIME ZONE 'Europe/Berlin'` (`RequestContextDriver`). Damit sind
+   `current_date` und `timestamptz::date` der **deutsche** Tag, auch zwischen 0 und 1 bzw. 2 Uhr (`tempo-d3x`).
+   Gespeichert wird `timestamptz` weiter in UTC; nur Ausgaben als Text tragen den Versatz `+01:00`/`+02:00`.
 1. `DatabaseSessionListener::activate` (vor der Firewall): `SET ROLE tempo_app`, Kanal aus dem Pfad. Auch die Anmeldung
    läuft also ohne Besitzerrechte.
 2. Die Firewall meldet an (Geräte-Cookie oder Office-Sitzung).
