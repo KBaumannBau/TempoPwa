@@ -39,7 +39,8 @@ final class DeviceCookieAuthenticator extends AbstractAuthenticator implements A
 
     public function supports(Request $request): ?bool
     {
-        return $this->cookies->deviceToken($request) !== null;
+        // Office operations are authenticated by the office session only (OfficeSessionAuthenticator)
+        return !OfficeSessionAuthenticator::isOfficePath($request) && $this->cookies->deviceToken($request) !== null;
     }
 
     public function authenticate(Request $request): Passport

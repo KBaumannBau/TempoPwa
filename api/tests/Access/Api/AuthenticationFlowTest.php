@@ -31,7 +31,7 @@ final class AuthenticationFlowTest extends ApiTestCase
         $container = static::getContainer();
         /** @var Connection $db */
         $db = $container->get(Connection::class);
-        $db->executeStatement('TRUNCATE tempo.device, tempo.invitation, tempo.account, tempo.person_role, tempo.person CASCADE');
+        $db->executeStatement('TRUNCATE tempo.office_session, tempo.device, tempo.invitation, tempo.account, tempo.person_role, tempo.person CASCADE');
         $db->insert('tempo.person', ['id' => self::PERSON, 'personnel_number' => '1001', 'first_name' => 'Stefan', 'last_name' => 'Maurer', 'employment_type' => 'wage_earner']);
         $db->insert('tempo.person_role', ['person_id' => self::PERSON, 'role' => 'skilled_worker']);
         $container->get(AccountRepository::class)->add(Account::invite(self::PERSON, Username::fromString('1001'), Language::German, new \DateTimeImmutable()));

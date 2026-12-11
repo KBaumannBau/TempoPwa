@@ -178,7 +178,7 @@ Ein Repo, kein Git-Submodule. API und PWA ändern sich gemeinsam in einem Commit
 - Die PC-Seiten aus TempoVibe (`#/pc/…`, dort „Desktop-Version“ in derselben App) sind eine **eigene App**:
   `office/`, ausgeliefert unter `/office/` (gleicher Origin, Vite `base: '/office/'`, Router-`basename`).
 - Kein Service Worker, kein Offline, nur deutsch. Die PWA schließt `/office/` aus ihrem `navigateFallback` aus.
-- Anmeldung über dieselbe API (`/api/auth/*`). Stand: nur der Anmeldebildschirm (`office/src/screens/Login.tsx`).
+- Anmeldung über die Office-Operationen der API (`/api/office/auth/*`, ADR 0005). Stand: nur der Anmeldebildschirm (`office/src/screens/Login.tsx`).
 - `docker compose exec office npm run build` muss fehlerfrei durchlaufen.
 - Der Zustand aus `store.tsx` (localStorage) wird durch API-Aufrufe ersetzt. Kein localStorage für Fachdaten.
 - `npm run build` (Typecheck und Build) muss fehlerfrei durchlaufen.
@@ -274,6 +274,10 @@ Konten in der eigenen Datenbank.
 - **Umgesetzt** (Kontext `api/src/Access`, PWA `pwa/src/auth`): `POST /api/auth/login`, `POST /api/auth/password`,
   `GET /api/auth/me`, `POST /api/auth/logout`; Geräte-Token im HttpOnly-Cookie `tempo_device` statt JWT (ADR 0004).
   Konzept, Fehlercodes und Offline-Anmeldung: `docs/pwa/authentication.md`.
+- **Office** (ADR 0005): ein Konto, dasselbe Passwort, aber eigene Office-Sitzung `POST /api/office/auth/login`,
+  `GET /api/office/auth/me`, `POST /api/office/auth/logout` (Cookie `tempo_office`, Pfad `/api/office`, 30 Min. Leerlauf,
+  höchstens 10 Std.). Eine Office-Anmeldung meldet das Handy nicht ab. Netzsperre für das Office ist Sache der
+  Infrastruktur, nicht der App. Offen: E-Mail, 2. Faktor (TOTP), nur Büro-Rollen.
 - Erste Anmeldung nur online; danach öffnet die PWA eine gesperrte App auch offline über einen Tresor
   (PBKDF2 + AES-GCM, `pwa/src/auth/vault.ts`). Server zuerst: Ist er erreichbar, entscheidet er.
 - Bis es die Büro-Bildschirme gibt: `bin/console tempo:access:create-person` und `bin/console tempo:access:issue-letter`.

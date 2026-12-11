@@ -2,18 +2,19 @@
 // Model: TempoVibe src/screens/pc/Login.tsx (PcLogin). The demo buttons ("Demo – anmelden als …") are demo only
 // and not taken over. The server decides and locks after 5 failed attempts (LoginThrottle).
 //
-// Open (docs/porting-status.md): sign-in with the e-mail address, second factor, reset link by e-mail,
-// automatic sign-out after inactivity, start page per role.
+// Office session (ADR 0005): same password as on the phone, the phone stays signed in; the server ends the session
+// after 30 minutes without a request. Open: sign-in with the e-mail address, second factor, reset link by e-mail,
+// start page per role.
 
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { Logo } from '../components/Logo';
 import { Footer } from '../components/Footer';
-import { authApi, rejectionText, roleText, type Account } from '../auth/api';
+import { authApi, rejectionText, roleText, type OfficeSession } from '../auth/api';
 
 type State =
   | { kind: 'checking' }
-  | { kind: 'signed_out' }
-  | { kind: 'signed_in'; account: Account };
+  | { kind: 'signed_out'; notice?: string }
+  | { kind: 'signed_in'; session: OfficeSession };
 
 export function Login() {
   const [state, setState] = useState<State>({ kind: 'checking' });
@@ -22,7 +23,11 @@ export function Login() {
   // Already signed in on this computer?
   useEffect(() => {
     let active = true;
-    void authApi.me().then((r) => active && setState(r.kind === 'ok' ? { kind: 'signed_in', account: r.data } : { kind: 'signed_out' }));
+    void authApi.me().then((r) => {
+      if (!active) return;
+      if (r.kind === 'ok') setState({ kind: 'signed_in', session: r.data });
+      else setState({ kind: 'signed_out', notice: r.kind === 'rejected' && r.rejection.code === 'office_session_expired' ? rejectionText(r.rejection).text : undefined });
+    });
     return () => { active = false; };
   }, []);
 
@@ -35,20 +40,20 @@ export function Login() {
       </aside>
       <main>
         {state.kind === 'checking' && <section className="card"><p className="text" role="status">Einen Moment …</p></section>}
-        {state.kind === 'signed_out' && <LoginForm onSignedIn={(account) => setState({ kind: 'signed_in', account })} />}
-        {state.kind === 'signed_in' && <SignedIn account={state.account} onSignedOut={() => setState({ kind: 'signed_out' })} />}
+        {state.kind === 'signed_out' && <LoginForm notice={state.notice} onSignedIn={(session) => setState({ kind: 'signed_in', session })} />}
+        {state.kind === 'signed_in' && <SignedIn session={state.session} onSignedOut={(notice) => setState({ kind: 'signed_out', notice })} />}
         <Footer />
       </main>
     </div>
   );
 }
 
-function LoginForm({ onSignedIn }: { onSignedIn: (account: Account) => void }) {
+function LoginForm({ notice, onSignedIn }: { notice?: string; onSignedIn: (session: OfficeSession) => void }) {
   const passwordId = useId();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [visible, setVisible] = useState(false);
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState(notice ?? '');
   const [blocked, setBlocked] = useState(false);
   const [busy, setBusy] = useState(false);
   const [forgotten, setForgotten] = useState(false);
@@ -62,12 +67,8 @@ function LoginForm({ onSignedIn }: { onSignedIn: (account: Account) => void }) {
     setMessage('');
     try {
       const result = await authApi.login(username, password);
-      if (result.kind === 'ok') {
-        if (result.data.passwordChangeRequired) {
-          setMessage('Mit dem Einmal-Passwort aus dem Brief geht die erste Anmeldung nur in der App auf dem Handy. Dort legst du dein eigenes Passwort fest, danach geht es auch hier.');
-          setPassword('');
-        } else onSignedIn(result.data.account);
-      } else if (result.kind === 'rejected') {
+      if (result.kind === 'ok') onSignedIn(result.data);
+      else if (result.kind === 'rejected') {
         const { text, blocked: isBlocked } = rejectionText(result.rejection);
         setMessage(text);
         setBlocked(!!isBlocked);
@@ -113,8 +114,22 @@ function LoginForm({ onSignedIn }: { onSignedIn: (account: Account) => void }) {
   );
 }
 
-function SignedIn({ account, onSignedOut }: { account: Account; onSignedOut: () => void }) {
+function SignedIn({ session, onSignedOut }: { session: OfficeSession; onSignedOut: (notice?: string) => void }) {
+  const { account } = session;
   const [message, setMessage] = useState('');
+
+  // The server ends the session after the idle timeout; at that moment ask it and show the sign-in again.
+  // Every request moves the end, so a later endsAt from the server wins.
+  useEffect(() => {
+    const wait = Math.max(0, new Date(session.endsAt).getTime() - Date.now()) + 1000;
+    const timer = window.setTimeout(() => {
+      void authApi.me().then((r) => {
+        if (r.kind === 'rejected') onSignedOut(rejectionText(r.rejection.code === 'unauthenticated' ? { code: 'office_session_expired' } : r.rejection).text);
+      });
+    }, wait);
+    return () => window.clearTimeout(timer);
+  }, [session.endsAt, onSignedOut]);
+
   const signOut = async () => {
     const result = await authApi.logout();
     if (result.kind === 'unreachable') return setMessage('Der Server ist nicht erreichbar. Abmelden geht nur mit Verbindung.');

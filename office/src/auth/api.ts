@@ -1,11 +1,13 @@
-// Calls of the authentication API for the office (contract: docs/pwa/authentication.md, section 5; live in /api/docs).
-// Same operations as the phone app. The credential is the HttpOnly cookie of the API; the app never sees it.
+// Calls of the office authentication API (ADR 0005; live in /api/docs, tag "Office authentication").
+// Same account and password as on the phone, but an own short office session (cookie tempo_office): signing in
+// here never signs out the phone. The credential is an HttpOnly cookie; the app never sees it.
 
 import type { components } from '../api/generated/schema';
 
 type Schemas = components['schemas'];
 
 export type Account = Schemas['AccountView'];
+export type OfficeSession = Schemas['OfficeAuth.OfficeSessionView'];
 
 const baseUrl = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '');
 const TIMEOUT_MS = 8000;
@@ -20,6 +22,8 @@ export type Rejection =
   | { code: 'password_policy_violated'; detail: string }
   | { code: 'device_signed_out' }
   | { code: 'unauthenticated' }
+  | { code: 'office_session_expired' }
+  | { code: 'register_on_phone' }
   | { code: 'unknown'; detail: string };
 
 export type ApiResult<T> =
@@ -31,6 +35,7 @@ export type ApiResult<T> =
 const KNOWN_CODES = new Set<Rejection['code']>([
   'invalid_credentials', 'temporarily_locked', 'account_locked', 'one_time_password_expired',
   'registration_expired', 'password_policy_violated', 'device_signed_out', 'unauthenticated',
+  'office_session_expired', 'register_on_phone',
 ]);
 
 async function call<T>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<ApiResult<T>> {
@@ -56,17 +61,11 @@ async function call<T>(method: 'GET' | 'POST', path: string, body?: unknown): Pr
   return { kind: 'rejected', rejection: { code: 'unknown', detail: problem.detail ?? `HTTP ${response.status}` } };
 }
 
-/** Short name of the computer for the device list */
-function deviceLabel(): string {
-  const ua = navigator.userAgent;
-  return /Windows/.test(ua) ? 'Windows-PC (Büro)' : /Mac OS/.test(ua) ? 'Mac (Büro)' : 'Browser (Büro)';
-}
-
 export const authApi = {
   login: (username: string, password: string) =>
-    call<Schemas['Login']>('POST', '/api/auth/login', { username, password, language: 'de', deviceLabel: deviceLabel() } satisfies Schemas['Login.LoginRequest']),
-  me: () => call<Account>('GET', '/api/auth/me'),
-  logout: () => call<undefined>('POST', '/api/auth/logout'),
+    call<OfficeSession>('POST', '/api/office/auth/login', { username, password } satisfies Schemas['OfficeAuth.OfficeLoginRequest']),
+  me: () => call<OfficeSession>('GET', '/api/office/auth/me'),
+  logout: () => call<undefined>('POST', '/api/office/auth/logout'),
 };
 
 const clockTime = (d: Date) => d.toLocaleTimeString('de', { hour: '2-digit', minute: '2-digit' });
@@ -81,6 +80,8 @@ export function rejectionText(rejection: Rejection): { text: string; blocked?: b
     case 'temporarily_locked': return { text: `Zu viele falsche Versuche. Die Anmeldung ist gesperrt bis ${clockTime(new Date(rejection.lockedUntil))} Uhr.`, blocked: true };
     case 'account_locked': return { text: 'Dein Zugang ist gesperrt. Bitte wende dich an den Administrator.' };
     case 'one_time_password_expired': return { text: 'Das Einmal-Passwort ist abgelaufen. Bitte einen neuen Brief anfordern.' };
+    case 'register_on_phone': return { text: 'Mit dem Einmal-Passwort aus dem Brief geht die erste Anmeldung nur in der App auf dem Handy. Dort legst du dein eigenes Passwort fest, danach geht es auch hier.' };
+    case 'office_session_expired': return { text: 'Du warst 30 Minuten nicht aktiv und wurdest abgemeldet. Bitte melde dich neu an.' };
     default: return { text: 'Die Anmeldung hat nicht geklappt. Bitte später noch einmal versuchen.' };
   }
 }

@@ -135,6 +135,13 @@ die registrierbare Domain ist also `p-yt27xz.project.space`. Darum sendet der Br
 Nötig sind CORS mit `allow_credentials` (vorhanden) und `expose_headers` für `Date` und `Retry-After` (ergänzt).
 Lokal bleibt es bei einem Origin mit Pfad `/api` (ADR 0001); ein eigener Port brächte nur CORS ohne Nutzen.
 
+**Office (ADR 0005):** Das Office nutzt dasselbe Konto und Passwort, aber eigene Operationen
+`POST /api/office/auth/login`, `GET /api/office/auth/me`, `POST /api/office/auth/logout` mit dem Sitzungs-Cookie
+`tempo_office` (Pfad `/api/office`, 30 Minuten Leerlauf, höchstens 10 Stunden, Tabelle `tempo.office_session`).
+Eine Office-Anmeldung legt **kein** Gerät an und meldet das Handy nicht ab. Unter `/api/office/…` gilt nur
+`tempo_office`, sonst nur `tempo_device`. Zusätzliche Codes: `office_session_expired` (401), `register_on_phone`
+(403, Einmal-Passwort im Office).
+
 **Weitere Regeln:** ein aktives Gerät je Person (Exclusion-Constraint, beim Commit geprüft); Antwortzeit bei
 unbekanntem Benutzer wie bei falschem Passwort; 30 Versuche je Client und 15 Minuten (`CacheLoginThrottle`, später
 gegen `symfony/rate-limiter` tauschbar; Paket ließ sich hier nicht installieren); ein neuer Brief macht ältere Briefe
@@ -146,6 +153,59 @@ und das bisherige Passwort ungültig.
 docker compose exec php bin/console tempo:access:create-person 1001 Stefan Maurer --role=skilled_worker
 docker compose exec php bin/console tempo:access:issue-letter 1001
 ```
+
+### Wie der Nachweis funktioniert: opaker Token, Sitzung in der Datenbank
+
+Handy und Office weisen sich gleich aus, nur mit anderen Fristen. Fachbegriff: **opaker Token** (engl. *opaque
+token*) oder **serverseitige Sitzung**. So arbeiten zum Beispiel GitHub und die meisten Banking-Apps.
+
+**So läuft es ab**
+
+1. Nach der Anmeldung erzeugt der Server einen zufälligen Wert: `<id>.<32 Byte Zufall>`. Der Wert sagt selbst
+   nichts aus (deshalb „opak“), anders als ein JWT, in dem Person, Rolle und Ablauf stehen.
+2. In der Datenbank steht nur der **SHA-256-Hash** des Zufallsteils (`tempo.device.key_hash` bzw.
+   `tempo.office_session.key_hash`). Wer die Datenbank liest, kann sich damit nicht anmelden.
+3. Der Wert geht als **HttpOnly-Cookie** an den Browser: `tempo_device` (Handy) bzw. `tempo_office` (Office).
+   JavaScript kann ihn nicht lesen, auch die App selbst nicht.
+4. Bei **jeder Anfrage** schickt der Browser das Cookie mit. Der Server sucht die Zeile über die id
+   (Primärschlüssel, eine indizierte Abfrage), vergleicht den Hash und prüft Status und Ablauf.
+
+**Warum das trotzdem „stateless“ im Sinne von REST ist**
+
+Der Server hält zwischen zwei Anfragen nichts im Speicher (keine PHP-Session, `stateless: true` in der Firewall).
+Jede Anfrage bringt ihre Berechtigung selbst mit. Der Zustand liegt in der Datenbank, wie alle anderen Daten auch.
+Darum kann jeder PHP-Prozess jede Anfrage beantworten, und ein Neustart meldet niemanden ab.
+
+**Fristen**
+
+| | Handy (`tempo_device`, `tempo.device`) | Office (`tempo_office`, `tempo.office_session`) |
+|---|---|---|
+| Gültigkeit | 400 Tage, bei Nutzung erneuert (gleitend) | 30 Minuten ohne Anfrage, höchstens 10 Stunden |
+| Cookie | mit Ablaufdatum, Pfad `/api` | Sitzungs-Cookie ohne Ablaufdatum (weg beim Schließen des Browsers), Pfad `/api/office` |
+| Wie viele | ein aktives Gerät je Person | mehrere PCs gleichzeitig |
+| Ende | Abmelden, neues Handy, Büro sperrt das Gerät | Abmelden, Leerlauf, Höchstdauer, Konto gesperrt |
+
+Beide lassen sich **sofort widerrufen**: Steht in der Zeile `signed_out` bzw. `ended_at`, scheitert schon die nächste
+Anfrage.
+
+**Vorteile gegenüber JWT**
+
+- **Sofortige Sperre.** Ein JWT gilt bis zu seinem Ablauf weiter, auch wenn das Handy gestohlen ist. Dagegen
+  bräuchte es eine Sperrliste oder kurze Laufzeiten mit Refresh-Token, also doch wieder eine Datenbankabfrage.
+- **Schutz vor XSS.** Der Wert liegt nur im HttpOnly-Cookie, nicht im localStorage. Ein eingeschleustes Skript kann
+  ihn nicht stehlen.
+- **Einfach.** Kein Signaturschlüssel, kein zusätzliches Paket, keine Uhrabweichung zwischen Servern.
+- **Leerlauf-Abmeldung im Office.** Eine Sitzung, die nach 30 Minuten ohne Nutzung endet, geht mit einem JWT
+  nicht ohne Serverzustand.
+
+**Der Preis**
+
+- Je Anfrage ein Lesezugriff auf die Datenbank (Primärschlüssel, Mikrosekunden). Geschrieben wird höchstens alle
+  5 Minuten (Handy, `last_seen_at`) bzw. jede Minute (Office, `last_activity_at`).
+- Fremde Dienste können den Wert nicht selbst prüfen. Brauchen später andere Systeme Zugriff (z. B. die
+  Lohnbuchhaltung per Schnittstelle), bekommen sie eigene Zugänge (ADR 0004).
+
+Entscheidungen dazu: ADR 0004 (Geräte-Token statt JWT), ADR 0005 (Office-Sitzung).
 
 ## 6. Mehrsprachigkeit
 

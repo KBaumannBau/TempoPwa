@@ -58,4 +58,14 @@ final class LoginRejected extends \DomainException
     {
         return new self(RejectionReason::DeviceSignedOut, 'Es wurde von dir oder von der Lohnbuchhaltung abgemeldet. Von hier kann nichts mehr gesendet werden.');
     }
+
+    public static function officeSessionExpired(): self
+    {
+        return new self(RejectionReason::OfficeSessionExpired, 'Die Sitzung ist abgelaufen. Bitte melde dich neu an.');
+    }
+
+    public static function registerOnPhone(): self
+    {
+        return new self(RejectionReason::RegisterOnPhone, 'Mit dem Einmal-Passwort aus dem Brief geht die erste Anmeldung nur in der App auf dem Handy.');
+    }
 }

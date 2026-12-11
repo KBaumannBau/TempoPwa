@@ -3,4 +3,9 @@ doctrine_migrations:
         # namespace is arbitrary but should be different from App\Migrations
         # as migrations classes should NOT be autoloaded
         'DoctrineMigrations': '%kernel.project_dir%/migrations'
+    storage:
+        table_storage:
+            # Schema-qualified: locally the database user is called "tempo" like the schema, so the default search_path
+            # ("$user", public) would look for the table in tempo once that schema exists and run everything again.
+            table_name: 'public.doctrine_migration_versions'
     enable_profiler: false

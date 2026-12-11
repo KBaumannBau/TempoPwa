@@ -15,12 +15,14 @@ enum RejectionReason: string
     case PasswordPolicyViolated = 'password_policy_violated';
     case DeviceSignedOut = 'device_signed_out';
     case Unauthenticated = 'unauthenticated';
+    case OfficeSessionExpired = 'office_session_expired';
+    case RegisterOnPhone = 'register_on_phone';
 
     public function httpStatus(): int
     {
         return match ($this) {
-            self::InvalidCredentials, self::RegistrationExpired, self::DeviceSignedOut, self::Unauthenticated => 401,
-            self::AccountLocked => 403,
+            self::InvalidCredentials, self::RegistrationExpired, self::DeviceSignedOut, self::Unauthenticated, self::OfficeSessionExpired => 401,
+            self::AccountLocked, self::RegisterOnPhone => 403,
             self::OneTimePasswordExpired => 410,
             self::PasswordPolicyViolated => 422,
             self::TemporarilyLocked => 429,

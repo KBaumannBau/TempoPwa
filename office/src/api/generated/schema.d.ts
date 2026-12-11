@@ -108,6 +108,69 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/office/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sign in at an office computer
+         * @description Same username and password as on the phone. Starts an office session: HttpOnly session cookie
+         *     `tempo_office` (path `/api/office`), ends after 30 minutes without a request and after 10 hours at
+         *     the latest. **The phone stays signed in.** The one-time password from the letter is answered with
+         *     403 `register_on_phone`.
+         */
+        post: operations["api_officeauthlogin_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/office/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sign out at this office computer
+         * @description Ends the office session immediately; the cookie is deleted. The phone stays signed in.
+         */
+        post: operations["api_officeauthlogout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/office/auth/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Who is signed in at this office computer?
+         * @description Counts as activity and moves the end of the session. An ended session is answered with 401 office_session_expired.
+         */
+        get: operations["api_officeauthme_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -280,6 +343,28 @@ export interface components {
             /** @description Display language of the app: de, pl, ro, hr, en, fr, it */
             language: string;
         };
+        /** @description Sign-in at an office computer (ADR 0005): same account and password as on the phone, own short session. */
+        "OfficeAuth.OfficeLoginRequest": {
+            /**
+             * @description Login name, the same as on the phone (personnel number); e-mail follows (ADR 0005)
+             * @default
+             * @example 1001
+             */
+            username: string;
+            /**
+             * @description Own password, the same as on the phone
+             * @default
+             */
+            password: string;
+        };
+        /** @description Sign-in at an office computer (ADR 0005): same account and password as on the phone, own short session. */
+        "OfficeAuth.OfficeSessionView": {
+            account: components["schemas"]["AccountView"];
+            /** @description End of the session if there is no further request (UTC, ISO 8601); every request moves it, up to the maximum duration */
+            endsAt: string;
+            /** @description Idle timeout in seconds (1800) */
+            idleTimeoutSeconds: number;
+        };
         Password: {
             /**
              * @description New own password
@@ -330,14 +415,14 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description Rejected: invalid_credentials (with remainingAttempts), registration_expired, device_signed_out or unauthenticated */
+            /** @description Rejected: invalid_credentials (with remainingAttempts), registration_expired, device_signed_out, office_session_expired or unauthenticated */
             401: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
-            /** @description Rejected: account_locked (locked by the office) */
+            /** @description Rejected: account_locked (locked by the office) or register_on_phone (one-time password used at the office) */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -398,7 +483,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description Rejected: invalid_credentials (with remainingAttempts), registration_expired, device_signed_out or unauthenticated */
+            /** @description Rejected: invalid_credentials (with remainingAttempts), registration_expired, device_signed_out, office_session_expired or unauthenticated */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -436,14 +521,14 @@ export interface operations {
                     "application/json": components["schemas"]["Me.AccountView"];
                 };
             };
-            /** @description Rejected: invalid_credentials (with remainingAttempts), registration_expired, device_signed_out or unauthenticated */
+            /** @description Rejected: invalid_credentials (with remainingAttempts), registration_expired, device_signed_out, office_session_expired or unauthenticated */
             401: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
-            /** @description Rejected: account_locked (locked by the office) */
+            /** @description Rejected: account_locked (locked by the office) or register_on_phone (one-time password used at the office) */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -495,14 +580,14 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description Rejected: invalid_credentials (with remainingAttempts), registration_expired, device_signed_out or unauthenticated */
+            /** @description Rejected: invalid_credentials (with remainingAttempts), registration_expired, device_signed_out, office_session_expired or unauthenticated */
             401: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
-            /** @description Rejected: account_locked (locked by the office) */
+            /** @description Rejected: account_locked (locked by the office) or register_on_phone (one-time password used at the office) */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -546,6 +631,173 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Health"];
                 };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    api_officeauthlogin_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The new OfficeAuth resource */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfficeAuth.OfficeLoginRequest"];
+            };
+        };
+        responses: {
+            /** @description OfficeAuth resource created */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfficeAuth.OfficeSessionView"];
+                };
+            };
+            /** @description Invalid input */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected: invalid_credentials (with remainingAttempts), registration_expired, device_signed_out, office_session_expired or unauthenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rejected: account_locked (locked by the office) or register_on_phone (one-time password used at the office) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rejected: one_time_password_expired (letter older than 14 days) */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rejected: password_policy_violated (detail holds the rule) or invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["ConstraintViolation.jsonld"];
+                    "application/problem+json": components["schemas"]["ConstraintViolation"];
+                    "application/json": components["schemas"]["ConstraintViolation"];
+                };
+            };
+            /** @description Rejected: temporarily_locked (5 wrong passwords or too many attempts from this client; lockedUntil, Retry-After) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    api_officeauthlogout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OfficeAuth resource created */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid input */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected: invalid_credentials (with remainingAttempts), registration_expired, device_signed_out, office_session_expired or unauthenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An error occurred */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["ConstraintViolation.jsonld"];
+                    "application/problem+json": components["schemas"]["ConstraintViolation"];
+                    "application/json": components["schemas"]["ConstraintViolation"];
+                };
+            };
+        };
+    };
+    api_officeauthme_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OfficeAuth resource */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfficeAuth.OfficeSessionView"];
+                };
+            };
+            /** @description Rejected: invalid_credentials (with remainingAttempts), registration_expired, device_signed_out, office_session_expired or unauthenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rejected: account_locked (locked by the office) or register_on_phone (one-time password used at the office) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Not found */
             404: {

@@ -13,13 +13,15 @@ security:
             pattern: ^/(_profiler(/|$)|(_wdt|assets|build)/)
             security: false
         api:
-            # Stateless: every request is authenticated by the HttpOnly cookie tempo_device (docs/pwa/authentication.md)
+            # Stateless: phone requests are authenticated by the HttpOnly cookie tempo_device (docs/pwa/authentication.md),
+            # office requests (/api/office/…) by tempo_office (ADR 0005)
             pattern: ^/api
             stateless: true
             lazy: true
             provider: users_in_memory
             custom_authenticators:
                 - App\Access\Infrastructure\Security\DeviceCookieAuthenticator
+                - App\Access\Infrastructure\Security\OfficeSessionAuthenticator
             entry_point: App\Access\Infrastructure\Security\DeviceCookieAuthenticator
         main:
             lazy: true
