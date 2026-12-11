@@ -21,8 +21,9 @@ Reihenfolge und Phasen: [`roadmap.md`](roadmap.md). Abgeglichen mit TempoVibe `7
 - [x] Symfony + API Platform, OpenAPI unter `/api/docs`, `GET /api/health`
 - [x] PWA (Vite, React 19, React Router, vite-plugin-pwa), Typen aus OpenAPI (`npm run api:types`)
 - [ ] Rahmen und gemeinsame Bausteine aus `src/components/` (Rahmen, Kopf, Teile, Pc, Icons, Logo) und `styles.css`
-- [ ] Datenbank-Grundlage: Schemas `se`/`protokoll`, Aufzählungen, Rollen `se_app`/`se_loeschlauf`,
-      Request-Listener für `app.person_id`, `app.rolle`, `app.warum`, Protokoll-Trigger
+- [x] Datenbank-Grundlage: Schemas `tempo`/`audit`, Rollen `tempo_app`/`tempo_purge`, Request-Listener für
+      `app.person_id`, `app.role`, `app.channel`, `app.reason`, Protokoll-Trigger, RLS für `audit.entry`
+      (`docs/database/foundation.md`; Aufzählungen als `text` mit `CHECK` je Tabelle)
 - [x] Fixtures aus `src/domain/seed.ts` (erfundene Personen): `tempo:dev:seed-test-users`, Passwort `baumann1`, nur dev (Baustellen und Stempelungen folgen mit ihren Ketten)
 
 ---

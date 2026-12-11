@@ -162,10 +162,12 @@ Ein Repo, kein Git-Submodule. API und PWA ändern sich gemeinsam in einem Commit
     mit eigenem Processor, kein generisches PATCH auf Status-Felder.
 - Datenbank nach `docs/datenbankschema.sql` aus TempoVibe. Das Schema wird in Doctrine-Migrationen
   überführt; Abweichungen werden in `docs/` begründet.
-- **Row Level Security:** Die App verbindet sich mit der Rolle `se_app` und setzt **je Anfrage**
-  `app.person_id`, `app.rolle` und `app.warum` (siehe Schema, Funktion `se.ich()` und Protokoll-Trigger).
-  Das passiert zentral (Doctrine-Middleware / Request-Listener), nie verstreut im Code. Die Rechte prüft
-  die Datenbank, die App prüft zusätzlich über Voter.
+- **Row Level Security:** Die App wechselt **je Anfrage** in die Rolle `tempo_app` (`SET ROLE`, kein `DELETE`) und
+  setzt `app.person_id`, `app.role`, `app.channel` und bei Bedarf `app.reason` (TempoVibe: `se_app`, `app.rolle`,
+  `app.warum`). Das passiert zentral (`System/Infrastructure`: `DatabaseSessionListener`, Doctrine-Middleware),
+  nie verstreut im Code. Jede neue Fachtabelle bekommt in ihrer Migration den Protokoll-Trigger `audit.record(…)`
+  und ihre Policies. Konzept: `docs/database/foundation.md`. Die Rechte prüft die Datenbank, die App prüft
+  zusätzlich über Voter.
 - Tests: PHPUnit; API-Tests über den API-Platform-Test-Client.
 
 **PWA (`pwa/`)**
