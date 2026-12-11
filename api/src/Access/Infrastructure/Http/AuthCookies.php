@@ -13,8 +13,8 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * The HttpOnly cookies of the access context: tempo_device (phone), tempo_registration (letter) and
- * tempo_office (office session, ADR 0005). Processors and the authenticator queue cookies here;
+ * The HttpOnly cookies of the access context: tempo_device (phone), tempo_registration (letter on the phone),
+ * tempo_office (office session, ADR 0005) and tempo_office_registration (letter at the office). Processors and the authenticator queue cookies here;
  * AuthCookieListener writes them to the response.
  *
  * Secure is left to Symfony (null = secure when the request came via HTTPS), so local http://localhost works.
@@ -24,6 +24,11 @@ final readonly class AuthCookies
     public const DEVICE = 'tempo_device';
     public const REGISTRATION = 'tempo_registration';
     public const OFFICE = 'tempo_office';
+    /** The phone cookies are only sent to the phone operations (channel /api/mobile/…) */
+    public const MOBILE_PATH = '/api/mobile';
+    private const REGISTRATION_PATH = '/api/mobile/auth';
+    public const OFFICE_REGISTRATION = 'tempo_office_registration';
+    private const OFFICE_REGISTRATION_PATH = '/api/office/auth';
     /** The office cookie is only sent to the office operations */
     public const OFFICE_PATH = '/api/office';
     /** Browsers cap cookie lifetime at 400 days; the cookie is renewed on use (sliding) */
@@ -55,14 +60,21 @@ final readonly class AuthCookies
         return \is_string($value) && $value !== '' ? $value : null;
     }
 
+    public function officeRegistrationToken(): ?string
+    {
+        $value = $this->requests->getMainRequest()?->cookies->get(self::OFFICE_REGISTRATION);
+
+        return \is_string($value) && $value !== '' ? $value : null;
+    }
+
     public function issueDevice(DeviceKey $key): void
     {
-        $this->queue(Cookie::create(self::DEVICE, $key->token(), $this->clock->now()->modify(self::DEVICE_LIFETIME), '/api', null, null, true, false, Cookie::SAMESITE_STRICT));
+        $this->queue(Cookie::create(self::DEVICE, $key->token(), $this->clock->now()->modify(self::DEVICE_LIFETIME), self::MOBILE_PATH, null, null, true, false, Cookie::SAMESITE_STRICT));
     }
 
     public function expireDevice(): void
     {
-        $this->queue(Cookie::create(self::DEVICE, null, 1, '/api', null, null, true, false, Cookie::SAMESITE_STRICT));
+        $this->queue(Cookie::create(self::DEVICE, null, 1, self::MOBILE_PATH, null, null, true, false, Cookie::SAMESITE_STRICT));
     }
 
     /** Session cookie (no expiry date): gone when the browser closes; idle timeout and maximum duration are checked by the server */
@@ -78,12 +90,22 @@ final readonly class AuthCookies
 
     public function issueRegistration(string $token, int $ttlSeconds): void
     {
-        $this->queue(Cookie::create(self::REGISTRATION, $token, $this->clock->now()->modify('+'.$ttlSeconds.' seconds'), '/api/auth', null, null, true, false, Cookie::SAMESITE_STRICT));
+        $this->queue(Cookie::create(self::REGISTRATION, $token, $this->clock->now()->modify('+'.$ttlSeconds.' seconds'), self::REGISTRATION_PATH, null, null, true, false, Cookie::SAMESITE_STRICT));
     }
 
     public function expireRegistration(): void
     {
-        $this->queue(Cookie::create(self::REGISTRATION, null, 1, '/api/auth', null, null, true, false, Cookie::SAMESITE_STRICT));
+        $this->queue(Cookie::create(self::REGISTRATION, null, 1, self::REGISTRATION_PATH, null, null, true, false, Cookie::SAMESITE_STRICT));
+    }
+
+    public function issueOfficeRegistration(string $token, int $ttlSeconds): void
+    {
+        $this->queue(Cookie::create(self::OFFICE_REGISTRATION, $token, $this->clock->now()->modify('+'.$ttlSeconds.' seconds'), self::OFFICE_REGISTRATION_PATH, null, null, true, false, Cookie::SAMESITE_STRICT));
+    }
+
+    public function expireOfficeRegistration(): void
+    {
+        $this->queue(Cookie::create(self::OFFICE_REGISTRATION, null, 1, self::OFFICE_REGISTRATION_PATH, null, null, true, false, Cookie::SAMESITE_STRICT));
     }
 
     public function applyTo(Request $request, Response $response): void

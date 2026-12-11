@@ -13,7 +13,7 @@ services:
             # Domain objects and value objects are not services
             - '../src/*/Domain/*.php'
             - '../src/*/Api/Resource/'
-            - '../src/*/Application/{LoginCommand,LoginResult,SetPasswordCommand,RegistrationTicket,AuthenticatedDevice,Profile,IssuedLetter,CheckedCredentials,OfficeSignIn}.php'
+            - '../src/*/Application/{LoginCommand,LoginResult,SetPasswordCommand,RegistrationTicket,RegistrationChannel,OfficeLoginResult,AuthenticatedDevice,Profile,IssuedLetter,CheckedCredentials,OfficeSignIn}.php'
             - '../src/Kernel.php'
 
     # Ports of the access context

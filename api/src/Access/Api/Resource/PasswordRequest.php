@@ -16,14 +16,14 @@ use Symfony\Component\Validator\Constraints as Assert;
     shortName: 'Password',
     operations: [
         new Post(
-            uriTemplate: '/auth/password',
+            uriTemplate: '/mobile/auth/password',
             status: 204,
             output: false,
             processor: SetPasswordProcessor::class,
             openapi: new Operation(
-                tags: ['Authentication'],
+                tags: ['Mobile Authentication'],
                 summary: 'Set the own password after signing in with the letter',
-                description: 'Needs the cookie `tempo_registration` from `POST /api/auth/login`. Rules: at least 8 characters, one letter and one digit, not the username or the one-time password. On success the account is active and the phone receives `tempo_device`.',
+                description: 'Needs the cookie `tempo_registration` from `POST /api/mobile/auth/login`. Rules: at least 8 characters, one letter and one digit, not the username or the one-time password. On success the account is active and the phone receives `tempo_device`.',
                 responses: [401 => new Response(OpenApiResponses::UNAUTHORIZED), 403 => new Response(OpenApiResponses::FORBIDDEN), 410 => new Response(OpenApiResponses::GONE), 422 => new Response(OpenApiResponses::UNPROCESSABLE)],
             ),
         ),

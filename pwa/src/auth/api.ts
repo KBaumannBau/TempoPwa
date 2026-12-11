@@ -77,11 +77,11 @@ function deviceLabel(): string {
 export const authApi = {
   /** Username with the own password or the one-time password from the letter */
   login: (username: string, password: string, language: Language) =>
-    call<LoginResponse>('POST', '/api/auth/login', { username, password, language, deviceLabel: deviceLabel() } satisfies Schemas['Login.LoginRequest']),
+    call<LoginResponse>('POST', '/api/mobile/auth/login', { username, password, language, deviceLabel: deviceLabel() } satisfies Schemas['Login.LoginRequest']),
   /** Set the own password (required after the letter) */
-  setPassword: (newPassword: string) => call<undefined>('POST', '/api/auth/password', { newPassword } satisfies Schemas['Password']),
+  setPassword: (newPassword: string) => call<undefined>('POST', '/api/mobile/auth/password', { newPassword } satisfies Schemas['Password']),
   /** Who is signed in on this phone? */
-  me: () => call<Account>('GET', '/api/auth/me'),
+  me: () => call<Account>('GET', '/api/mobile/auth/me'),
   /** Sign out this phone (the device credential becomes invalid) */
-  logout: () => call<undefined>('POST', '/api/auth/logout'),
+  logout: () => call<undefined>('POST', '/api/mobile/auth/logout'),
 };

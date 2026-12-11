@@ -28,12 +28,12 @@ Für die Offline-Anmeldung braucht die **Datenbank nichts Neues**. Was offline g
 ## 3. Ablauf
 
 ```
-Brief (Einmal-Passwort) ──online──▶ POST /api/auth/login    ──▶ passwordChangeRequired = true
-                                     POST /api/auth/password ──▶ tempo.device angelegt, Geräte-Cookie gesetzt
+Brief (Einmal-Passwort) ──online──▶ POST /api/mobile/auth/login    ──▶ passwordChangeRequired = true
+                                     POST /api/mobile/auth/password ──▶ tempo.device angelegt, Geräte-Cookie gesetzt
                                                                     Handy legt den Tresor an
-Neues Handy / nach Abmelden ─online─▶ POST /api/auth/login ──▶ Geräte-Cookie, Tresor
+Neues Handy / nach Abmelden ─online─▶ POST /api/mobile/auth/login ──▶ Geräte-Cookie, Tresor
 Täglich öffnen ─────────────────────▶ Konto liegt auf dem Handy → App öffnet sofort (auch offline)
-                                       mit Netz: GET /api/auth/me bestätigt das Gerät
+                                       mit Netz: GET /api/mobile/auth/me bestätigt das Gerät
 App gesperrt ──────────────────────▶ Passwort eingeben: online prüft der Server,
                                        offline öffnet die App den Tresor
 Gerät abgemeldet / Zugang gesperrt ─▶ beim nächsten Kontakt löscht die App alles auf dem Handy
@@ -107,10 +107,10 @@ Kontext `api/src/Access/{Domain,Application,Infrastructure,Api}`. Alle Antworten
 
 | Operation | Eingabe | Antwort |
 |---|---|---|
-| `POST /api/auth/login` | `username`, `password` (eigenes oder Einmal-Passwort), `language` (Anzeigesprache des Geräts), `deviceLabel` | 200 `{ account, passwordChangeRequired }`. Eigenes Passwort: Cookie `tempo_device`, `tempo.device` angelegt, altes Gerät abgemeldet. Einmal-Passwort: nur Cookie `tempo_registration` (10 Minuten, HMAC-signiert, ohne Serverzustand). |
-| `POST /api/auth/password` | `newPassword` | 204; Konto aktiv, Brief eingelöst, Sprache aus der Anmeldung übernommen, Gerät angelegt, Cookie `tempo_device` |
-| `GET /api/auth/me` | – (Cookie `tempo_device`) | 200 `AccountView` (`personId`, `username`, `firstName`, `lastName`, `role`, `roles`, `language`) |
-| `POST /api/auth/logout` | – | 204; Gerät sofort ungültig, Cookie gelöscht |
+| `POST /api/mobile/auth/login` | `username`, `password` (eigenes oder Einmal-Passwort), `language` (Anzeigesprache des Geräts), `deviceLabel` | 200 `{ account, passwordChangeRequired }`. Eigenes Passwort: Cookie `tempo_device`, `tempo.device` angelegt, altes Gerät abgemeldet. Einmal-Passwort: nur Cookie `tempo_registration` (10 Minuten, HMAC-signiert, ohne Serverzustand). |
+| `POST /api/mobile/auth/password` | `newPassword` | 204; Konto aktiv, Brief eingelöst, Sprache aus der Anmeldung übernommen, Gerät angelegt, Cookie `tempo_device` |
+| `GET /api/mobile/auth/me` | – (Cookie `tempo_device`) | 200 `AccountView` (`personId`, `username`, `firstName`, `lastName`, `role`, `roles`, `language`) |
+| `POST /api/mobile/auth/logout` | – | 204; Gerät sofort ungültig, Cookie gelöscht |
 
 | `code` | HTTP | Bedeutung |
 |---|---|---|
@@ -126,7 +126,7 @@ Kontext `api/src/Access/{Domain,Application,Infrastructure,Api}`. Alle Antworten
 **Geräte-Token statt JWT** (ADR 0004): Cookie `tempo_device` = `<device id>.<32 Byte Zufall, base64url>`, in
 `tempo.device.key_hash` steht SHA-256 des Zufallsteils. Jede Anfrage wird darüber angemeldet (eine indizierte
 Abfrage, keine Server-Sitzung, passt zu `stateless: true`). Sperren wirkt sofort.
-Cookie: `HttpOnly; SameSite=Strict; Path=/api`, `Secure` bei HTTPS, 400 Tage, bei Nutzung erneuert (höchstens alle
+Cookie: `HttpOnly; SameSite=Strict; Path=/api/mobile`, `Secure` bei HTTPS, 400 Tage, bei Nutzung erneuert (höchstens alle
 5 Minuten zusammen mit `last_seen_at`). CSRF: gleicher Origin, `SameSite=Strict`, POST nur als JSON.
 
 **Getrennte Domains auf Mittwald:** PWA (`tempo-app.p-yt27xz.project.space`) und API (`tempo-api.…`) sind
@@ -139,8 +139,15 @@ Lokal bleibt es bei einem Origin mit Pfad `/api` (ADR 0001); ein eigener Port br
 `POST /api/office/auth/login`, `GET /api/office/auth/me`, `POST /api/office/auth/logout` mit dem Sitzungs-Cookie
 `tempo_office` (Pfad `/api/office`, 30 Minuten Leerlauf, höchstens 10 Stunden, Tabelle `tempo.office_session`).
 Eine Office-Anmeldung legt **kein** Gerät an und meldet das Handy nicht ab. Unter `/api/office/…` gilt nur
-`tempo_office`, sonst nur `tempo_device`. Zusätzliche Codes: `office_session_expired` (401), `register_on_phone`
-(403, Einmal-Passwort im Office).
+`tempo_office`, unter `/api/mobile/…` nur `tempo_device`. Zusätzliche Codes: `office_session_expired` (401), `register_on_phone`
+(403, Einmal-Passwort im Office ohne Office-Rolle).
+
+**Erste Anmeldung im Office:** Wer eine Office-Rolle hat, kann sich auch im Office zum ersten Mal mit dem
+Einmal-Passwort anmelden. `POST /api/office/auth/login` antwortet dann mit `passwordChangeRequired: true` (ohne
+Sitzung, `endsAt` = null) und setzt `tempo_office_registration` (10 Minuten, Pfad `/api/office/auth`).
+`POST /api/office/auth/password` mit `newPassword` legt das eigene Passwort fest und startet die Office-Sitzung. Ein
+Gerät entsteht dabei nicht; das Handy wird verknüpft, sobald sich die Person dort mit dem eigenen Passwort anmeldet.
+Die Reihenfolge Handy/Office ist also egal.
 
 **Weitere Regeln:** ein aktives Gerät je Person (Exclusion-Constraint, beim Commit geprüft); Antwortzeit bei
 unbekanntem Benutzer wie bei falschem Passwort; 30 Versuche je Client und 15 Minuten (`CacheLoginThrottle`, später
@@ -181,7 +188,7 @@ Darum kann jeder PHP-Prozess jede Anfrage beantworten, und ein Neustart meldet n
 | | Handy (`tempo_device`, `tempo.device`) | Office (`tempo_office`, `tempo.office_session`) |
 |---|---|---|
 | Gültigkeit | 400 Tage, bei Nutzung erneuert (gleitend) | 30 Minuten ohne Anfrage, höchstens 10 Stunden |
-| Cookie | mit Ablaufdatum, Pfad `/api` | Sitzungs-Cookie ohne Ablaufdatum (weg beim Schließen des Browsers), Pfad `/api/office` |
+| Cookie | mit Ablaufdatum, Pfad `/api/mobile` | Sitzungs-Cookie ohne Ablaufdatum (weg beim Schließen des Browsers), Pfad `/api/office` |
 | Wie viele | ein aktives Gerät je Person | mehrere PCs gleichzeitig |
 | Ende | Abmelden, neues Handy, Büro sperrt das Gerät | Abmelden, Leerlauf, Höchstdauer, Konto gesperrt |
 

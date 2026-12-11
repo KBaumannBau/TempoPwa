@@ -66,25 +66,54 @@ gibt (Personal, Export ZEITERF.DAT, Admin), verlangen eine Office-Sitzung, nicht
 Wie der Nachweis technisch funktioniert (opaker Token, Sitzung in der Datenbank, Vergleich mit JWT):
 `docs/pwa/authentication.md`, Abschnitt 5, „Wie der Nachweis funktioniert“.
 
+## Kanäle in der API (11.12.2026)
+
+Die API ist nach Kanal geschnitten, beide gleich aufgebaut:
+
+| Kanal | Pfad | Anmeldung | Cookie (Pfad) |
+|---|---|---|---|
+| Handy (Tempo Mobile) | `/api/mobile/…` | `/api/mobile/auth/{login,password,me,logout}` | `tempo_device` (`/api/mobile`), `tempo_registration` (`/api/mobile/auth`) |
+| Office | `/api/office/…` | `/api/office/auth/{login,password,me,logout}` | `tempo_office` (`/api/office`), `tempo_office_registration` (`/api/office/auth`) |
+
+Offen und ohne Anmeldung bleiben nur `/api/health` und die Doku `/api/docs`. Neue Fachoperationen kommen in den
+Kanal, der sie nutzt (Stempeln unter `/api/mobile/…`, Export unter `/api/office/…`). Jedes Cookie geht nur an seinen
+Kanal, ein Browser mit beiden Cookies verwechselt also nichts.
+
+**Operationen, die beide Kanäle brauchen** (z. B. Tag freigeben: Polier am Handy und am PC), gibt es in **beiden**
+Kanälen mit eigenem Pfad (`/api/mobile/days/{id}/approve`, `/api/office/days/{id}/approve`). Sie teilen sich DTOs,
+Provider/Processor und die Fachlogik (Application/Domain); nur Pfad und gültiges Cookie unterscheiden sich. Einen
+eigenen Processor je Kanal gibt es nur, wo der Kanal sich wirklich anders verhält (z. B. die Anmeldung: Gerät gegen
+Office-Sitzung). Ohne Kanal bleibt nur, was keine Anmeldung braucht. In der API-Doku heißen die Gruppen
+„Mobile Authentication“ und „Office Authentication“, Fachoperationen entsprechend je Kanal. Vorher lag die Handy-Anmeldung unter `/api/auth/*`
+und das Geräte-Cookie galt für ganz `/api`.
+
 ## Plan
 
 1. ✅ **Fehler behoben:** Das Office legt kein Gerät mehr an. Eigene Operationen `POST /api/office/auth/login`,
-   `GET /api/office/auth/me`, `POST /api/office/auth/logout`; `/api/auth/*` bleibt dem Handy. Anmeldename vorerst
+   `GET /api/office/auth/me`, `POST /api/office/auth/logout`; `/api/auth/*` bleibt dem Handy (seit 11.12.2026 `/api/mobile/auth/*`, siehe „Kanäle in der API“). Anmeldename vorerst
    weiter die Personalnummer (E-Mail kommt mit Schritt 4). Das Einmal-Passwort wird im Office mit 403
-   `register_on_phone` beantwortet. Passwortprüfung und Sperre teilen sich Handy und Office (`CredentialChecker`).
+   `register_on_phone` beantwortet (seit Schritt 7a nur noch für Personen ohne Office-Rolle). Passwortprüfung und Sperre teilen sich Handy und Office (`CredentialChecker`).
 2. ✅ **Tabelle `tempo.office_session`** (Migration `Version20261211210000`): `id`, `person_id`, `key_hash`,
    `started_at`, `last_activity_at`, `expires_at`, `ended_at`, `end_reason` (`signed_out`, `idle`, `expired`).
    `second_factor_at` kommt mit Schritt 4. Abweichung vom TempoVibe-Schema in der Migration begründet.
 3. ✅ **Authenticator** `OfficeSessionAuthenticator` neben `DeviceCookieAuthenticator`; Cookie `tempo_office`
    (`HttpOnly; SameSite=Strict; Path=/api/office`, `Secure` bei HTTPS, ohne `Expires`). Leerlauf (30 Min.) und
    Höchstdauer (10 Std.) prüft der Server, Fehlercode `office_session_expired`. Trennung über den Pfad: Unter
-   `/api/office/…` gilt nur `tempo_office`, sonst nur `tempo_device`. So verwechselt ein Browser mit beiden Cookies
+   `/api/office/…` gilt nur `tempo_office`, unter `/api/mobile/…` nur `tempo_device`. So verwechselt ein Browser mit beiden Cookies
    nichts. Die Office-App fragt beim Ablauf den Server und zeigt dann wieder die Anmeldung.
 4. **Anmeldung in zwei Schritten:** E-Mail + Passwort → `second_factor_required` → TOTP-Code → Sitzung.
    Erste Einrichtung des TOTP beim ersten Office-Login (QR-Code, Wiederherstellungscodes). Tabelle
    `tempo.second_factor` nach `se.zweiter_faktor`, Geheimnis verschlüsselt.
 5. **Rollen-Sperre:** nur Büro-Rollen; sonst `office_not_permitted`.
 6. **Office-App:** E-Mail statt Benutzername, Schritt „Code eingeben“, Warnung 2 Minuten vor Ablauf.
+7a. ✅ **Erste Anmeldung mit dem Brief auch im Office (Go-Live, 11.12.2026):** Für Personen mit Office-Rolle
+   (`OfficeAccess`, nach TempoVibe-Recht `pc.nutzen`: Büro-Rollen, Oberbauleitung, Bauleitung, Polier, Admin) ist es
+   egal, ob sie sich zum ersten Mal in der App oder im Office mit dem Einmal-Passwort anmelden. Im Office:
+   `POST /api/office/auth/login` → `passwordChangeRequired: true` + Cookie `tempo_office_registration`
+   (10 Min., Pfad `/api/office/auth`) → `POST /api/office/auth/password` → Konto aktiv, Brief verbraucht,
+   Office-Sitzung. Es entsteht **kein** Gerät; das Handy wird bei der ersten Anmeldung dort mit dem eigenen Passwort
+   verknüpft. Gewerbliche ohne Office-Rolle bekommen weiter `register_on_phone`. Gleiche Prüfung wie am Handy
+   (`RegistrationCompleter`). Ein Handy-Ticket öffnet das Office nicht und umgekehrt (Kanal im signierten Ticket).
 7. **Onboarding Büro-Personal ohne Handy:** Einladung per E-Mail-Link (`invitation.delivery = 'email'`,
    gibt es schon) → Passwort festlegen → TOTP einrichten, alles im Office.
 8. **Protokoll:** jede Anmeldung mit Kanal (`phone`/`office`), 2. Faktor, Abmeldung durch Leerlauf.

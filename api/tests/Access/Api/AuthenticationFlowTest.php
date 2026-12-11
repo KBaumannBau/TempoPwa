@@ -42,25 +42,25 @@ final class AuthenticationFlowTest extends ApiTestCase
     {
         $letter = static::getContainer()->get(IssueLetterHandler::class)->handle('1001');
 
-        $this->post('/api/auth/login', ['username' => '1001', 'password' => strtolower($letter->oneTimePassword), 'language' => 'pl']);
+        $this->post('/api/mobile/auth/login', ['username' => '1001', 'password' => strtolower($letter->oneTimePassword), 'language' => 'pl']);
         self::assertResponseStatusCodeSame(200);
         self::assertJsonContains(['passwordChangeRequired' => true, 'account' => ['firstName' => 'Stefan', 'role' => 'skilled_worker']]);
 
-        $this->post('/api/auth/password', ['newPassword' => 'kurz']);
+        $this->post('/api/mobile/auth/password', ['newPassword' => 'kurz']);
         self::assertResponseStatusCodeSame(422);
         self::assertJsonContains(['code' => 'password_policy_violated', 'detail' => 'Mindestens 8 Zeichen.']);
 
-        $this->post('/api/auth/password', ['newPassword' => 'Baustelle-2026']);
+        $this->post('/api/mobile/auth/password', ['newPassword' => 'Baustelle-2026']);
         self::assertResponseStatusCodeSame(204);
 
-        $this->client->request('GET', '/api/auth/me', ['headers' => ['Accept' => 'application/json']]);
+        $this->client->request('GET', '/api/mobile/auth/me', ['headers' => ['Accept' => 'application/json']]);
         self::assertResponseIsSuccessful();
         self::assertJsonContains(['username' => '1001', 'language' => 'pl']);
 
-        $this->post('/api/auth/logout', null);
+        $this->post('/api/mobile/auth/logout', null);
         self::assertResponseStatusCodeSame(204);
 
-        $this->client->request('GET', '/api/auth/me', ['headers' => ['Accept' => 'application/json']]);
+        $this->client->request('GET', '/api/mobile/auth/me', ['headers' => ['Accept' => 'application/json']]);
         self::assertResponseStatusCodeSame(401);
         self::assertJsonContains(['code' => 'unauthenticated']);
     }
@@ -68,38 +68,38 @@ final class AuthenticationFlowTest extends ApiTestCase
     public function testOwnPasswordAndLockAfterFiveWrongAttempts(): void
     {
         $letter = static::getContainer()->get(IssueLetterHandler::class)->handle('1001');
-        $this->post('/api/auth/login', ['username' => '1001', 'password' => $letter->oneTimePassword]);
-        $this->post('/api/auth/password', ['newPassword' => 'Baustelle-2026']);
+        $this->post('/api/mobile/auth/login', ['username' => '1001', 'password' => $letter->oneTimePassword]);
+        $this->post('/api/mobile/auth/password', ['newPassword' => 'Baustelle-2026']);
 
         for ($remaining = 4; $remaining >= 1; --$remaining) {
-            $this->post('/api/auth/login', ['username' => '1001', 'password' => 'falsch-123']);
+            $this->post('/api/mobile/auth/login', ['username' => '1001', 'password' => 'falsch-123']);
             self::assertResponseStatusCodeSame(401);
             self::assertJsonContains(['code' => 'invalid_credentials', 'remainingAttempts' => $remaining]);
         }
-        $this->post('/api/auth/login', ['username' => '1001', 'password' => 'falsch-123']);
+        $this->post('/api/mobile/auth/login', ['username' => '1001', 'password' => 'falsch-123']);
         self::assertResponseStatusCodeSame(429);
         self::assertJsonContains(['code' => 'temporarily_locked']);
 
-        $this->post('/api/auth/login', ['username' => '1001', 'password' => 'Baustelle-2026']);
+        $this->post('/api/mobile/auth/login', ['username' => '1001', 'password' => 'Baustelle-2026']);
         self::assertResponseStatusCodeSame(429);
     }
 
     public function testSignInOnNewPhoneSignsOutTheOldOne(): void
     {
         $letter = static::getContainer()->get(IssueLetterHandler::class)->handle('1001');
-        $this->post('/api/auth/login', ['username' => '1001', 'password' => $letter->oneTimePassword]);
-        $this->post('/api/auth/password', ['newPassword' => 'Baustelle-2026']);
-        $oldCookie = $this->client->getCookieJar()->get('tempo_device', '/api');
+        $this->post('/api/mobile/auth/login', ['username' => '1001', 'password' => $letter->oneTimePassword]);
+        $this->post('/api/mobile/auth/password', ['newPassword' => 'Baustelle-2026']);
+        $oldCookie = $this->client->getCookieJar()->get('tempo_device', '/api/mobile');
         self::assertNotNull($oldCookie);
 
         $this->client->getCookieJar()->clear();
-        $this->post('/api/auth/login', ['username' => '1001', 'password' => 'Baustelle-2026']);
+        $this->post('/api/mobile/auth/login', ['username' => '1001', 'password' => 'Baustelle-2026']);
         self::assertResponseStatusCodeSame(200);
         self::assertJsonContains(['passwordChangeRequired' => false]);
 
         $this->client->getCookieJar()->clear();
         $this->client->getCookieJar()->set($oldCookie);
-        $this->client->request('GET', '/api/auth/me', ['headers' => ['Accept' => 'application/json']]);
+        $this->client->request('GET', '/api/mobile/auth/me', ['headers' => ['Accept' => 'application/json']]);
         self::assertResponseStatusCodeSame(401);
         self::assertJsonContains(['code' => 'device_signed_out']);
     }

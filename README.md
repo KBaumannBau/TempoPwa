@@ -73,18 +73,59 @@ Danach:
 Die Container `pwa` und `office` installieren die npm-Pakete beim Start selbst und starten je einen Vite-Devserver.
 
 Die Office-App ist vom Handy getrennt: eigene App ohne Service Worker, nur deutsch, gleiche Anmelde-API. Bisher gibt
-es nur die Anmeldung. Wer sich dort anmelden soll, legt das Passwort einmal über den Brief fest (Handy-App oder
-`POST /api/auth/password`); die Anmeldung mit E-Mail-Adresse und zweitem Faktor folgt.
+es nur die Anmeldung. Die Testuser (unten) melden sich dort direkt an. Echte Zugänge melden sich beim ersten Mal mit
+dem Einmal-Passwort aus dem Brief an und legen sofort ihr eigenes Passwort fest: in der Handy-App oder, wer eine
+Office-Rolle hat, auch im Office. Die Anmeldung mit E-Mail-Adresse und zweitem Faktor folgt.
 
-### Datenbank einrichten und ersten Zugang anlegen
+### Datenbank einrichten und Testuser anlegen
 
-Nach dem ersten Start einmal die Migrationen ausführen und eine Person mit Zugang anlegen. Das Beispiel nutzt
-eine erfundene Person aus `seed.ts`:
+Nach dem ersten Start einmal die Migrationen ausführen und die lokalen Testuser anlegen:
 
 ```bash
 docker compose exec php bin/console doctrine:migrations:migrate -n                       # Schema anlegen
-docker compose exec php bin/console tempo:access:create-person 1001 Stefan Maurer       # Person + eingeladenes Konto
-docker compose exec php bin/console tempo:access:issue-letter 1001                      # Anmeldebrief mit Einmalpasswort
+docker compose exec php bin/console tempo:dev:seed-test-users                           # Testuser für alle Rollen
+```
+
+`tempo:dev:seed-test-users` lässt sich beliebig oft ausführen und setzt Namen, Rolle, Passwort und Sperre der Testuser
+zurück. Mit `--purge-others` löscht es zusätzlich alle anderen Personen samt Konto, Geräten und Briefen. In prod
+verweigert der Befehl die Arbeit.
+
+### Lokale Testuser
+
+Erfundene Personen aus TempoVibe `seed.ts`, gleiche Personalnummern. **Passwort überall `baumann1`**, ohne
+Passwortwechsel bei der ersten Anmeldung. Anmeldung mit der Personalnummer, auf dem Handy und im Office.
+
+| Personalnummer | Name | Rolle | Bereich |
+|---|---|---|---|
+| 1001 | Stefan Brandl | Facharbeiter (`skilled_worker`) | Handy |
+| 1003 | Markus Kern | Vorarbeiter (`foreman`) | Handy |
+| 1018 | Tobias Lechner | Helfer, Azubi unter 18 (`helper`) | Handy |
+| 1002 | Martin Keller | Polier (`site_foreman`) | Handy, Office |
+| 1012 | Thomas Rieger | Polier (`site_foreman`) | Handy, Office |
+| 1017 | Willibald Bürger | Bauleitung (`site_manager`) | Handy, Office |
+| 1020 | Stefanie Gruber | Oberbauleitung (`senior_site_manager`) | Handy, Office |
+| 1019 | Anna Weber | Büro / Lohnbuchhaltung (`payroll`) | Office |
+| 1021 | Sabine Roth | Einkauf (`purchasing`) | Office |
+| 1022 | Geschäftsleitung | Geschäftsleitung (`management`) | Office |
+| 1023 | Thomas Brunner | Administrator (`admin`) | Office |
+| 1009 | Jonas Wimmer | Facharbeiter, **Zugang gesperrt** (zum Testen der Sperre) | – |
+| 1008 | Florin Popescu | Helfer **ohne Handy**, kein Konto (PIN folgt) | – |
+
+Weitere Facharbeiter für die Kolonne: 1004 Andrzej Nowak, 1005 Tomislav Marić, 1006 Peter Huber, 1007 Ali Yılmaz,
+1010 Kemal Aydın, 1011 Lukas Berger, 1013 Burak Demir, 1014 Sven Hofmann, 1015 Marco Lehner, 1016 Dragan Petrović.
+Jedes Konto hat schon eine E-Mail-Adresse nach dem Muster `vorname.nachname@k-baumann.example` für die kommende
+Office-Anmeldung per E-Mail. Nach fünf falschen Passwörtern ist ein Konto 15 Minuten gesperrt; der Befehl hebt das auf.
+
+### Echter Zugang wie im Go-Live (Brief mit Einmal-Passwort)
+
+So bekommt später jeder Mitarbeiter seinen Zugang: Person anlegen, Brief ausgeben, mit dem Einmal-Passwort anmelden,
+als ersten Schritt ein eigenes Passwort festlegen. Wer eine Office-Rolle hat (Büro, Einkauf, Geschäftsleitung, Admin,
+Oberbauleitung, Bauleitung, Polier), kann das wahlweise in der App oder im Office tun; das Passwort gilt danach für
+beide. Gewerbliche ohne Office-Rolle registrieren sich nur in der App.
+
+```bash
+docker compose exec php bin/console tempo:access:create-person 2001 Max Muster          # Person + eingeladenes Konto
+docker compose exec php bin/console tempo:access:issue-letter 2001                      # Anmeldebrief mit Einmalpasswort
 ```
 
 - `create-person <Personalnummer> <Vorname> <Nachname>` legt Person und Konto an. Die Personalnummer ist zugleich

@@ -13,6 +13,7 @@ use App\Access\Application\OfficeLoginHandler;
 use App\Access\Application\ProfileReader;
 use App\Access\Domain\OfficeSession;
 use App\Access\Infrastructure\Http\AuthCookies;
+use App\Access\Infrastructure\Security\RegistrationTicketCodec;
 use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
@@ -24,6 +25,7 @@ final readonly class OfficeLoginProcessor implements ProcessorInterface
         private OfficeLoginHandler $login,
         private ProfileReader $profiles,
         private AuthCookies $cookies,
+        private RegistrationTicketCodec $tickets,
         private RequestStack $requests,
     ) {
     }
@@ -32,14 +34,20 @@ final readonly class OfficeLoginProcessor implements ProcessorInterface
     {
         \assert($data instanceof OfficeLoginRequest);
 
-        $signIn = $this->login->handle($data->username, $data->password, $this->requests->getMainRequest()?->getClientIp() ?? 'unknown');
-        \assert($signIn->key !== null);
-        $this->cookies->issueOffice($signIn->key);
+        $result = $this->login->handle($data->username, $data->password, $this->requests->getMainRequest()?->getClientIp() ?? 'unknown');
+        $account = AccountView::fromProfile($this->profiles->forPerson($result->personId));
 
-        return new OfficeSessionView(
-            AccountView::fromProfile($this->profiles->forPerson($signIn->personId)),
-            $signIn->endsAt->setTimezone(new \DateTimeZone('UTC'))->format(\DATE_ATOM),
-            OfficeSession::IDLE_TIMEOUT_SECONDS,
-        );
+        if ($result->registration !== null) {
+            $this->cookies->issueOfficeRegistration($this->tickets->encode($result->registration), RegistrationTicketCodec::TTL_SECONDS);
+
+            return OfficeSessionView::passwordChangeRequired($account);
+        }
+
+        $signIn = $result->signIn;
+        \assert($signIn !== null && $signIn->key !== null);
+        $this->cookies->issueOffice($signIn->key);
+        $this->cookies->expireOfficeRegistration();
+
+        return OfficeSessionView::session($account, $signIn->endsAt, OfficeSession::IDLE_TIMEOUT_SECONDS);
     }
 }

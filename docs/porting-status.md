@@ -22,7 +22,7 @@ Diese Datei ist das **Inventar**. Wer woran arbeitet und was wovon abhängt, ste
 - [ ] Rahmen und gemeinsame Bausteine aus `src/components/` (Rahmen, Kopf, Teile, Pc, Icons, Logo) und `styles.css`
 - [ ] Datenbank-Grundlage: Schemas `se`/`protokoll`, Aufzählungen, Rollen `se_app`/`se_loeschlauf`,
       Request-Listener für `app.person_id`, `app.rolle`, `app.warum`, Protokoll-Trigger
-- [ ] Fixtures aus `src/domain/seed.ts` (erfundene Personen)
+- [x] Fixtures aus `src/domain/seed.ts` (erfundene Personen): `tempo:dev:seed-test-users`, Passwort `baumann1`, nur dev (Baustellen und Stempelungen folgen mit ihren Ketten)
 
 ---
 

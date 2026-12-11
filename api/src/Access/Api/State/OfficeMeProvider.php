@@ -25,10 +25,6 @@ final readonly class OfficeMeProvider implements ProviderInterface
     {
         $user = $this->currentSession->require();
 
-        return new OfficeSessionView(
-            AccountView::fromProfile($this->profiles->forPerson($user->personId)),
-            $user->endsAt->setTimezone(new \DateTimeZone('UTC'))->format(\DATE_ATOM),
-            OfficeSession::IDLE_TIMEOUT_SECONDS,
-        );
+        return OfficeSessionView::session(AccountView::fromProfile($this->profiles->forPerson($user->personId)), $user->endsAt, OfficeSession::IDLE_TIMEOUT_SECONDS);
     }
 }

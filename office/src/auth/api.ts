@@ -1,4 +1,4 @@
-// Calls of the office authentication API (ADR 0005; live in /api/docs, tag "Office authentication").
+// Calls of the office authentication API (ADR 0005; live in /api/docs, tag "Office Authentication").
 // Same account and password as on the phone, but an own short office session (cookie tempo_office): signing in
 // here never signs out the phone. The credential is an HttpOnly cookie; the app never sees it.
 
@@ -64,6 +64,9 @@ async function call<T>(method: 'GET' | 'POST', path: string, body?: unknown): Pr
 export const authApi = {
   login: (username: string, password: string) =>
     call<OfficeSession>('POST', '/api/office/auth/login', { username, password } satisfies Schemas['OfficeAuth.OfficeLoginRequest']),
+  /** After the one-time password from the letter: own password, then the office session starts */
+  setPassword: (newPassword: string) =>
+    call<OfficeSession>('POST', '/api/office/auth/password', { newPassword } satisfies Schemas['OfficeAuth.PasswordRequest']),
   me: () => call<OfficeSession>('GET', '/api/office/auth/me'),
   logout: () => call<undefined>('POST', '/api/office/auth/logout'),
 };
@@ -80,7 +83,9 @@ export function rejectionText(rejection: Rejection): { text: string; blocked?: b
     case 'temporarily_locked': return { text: `Zu viele falsche Versuche. Die Anmeldung ist gesperrt bis ${clockTime(new Date(rejection.lockedUntil))} Uhr.`, blocked: true };
     case 'account_locked': return { text: 'Dein Zugang ist gesperrt. Bitte wende dich an den Administrator.' };
     case 'one_time_password_expired': return { text: 'Das Einmal-Passwort ist abgelaufen. Bitte einen neuen Brief anfordern.' };
-    case 'register_on_phone': return { text: 'Mit dem Einmal-Passwort aus dem Brief geht die erste Anmeldung nur in der App auf dem Handy. Dort legst du dein eigenes Passwort fest, danach geht es auch hier.' };
+    case 'register_on_phone': return { text: 'Mit dem Einmal-Passwort aus dem Brief geht deine erste Anmeldung nur in der App auf dem Handy. Dort legst du dein eigenes Passwort fest.' };
+    case 'registration_expired': return { text: 'Die Anmeldung mit dem Brief ist abgelaufen. Bitte melde dich noch einmal mit dem Einmal-Passwort an.' };
+    case 'password_policy_violated': return { text: rejection.detail };
     case 'office_session_expired': return { text: 'Du warst 30 Minuten nicht aktiv und wurdest abgemeldet. Bitte melde dich neu an.' };
     default: return { text: 'Die Anmeldung hat nicht geklappt. Bitte später noch einmal versuchen.' };
   }

@@ -120,6 +120,10 @@ Ein Repo, kein Git-Submodule. API und PWA ändern sich gemeinsam in einem Commit
   State Provider/Processor unter `Api/`. Die Domänenklassen werden per **XML-Mapping** aus
   `Infrastructure/Doctrine/Mapping` gespeichert (keine Doctrine-Attribute in der Domäne), Repositories als
   Interfaces in `Domain/`, Umsetzung in `Infrastructure/Doctrine/`. Beispiel: `src/Access`.
+- API-Pfade nach Kanal (ADR 0005): Handy unter `/api/mobile/…` (Cookie `tempo_device`), Office unter `/api/office/…`
+  (Cookie `tempo_office`), jeweils mit `…/auth/{login,password,me,logout}`. Ohne Kanal nur `/api/health` und `/api/docs`.
+  Braucht eine Operation beide Kanäle, gibt es sie in beiden Pfaden mit denselben DTOs, Providern/Processoren und
+  derselben Fachlogik; eigener Processor nur, wo der Kanal sich anders verhält (Anmeldung).
 - Datenbank: Tabellen im Schema `tempo`, Migrationen von Hand geschrieben (kein `doctrine:schema:update`/Diff).
   `text` mit `CHECK` statt PostgreSQL-Enums.
 
@@ -287,16 +291,19 @@ Konten in der eigenen Datenbank.
 - Login-Rate-Limit (Symfony RateLimiter) und Protokoll der Anmeldungen.
 - Die Anmeldung ist hinter einer Schnittstelle gekapselt, damit später ein SSO-Anbieter ergänzt werden kann,
   ohne die Fachlogik anzufassen.
-- **Umgesetzt** (Kontext `api/src/Access`, PWA `pwa/src/auth`): `POST /api/auth/login`, `POST /api/auth/password`,
-  `GET /api/auth/me`, `POST /api/auth/logout`; Geräte-Token im HttpOnly-Cookie `tempo_device` statt JWT (ADR 0004).
+- **Umgesetzt** (Kontext `api/src/Access`, PWA `pwa/src/auth`): `POST /api/mobile/auth/login`, `POST /api/mobile/auth/password`,
+  `GET /api/mobile/auth/me`, `POST /api/mobile/auth/logout`; Geräte-Token im HttpOnly-Cookie `tempo_device` statt JWT (ADR 0004).
   Konzept, Fehlercodes und Offline-Anmeldung: `docs/pwa/authentication.md`.
 - **Office** (ADR 0005): ein Konto, dasselbe Passwort, aber eigene Office-Sitzung `POST /api/office/auth/login`,
   `GET /api/office/auth/me`, `POST /api/office/auth/logout` (Cookie `tempo_office`, Pfad `/api/office`, 30 Min. Leerlauf,
-  höchstens 10 Std.). Eine Office-Anmeldung meldet das Handy nicht ab. Netzsperre für das Office ist Sache der
+  höchstens 10 Std.). Eine Office-Anmeldung meldet das Handy nicht ab. Die erste Anmeldung mit dem Brief geht für
+  Office-Rollen auch im Office (`POST /api/office/auth/password`, ADR 0005 Schritt 7a); Gewerbliche nur am Handy. Netzsperre für das Office ist Sache der
   Infrastruktur, nicht der App. Offen: E-Mail, 2. Faktor (TOTP), nur Büro-Rollen.
 - Erste Anmeldung nur online; danach öffnet die PWA eine gesperrte App auch offline über einen Tresor
   (PBKDF2 + AES-GCM, `pwa/src/auth/vault.ts`). Server zuerst: Ist er erreichbar, entscheidet er.
 - Bis es die Büro-Bildschirme gibt: `bin/console tempo:access:create-person` und `bin/console tempo:access:issue-letter`.
+- Lokale Testuser für alle Rollen: `bin/console tempo:dev:seed-test-users` (Passwort `baumann1`, ohne Passwortwechsel,
+  nur dev/test, Tabelle im README). Der echte Weg für den Go-Live bleibt Brief mit Einmal-Passwort → eigenes Passwort.
 - Nachunternehmer-Personen kommen später (eigene Kennung als `username`, Spalte für die NU-Firma).
 
 ## Wortwahl und Daten

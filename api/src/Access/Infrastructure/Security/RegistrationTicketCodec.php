@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Access\Infrastructure\Security;
 
+use App\Access\Application\RegistrationChannel;
 use App\Access\Application\RegistrationTicket;
 use App\Access\Domain\Language;
 use Psr\Clock\ClockInterface;
@@ -29,6 +30,7 @@ final readonly class RegistrationTicketCodec
             'i' => $ticket->invitationId,
             'l' => $ticket->language->value,
             'd' => $ticket->deviceLabel,
+            'c' => $ticket->channel->value,
             'e' => $this->clock->now()->getTimestamp() + self::TTL_SECONDS,
         ], \JSON_THROW_ON_ERROR));
 
@@ -46,7 +48,12 @@ final readonly class RegistrationTicketCodec
             return null;
         }
 
-        return new RegistrationTicket($data['i'], Language::fromCodeOrDefault(\is_string($data['l'] ?? null) ? $data['l'] : null), \is_string($data['d'] ?? null) ? $data['d'] : 'Browser');
+        return new RegistrationTicket(
+            $data['i'],
+            Language::fromCodeOrDefault(\is_string($data['l'] ?? null) ? $data['l'] : null),
+            \is_string($data['d'] ?? null) ? $data['d'] : 'Browser',
+            RegistrationChannel::tryFrom(\is_string($data['c'] ?? null) ? $data['c'] : '') ?? RegistrationChannel::Phone,
+        );
     }
 
     private function sign(string $payload): string

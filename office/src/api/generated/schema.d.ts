@@ -4,90 +4,6 @@
  */
 
 export interface paths {
-    "/api/auth/login": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Sign in with username and password
-         * @description With the own password: the phone is registered and receives the HttpOnly cookie `tempo_device`
-         *     (valid 400 days, renewed on use). A previously registered phone of the person is signed out.
-         *
-         *     With the one-time password from the letter: `passwordChangeRequired = true` and a short-lived cookie
-         *     `tempo_registration` (10 minutes). The only next step is `POST /api/auth/password`.
-         */
-        post: operations["api_authlogin_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/logout": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Sign out this phone
-         * @description The device is revoked immediately; the cookie is deleted.
-         */
-        post: operations["api_authlogout_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Who is signed in on this phone?
-         * @description The app calls this on start and whenever it is online again. A signed-out device or a locked account is answered with 401 device_signed_out / 403 account_locked; the app then deletes its local data.
-         */
-        get: operations["api_authme_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/password": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Set the own password after signing in with the letter
-         * @description Needs the cookie `tempo_registration` from `POST /api/auth/login`. Rules: at least 8 characters, one letter and one digit, not the username or the one-time password. On success the account is active and the phone receives `tempo_device`.
-         */
-        post: operations["api_authpassword_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -108,6 +24,90 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/mobile/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sign in with username and password
+         * @description With the own password: the phone is registered and receives the HttpOnly cookie `tempo_device`
+         *     (valid 400 days, renewed on use). A previously registered phone of the person is signed out.
+         *
+         *     With the one-time password from the letter: `passwordChangeRequired = true` and a short-lived cookie
+         *     `tempo_registration` (10 minutes). The only next step is `POST /api/mobile/auth/password`.
+         */
+        post: operations["api_mobileauthlogin_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mobile/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sign out this phone
+         * @description The device is revoked immediately; the cookie is deleted.
+         */
+        post: operations["api_mobileauthlogout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mobile/auth/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Who is signed in on this phone?
+         * @description The app calls this on start and whenever it is online again. A signed-out device or a locked account is answered with 401 device_signed_out / 403 account_locked; the app then deletes its local data.
+         */
+        get: operations["api_mobileauthme_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mobile/auth/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set the own password after signing in with the letter
+         * @description Needs the cookie `tempo_registration` from `POST /api/mobile/auth/login`. Rules: at least 8 characters, one letter and one digit, not the username or the one-time password. On success the account is active and the phone receives `tempo_device`.
+         */
+        post: operations["api_mobileauthpassword_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/office/auth/login": {
         parameters: {
             query?: never;
@@ -121,8 +121,12 @@ export interface paths {
          * Sign in at an office computer
          * @description Same username and password as on the phone. Starts an office session: HttpOnly session cookie
          *     `tempo_office` (path `/api/office`), ends after 30 minutes without a request and after 10 hours at
-         *     the latest. **The phone stays signed in.** The one-time password from the letter is answered with
-         *     403 `register_on_phone`.
+         *     the latest. **The phone stays signed in.**
+         *
+         *     One-time password from the letter: for persons with an office role the answer is
+         *     `passwordChangeRequired: true` without a session, plus the cookie `tempo_office_registration`
+         *     (10 minutes); next `POST /api/office/auth/password`. Persons without an office role get
+         *     403 `register_on_phone` and register in the app on the phone.
          */
         post: operations["api_officeauthlogin_post"];
         delete?: never;
@@ -165,6 +169,29 @@ export interface paths {
         get: operations["api_officeauthme_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/office/auth/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set the own password at the office after signing in with the letter
+         * @description Needs the cookie `tempo_office_registration` from `POST /api/office/auth/login`. Same rules as on the
+         *     phone: at least 8 characters, one letter and one digit, not the username or the one-time password.
+         *     On success the account is active and the office session starts (`tempo_office`). No device is
+         *     registered: the phone is linked when the person signs in there with the new password.
+         */
+        post: operations["api_officeauthpassword_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -360,10 +387,20 @@ export interface components {
         /** @description Sign-in at an office computer (ADR 0005): same account and password as on the phone, own short session. */
         "OfficeAuth.OfficeSessionView": {
             account: components["schemas"]["AccountView"];
-            /** @description End of the session if there is no further request (UTC, ISO 8601); every request moves it, up to the maximum duration */
-            endsAt: string;
-            /** @description Idle timeout in seconds (1800) */
-            idleTimeoutSeconds: number;
+            /** @description End of the session if there is no further request (UTC, ISO 8601); every request moves it, up to the maximum duration. Null while the own password is missing. */
+            endsAt: string | null;
+            /** @description Idle timeout in seconds (1800). Null while the own password is missing. */
+            idleTimeoutSeconds: number | null;
+            /** @description true after the one-time password from the letter: set the own password with POST /api/office/auth/password first */
+            passwordChangeRequired: boolean;
+        };
+        /** @description Sign-in at an office computer (ADR 0005): same account and password as on the phone, own short session. */
+        "OfficeAuth.PasswordRequest": {
+            /**
+             * @description New own password
+             * @default
+             */
+            newPassword: string;
         };
         Password: {
             /**
@@ -381,7 +418,38 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    api_authlogin_post: {
+    api_health_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Health resource */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Health"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    api_mobileauthlogin_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -456,7 +524,7 @@ export interface operations {
             };
         };
     };
-    api_authlogout_post: {
+    api_mobileauthlogout_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -503,7 +571,7 @@ export interface operations {
             };
         };
     };
-    api_authme_get: {
+    api_mobileauthme_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -548,7 +616,7 @@ export interface operations {
             };
         };
     };
-    api_authpassword_post: {
+    api_mobileauthpassword_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -610,37 +678,6 @@ export interface operations {
                     "application/ld+json": components["schemas"]["ConstraintViolation.jsonld"];
                     "application/problem+json": components["schemas"]["ConstraintViolation"];
                     "application/json": components["schemas"]["ConstraintViolation"];
-                };
-            };
-        };
-    };
-    api_health_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Health resource */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Health"];
-                };
-            };
-            /** @description Not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/ld+json": components["schemas"]["Error.jsonld"];
-                    "application/problem+json": components["schemas"]["Error"];
-                    "application/json": components["schemas"]["Error"];
                 };
             };
         };
@@ -808,6 +845,74 @@ export interface operations {
                     "application/ld+json": components["schemas"]["Error.jsonld"];
                     "application/problem+json": components["schemas"]["Error"];
                     "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    api_officeauthpassword_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The new OfficeAuth resource */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfficeAuth.PasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description OfficeAuth resource created */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfficeAuth.OfficeSessionView"];
+                };
+            };
+            /** @description Invalid input */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected: invalid_credentials (with remainingAttempts), registration_expired, device_signed_out, office_session_expired or unauthenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rejected: account_locked (locked by the office) or register_on_phone (one-time password used at the office) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rejected: one_time_password_expired (letter older than 14 days) */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rejected: password_policy_violated (detail holds the rule) or invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["ConstraintViolation.jsonld"];
+                    "application/problem+json": components["schemas"]["ConstraintViolation"];
+                    "application/json": components["schemas"]["ConstraintViolation"];
                 };
             };
         };

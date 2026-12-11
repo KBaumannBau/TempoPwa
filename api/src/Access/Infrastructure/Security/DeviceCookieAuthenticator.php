@@ -22,7 +22,7 @@ use Symfony\Component\Security\Http\Authenticator\Passport\SelfValidatingPasspor
 use Symfony\Component\Security\Http\EntryPoint\AuthenticationEntryPointInterface;
 
 /**
- * Authenticates every API request that carries the device cookie. Stateless: no session, one indexed lookup.
+ * Authenticates every phone request (/api/mobile/…) that carries the device cookie. Stateless: no session, one indexed lookup.
  * A rejected cookie does not block the request; public operations (sign-in) keep working, protected ones
  * answer with the reason via CurrentDevice.
  */
@@ -39,8 +39,15 @@ final class DeviceCookieAuthenticator extends AbstractAuthenticator implements A
 
     public function supports(Request $request): ?bool
     {
-        // Office operations are authenticated by the office session only (OfficeSessionAuthenticator)
-        return !OfficeSessionAuthenticator::isOfficePath($request) && $this->cookies->deviceToken($request) !== null;
+        // Only the phone channel (/api/mobile/…); office operations use the office session (OfficeSessionAuthenticator)
+        return self::isMobilePath($request) && $this->cookies->deviceToken($request) !== null;
+    }
+
+    public static function isMobilePath(Request $request): bool
+    {
+        $path = $request->getPathInfo();
+
+        return $path === AuthCookies::MOBILE_PATH || str_starts_with($path, AuthCookies::MOBILE_PATH.'/');
     }
 
     public function authenticate(Request $request): Passport

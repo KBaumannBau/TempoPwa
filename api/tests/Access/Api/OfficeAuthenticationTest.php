@@ -43,14 +43,14 @@ final class OfficeAuthenticationTest extends ApiTestCase
     public function testOfficeSignInKeepsThePhoneSignedIn(): void
     {
         $this->registerPhone();
-        $phone = $this->client->getCookieJar()->get('tempo_device', '/api');
+        $phone = $this->client->getCookieJar()->get('tempo_device', '/api/mobile');
         self::assertNotNull($phone);
 
         $this->client->getCookieJar()->clear();
         $this->post('/api/office/auth/login', ['username' => '1001', 'password' => self::PASSWORD]);
         self::assertResponseStatusCodeSame(200);
         self::assertJsonContains(['account' => ['username' => '1001', 'role' => 'site_foreman'], 'idleTimeoutSeconds' => 1800]);
-        self::assertNull($this->client->getCookieJar()->get('tempo_device', '/api'), 'no device for the office');
+        self::assertNull($this->client->getCookieJar()->get('tempo_device', '/api/mobile'), 'no device for the office');
         self::assertNotNull($this->client->getCookieJar()->get('tempo_office', '/api/office'));
 
         $this->get('/api/office/auth/me');
@@ -59,7 +59,7 @@ final class OfficeAuthenticationTest extends ApiTestCase
 
         $this->client->getCookieJar()->clear();
         $this->client->getCookieJar()->set($phone);
-        $this->get('/api/auth/me');
+        $this->get('/api/mobile/auth/me');
         self::assertResponseIsSuccessful();
         self::assertJsonContains(['username' => '1001']);
     }
@@ -77,7 +77,7 @@ final class OfficeAuthenticationTest extends ApiTestCase
         self::assertResponseStatusCodeSame(401);
         self::assertJsonContains(['code' => 'unauthenticated']);
 
-        $this->get('/api/auth/me');
+        $this->get('/api/mobile/auth/me');
         self::assertResponseIsSuccessful();
     }
 
@@ -106,13 +106,64 @@ final class OfficeAuthenticationTest extends ApiTestCase
         self::assertSame('idle', static::getContainer()->get(Connection::class)->fetchOne('SELECT end_reason FROM tempo.office_session'));
     }
 
-    public function testOneTimePasswordOnlyOnThePhone(): void
+    public function testFirstSignInWithTheLetterAtTheOffice(): void
     {
+        $letter = static::getContainer()->get(IssueLetterHandler::class)->handle('1001');
+
+        $this->post('/api/office/auth/login', ['username' => '1001', 'password' => $letter->oneTimePassword]);
+        self::assertResponseStatusCodeSame(200);
+        self::assertJsonContains(['account' => ['username' => '1001'], 'passwordChangeRequired' => true, 'endsAt' => null]);
+        self::assertNull($this->client->getCookieJar()->get('tempo_office', '/api/office'), 'no session before the own password');
+        self::assertNotNull($this->client->getCookieJar()->get('tempo_office_registration', '/api/office/auth'));
+
+        $this->get('/api/office/auth/me');
+        self::assertResponseStatusCodeSame(401);
+
+        $this->post('/api/office/auth/password', ['newPassword' => $letter->oneTimePassword]);
+        self::assertResponseStatusCodeSame(422);
+        self::assertJsonContains(['code' => 'password_policy_violated']);
+
+        $this->post('/api/office/auth/password', ['newPassword' => self::PASSWORD]);
+        self::assertResponseStatusCodeSame(200);
+        self::assertJsonContains(['passwordChangeRequired' => false, 'idleTimeoutSeconds' => 1800, 'account' => ['firstName' => 'Stefan']]);
+        self::assertNotNull($this->client->getCookieJar()->get('tempo_office', '/api/office'));
+        self::assertNull($this->client->getCookieJar()->get('tempo_device', '/api/mobile'), 'no device for the office');
+
+        $this->get('/api/office/auth/me');
+        self::assertResponseIsSuccessful();
+        $db = static::getContainer()->get(Connection::class);
+        self::assertSame('active', $db->fetchOne('SELECT status FROM tempo.account'));
+        self::assertSame(0, (int) $db->fetchOne('SELECT count(*) FROM tempo.device'));
+
+        // The letter is used up; the phone is linked with the new password
+        $this->client->getCookieJar()->clear();
+        $this->post('/api/mobile/auth/login', ['username' => '1001', 'password' => $letter->oneTimePassword]);
+        self::assertResponseStatusCodeSame(401);
+        $this->post('/api/mobile/auth/login', ['username' => '1001', 'password' => self::PASSWORD]);
+        self::assertResponseStatusCodeSame(200);
+        self::assertJsonContains(['passwordChangeRequired' => false]);
+        self::assertNotNull($this->client->getCookieJar()->get('tempo_device', '/api/mobile'));
+    }
+
+    public function testFieldWorkerRegistersOnThePhone(): void
+    {
+        static::getContainer()->get(Connection::class)->executeStatement("UPDATE tempo.person_role SET role = 'skilled_worker'");
         $letter = static::getContainer()->get(IssueLetterHandler::class)->handle('1001');
 
         $this->post('/api/office/auth/login', ['username' => '1001', 'password' => $letter->oneTimePassword]);
         self::assertResponseStatusCodeSame(403);
         self::assertJsonContains(['code' => 'register_on_phone']);
+    }
+
+    public function testPhoneRegistrationDoesNotOpenTheOffice(): void
+    {
+        $letter = static::getContainer()->get(IssueLetterHandler::class)->handle('1001');
+        $this->post('/api/mobile/auth/login', ['username' => '1001', 'password' => $letter->oneTimePassword]);
+        self::assertJsonContains(['passwordChangeRequired' => true]);
+
+        $this->post('/api/office/auth/password', ['newPassword' => self::PASSWORD]);
+        self::assertResponseStatusCodeSame(401);
+        self::assertJsonContains(['code' => 'registration_expired']);
     }
 
     public function testWrongPasswordCountsLikeOnThePhone(): void
@@ -123,15 +174,15 @@ final class OfficeAuthenticationTest extends ApiTestCase
         self::assertResponseStatusCodeSame(401);
         self::assertJsonContains(['code' => 'invalid_credentials', 'remainingAttempts' => 4]);
 
-        $this->post('/api/auth/login', ['username' => '1001', 'password' => 'falsch-123']);
+        $this->post('/api/mobile/auth/login', ['username' => '1001', 'password' => 'falsch-123']);
         self::assertJsonContains(['code' => 'invalid_credentials', 'remainingAttempts' => 3]);
     }
 
     private function registerPhone(): void
     {
         $letter = static::getContainer()->get(IssueLetterHandler::class)->handle('1001');
-        $this->post('/api/auth/login', ['username' => '1001', 'password' => $letter->oneTimePassword]);
-        $this->post('/api/auth/password', ['newPassword' => self::PASSWORD]);
+        $this->post('/api/mobile/auth/login', ['username' => '1001', 'password' => $letter->oneTimePassword]);
+        $this->post('/api/mobile/auth/password', ['newPassword' => self::PASSWORD]);
         self::assertResponseStatusCodeSame(204);
     }
 
