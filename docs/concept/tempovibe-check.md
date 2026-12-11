@@ -1,6 +1,6 @@
 # Abgleich mit TempoVibe
 
-Stand: 26.11.2026 · TempoVibe-Code Commit 4e7da8a (13.11.2026) gegen das PDF (Commit 64f44b7, 11.11.2026).
+Stand: 26.11.2026, Abschnitt 1 ergänzt am 11.12.2026 (TempoVibe 75c88bf) · TempoVibe-Code Commit 4e7da8a (13.11.2026) gegen das PDF (Commit 64f44b7, 11.11.2026).
 Alle [Klären]-Punkte aus der ersten Fassung dieser Doku wurden am Code geprüft. Ergebnis: beantwortet (mit Quelle),
 Abweichung im Code selbst oder weiter offen.
 
@@ -13,6 +13,29 @@ Abweichung im Code selbst oder weiter offen.
 | 29108f6 | Onboarding mit Registrierungsbrief und Einmal-Passwort; Anmelden mit Passwort statt PIN; „Passwort ändern“ statt „PIN ändern“; Brief im Büro erstellen | `Z-01`, `Z-02`, `Z-05`, `MA-22`, `PC-20` |
 
 Die Bildschirme im PDF zu diesen Punkten sind damit veraltet. Die Doku beschreibt den Stand des Codes.
+
+### Seit dem Abgleich (4e7da8a → 75c88bf, 13.11.–09.12.2026)
+
+Die Konzept-Doku unter `tempo/` und `backoffice/` beschreibt noch 4e7da8a. Nachziehen: Beads `tempo-6di.8`.
+Welche Phase des [Gesamtplans](../roadmap.md) die Änderung aufnimmt, steht in der letzten Spalte.
+
+| Commit | Änderung | Phase |
+|---|---|---|
+| c8f008a, 2d57ec4 | **Pausen:** fehlende gesetzliche Pause (§ 4 ArbZG, Blöcke ab 15 Min.) wird automatisch abgezogen, auch bei Helfern; Knopf Raucherpause | 2 |
+| 030637b | **Vorarbeiter** als verantwortlicher Polier einer Baustelle bekommt die Polier-Oberfläche (`appRolle`); keine Spalte „Vorarbeiter“ je Baustelle | 1 |
+| a86831b | **Krankmeldung** ist Vorab-Meldung: „unbestätigt“, Pflicht-Haken, Anruf beim direkten Vorgesetzten (mit Eskalation), „Gespräch geführt“, Büro-Markierungen, Krankschreibung ab Tag 1 je Person | 4 |
+| 3a167b6 | **Mitarbeiter-App gekürzt:** Mehr nur Ausweis, Hilfe, Datenschutz, Sicherheit; Hilfe mit FAQ und Einführung (`/faq` leitet um); Anträge mit zwei Knöpfen; Woche mit Soll und +/−; vergessenes Arbeitsende (`SCHICHT_MAX_H` 16 h) | 2, 3 |
+| 04c3252 | **Polier/Bauleitung gekürzt:** Einstieg „Stunden für andere“ (`/p/stunden`), „Schon freigegeben“ nach Tagen, Bauleitung unten „Meine Zeit“ | 2 |
+| 45567a1 | **PC:** Reiter statt Unterpunkte (Nachtstunden in Stunden, Betriebsurlaub in Abwesenheiten, Archiv in Baustellen); „gilt ab“ nur bei Gruppe/Arbeitszeit | 1, 2 |
+| 24b89dd, 148106e | Demo-Daten realistisch; Altlasten entfernt (`AlteFahrt`, `fahrtSetzen`, Rollen je Baustelle als eigene Liste) | – |
+| 30e3d59 | **Klick-Tests** (Playwright, feste Uhr 25.11.2026, Vergleichsdatei ZEITERF.DAT) | 1 |
+| e5b810f, 6ea1e39, 6781e32 | **Gemeinsame Bausteine** für Polier und Bauleitung auf Handy und PC (`components/Leitung.tsx`), `ZeitFeld`, `Hinweis`, `LinkZeile` | 1, 2 |
+| 4ccf8e4 | **Disposition mit Zeitstrahl** (Uhrzeiten, Termine, Abwesenheiten inkl. Berufsschule, Farben nach Art, Konflikte, große Betriebe); Schema-Vorschlag `einteilung.von/bis`, `termin`, `person.berufsschule` (nicht abgestimmt); **PC-Seitenmuster** (Seite Stunden) | 5, 1 |
+| 75c88bf | **Rechte an einer Stelle** (`rechte.ts`, `docs/rechte.md`, Entscheidungen 09.12.2026) und in den Aktionen (`schutz.ts`); **Tagesstatus** nur über feste Schritte (`tagstatus.ts`); **Arbeitskorb** je Rolle (`aufgaben.ts`); Sammel-Freigabe nur ohne Auffälligkeit; Stunden erfassen für Büro und Einkauf, nicht für GL und Admin; Raucherpause mit einem Tipp (5 Min.); helles PC-Design über Variablen; Datensatz „großer Betrieb“; Fachlogik-Tests (Vitest) | 1, 2 |
+
+Neue Fachlogik-Dateien in TempoVibe: `rechte.ts`, `schutz.ts`, `tagstatus.ts`, `aufgaben.ts`, `seedGross.ts`,
+Tests unter `src/domain/tests/`. Neue Bausteine: `components/Leitung.tsx`, `components/Krank.tsx`,
+`screens/pc/Zeitstrahl.tsx`. Neue Doku: `docs/rechte.md`.
 
 ## 2. Beantwortete Fragen
 

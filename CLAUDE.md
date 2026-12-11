@@ -71,7 +71,7 @@ Tempo/
 ├── README.md               # Einstieg: Umgebungen, Start, Befehle, Deployment
 ├── .github/workflows/      # Build, Test und Deploy nach Mittwald
 ├── .beads/                 # Aufgaben (Beads, `bd`), Stand in issues.jsonl, siehe docs/beads.md
-├── docs/                   # Architekturentscheidungen (adr/), Offline-Konzept (pwa/), Übernahme-Stand (porting-status.md)
+├── docs/                   # Gesamtplan (roadmap.md), Architekturentscheidungen (adr/), Offline-Konzept (pwa/), Übernahme-Stand (porting-status.md)
 └── CLAUDE.md
 ```
 
@@ -212,7 +212,8 @@ Offene Arbeit für Mobile, Office, API und Deployment steht in Beads (`.beads/`,
 - Zu Beginn `bd ready` (oder `bd show <id>` für die genannte Aufgabe); vor dem Arbeiten `bd update <id> --claim`,
   danach `bd close <id> --reason "…"`. Neue Arbeit, die beim Arbeiten auffällt, als Issue anlegen statt sie still
   mitzuerledigen (`--deps discovered-from:<id>`).
-- **`porting-status.md` ist das Inventar der Bildschirme, Beads der Arbeitsstand.** Nicht jeden Bildschirm als Issue
+- **`roadmap.md` ist der Gesamtplan (Phasen 1–8, MVP = Phase 1–3), `porting-status.md` das Inventar der Bildschirme,
+  Beads der Arbeitsstand** (je Phase ein Epic). Nicht jeden Bildschirm als Issue
   anlegen. Wer ein Issue schließt, hakt die fertigen Bildschirme im selben Change in `porting-status.md` ab.
 - Labels: `mobile`, `office`, `api`, `infra`. Schritte eines ADR als Kinder eines Epics.
 - `bd` pusht nicht (`no-push`, kein Dolt-Remote). **`bd init` und `bd config unset sync.remote` legen selbst

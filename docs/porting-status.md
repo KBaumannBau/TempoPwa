@@ -13,6 +13,7 @@ Legende: `[ ]` offen · `[~]` begonnen · `[x]` fertig und durchgeklickt
 
 Diese Datei ist das **Inventar**. Wer woran arbeitet und was wovon abhängt, steht in **Beads** (`bd ready`,
 `docs/beads.md`). Wer ein Issue schließt, hakt die fertigen Bildschirme hier im selben Change ab.
+Reihenfolge und Phasen: [`roadmap.md`](roadmap.md). Abgeglichen mit TempoVibe `75c88bf` (09.12.2026).
 
 ## Grundgerüst
 
@@ -44,10 +45,10 @@ Kette: Brief mit Einmal-Passwort → erste Anmeldung → eigenes Passwort → Ge
 | [ ] | `/intro` | Einführung | `screens/ma/Extra.tsx` · `Intro` |
 | [ ] | `/datenschutz` | Datenschutz (Rechtstext, versioniert) | `screens/ma/Extra.tsx` · `Datenschutz` |
 | [ ] | `/hilfe` | Hilfe, Nachricht an die Verwaltung | `screens/ma/Extra.tsx` · `Hilfe` |
-| [ ] | `/faq` | Häufige Fragen | `screens/ma/Extra.tsx` · `Faq` |
+| [ ] | `/faq` | Häufige Fragen (leitet seit 3a167b6 auf `/hilfe` um: Fragen und Einführung in einem Punkt) | `screens/ma/Extra.tsx` · `Faq` |
 | [ ] | `/ma/pin` | PIN ändern | `screens/ma/Rest.tsx` · `Pin` |
 | [ ] | `/ma/geraete` | Geräte anzeigen und abmelden | `screens/ma/Rest.tsx` · `Geraete` |
-| [ ] | `/ma/mehr`, `/p/mehr`, `/b/mehr`, `/nu/mehr` | Menü „Mehr“ inkl. Sprache | `Rest.tsx` · `Mehr`, `Kolonne.tsx` · `PMehr`, `Bauleitung.tsx` · `BMehr`, `nu/Nu.tsx` · `NuMehr` |
+| [ ] | `/ma/mehr`, `/p/mehr`, `/b/mehr`, `/nu/mehr` | Menü „Mehr“ (Mitarbeiter: nur Ausweis, Hilfe, Datenschutz, Sicherheit; Sprache über den Globus im Kopf) | `Rest.tsx` · `Mehr`, `Kolonne.tsx` · `PMehr`, `Bauleitung.tsx` · `BMehr`, `nu/Nu.tsx` · `NuMehr` |
 | [~] | `/pc` | PC-Anmeldung (E-Mail, Passwort, 2. Faktor, Sperre). Eigene Office-App unter `/office/` (`office/src/screens/Login.tsx`): Benutzername, Passwort, Sperre, eigene Office-Sitzung (`/api/office/auth/*`, Handy bleibt angemeldet, Abmeldung nach 30 Min., ADR 0005). Fehlt: E-Mail, 2. Faktor, nur Büro-Rollen, Link per E-Mail (Epic `tempo-6tm`), Startseite je Rolle (`tempo-c5t`) | `screens/pc/Login.tsx` · `PcLogin` |
 | [ ] | `/pc/admin` | Benutzer, Rollen, technisches Protokoll | `screens/pc/Leitung.tsx` · `PcAdmin` |
 | [ ] | `/pc/mitarbeiter` (Teil) | Registrierungsbrief erstellen, Zugang setzen | `screens/pc/Personal.tsx` · `PcMitarbeiter` |
@@ -76,13 +77,13 @@ Vier-Augen-Regeln setzt der Server durch.
 
 | | Pfad | Bildschirm | Quelle |
 |---|---|---|---|
-| [ ] | `/ma/heute` | Heute: stempeln (Beginn, Pause, Weiter, Wechsel, Ende), offline mit Warteschlange | `screens/ma/Stempeln.tsx` · `Heute` |
+| [ ] | `/ma/heute` | Heute: stempeln (Beginn, Pause, Weiter, Wechsel, Ende, Raucherpause mit einem Tipp), Hinweis „Arbeitsende fehlt“, offline mit Warteschlange. Büro und Einkauf kommen aus dem Office über „Meine Zeit (Stempeln)“ hierher, GL und Admin nicht | `screens/ma/Stempeln.tsx` · `Heute` |
 | [ ] | `/ma/standort` | Standortvergleich mit der Baustelle | `screens/ma/Stempeln.tsx` · `Standort` |
 | [ ] | `/ma/baustelle` | Baustelle wählen / wechseln | `screens/ma/Stempeln.tsx` · `BaustelleWaehlen` |
 | [ ] | `/ma/vergessen` | „Vergessen zu stempeln“ melden | `screens/ma/Stempeln.tsx` · `Vergessen` |
 | [ ] | `/ma/tag/:datum`, `/ma/tag/:datum/zuschlaege` | Tagesabschluss Schritt 1: Zuschläge | `screens/ma/Tag.tsx` · `TagAbschluss`, `Zuschlaege` |
 | [ ] | `/ma/tag/:datum/pruefen` | Schritt 2: Tag prüfen und senden | `screens/ma/Tag.tsx` · `TagPruefen` |
-| [ ] | `/ma/tag/:datum/fahrt` | alte Fahrt-Seite (Weiterleitung, Mitarbeiter trägt keine Fahrt ein) | `screens/ma/Tag.tsx` · `AlteFahrt` |
+| [ ] | `/ma/tag/:datum/fahrt` | alte Adresse, zeigt „Tag prüfen“ (`AlteFahrt` in 148106e entfernt) | `screens/ma/Tag.tsx` · `TagPruefen` |
 | [ ] | `/ma/gesendet/:datum` | Tag gesendet | `screens/ma/Tag.tsx` · `Gesendet` |
 | [ ] | `/ma/korrektur/:tagId` | Korrektur bestätigen oder widersprechen | `screens/ma/Tag.tsx` · `Korrektur` |
 | [ ] | `/ma/woche` | Wochenübersicht | `screens/ma/Rest.tsx` · `Woche` |
@@ -98,6 +99,7 @@ Vier-Augen-Regeln setzt der Server durch.
 | [ ] | `/p/tag/:id/korrektur` | Zeit korrigieren (mit Grund) | `screens/polier/Freigabe.tsx` · `PKorrektur` |
 | [ ] | `/p/vorschlag`, `/b/vorschlag` | Meldungen „vergessen“ übernehmen/ablehnen | `screens/polier/Freigabe.tsx` · `PVorschlag` |
 | [ ] | `/p/freigegeben` | freigegebene Tage | `screens/polier/Freigabe.tsx` · `PFreigegeben` |
+| [ ] | `/p/stunden` | Einstieg „Stunden für andere eintragen“ (ohne Handy, nachtragen, Helfer und NU), neu in 04c3252 | `screens/polier/Kolonne.tsx` · `PStunden` |
 | [ ] | `/p/ohne-handy` | Stunden für Mitarbeiter ohne Handy | `screens/polier/Kolonne.tsx` · `POhneHandy` |
 | [ ] | `/p/ohne-handy/pin/:pid/:datum` | Bestätigung mit PIN auf dem Handy des Poliers | `screens/polier/Kolonne.tsx` · `PPinBestaetigen` |
 | [ ] | `/p/nachtragen` | Zeiten nachtragen (Mitarbeiter bestätigt) | `screens/polier/Kolonne.tsx` · `PNachtragen` |
@@ -129,15 +131,17 @@ Vier-Augen-Regeln setzt der Server durch.
 | | Pfad | Bildschirm | Quelle |
 |---|---|---|---|
 | [ ] | `/pc/stunden` | Stunden übernehmen, Export ZEITERF.DAT, Nachtrag | `screens/pc/Stunden.tsx` · `PcStunden` |
-| [ ] | `/pc/nachtstunden` | Nachtstunden-Meldung je Monat | `screens/pc/Stunden.tsx` · `PcNachtstunden` |
+| [ ] | `/pc/nachtstunden` | Nachtstunden-Meldung je Monat (Reiter von `/pc/stunden`) | `screens/pc/Stunden.tsx` · `PcNachtstunden` |
 | [ ] | `/pc/mehrstunden` | Mehrstunden Angestellte | `screens/pc/Personal.tsx` · `PcMehrstunden` |
 
 Aktionen aus `store.tsx`: `stempeln`, `wechseln`, `setDemoStandort` (wird echter Standortvergleich), `vergessenMelden`,
-`zuschlaegeSetzen`, `fahrtSetzen` (nur Lohnbuchhaltung), `tagSenden`, `korrekturAntworten`, `zuschlagEntscheiden`,
+`raucherpauseZuruecknehmen`, `zuschlaegeSetzen`, `tagSenden`, `korrekturAntworten`, `zuschlagEntscheiden`,
 `zeitKorrigieren`, `polierFreigeben`, `vorschlagEntscheiden`, `zeitenErfassen`, `mitPinBestaetigt`, `helferSpeichern`,
 `ausfallMelden`, `bauleitungFreigeben`, `oblFreigeben`, `zurueckAnPolier`, `gegenzeichnen`, `eigenenTagSenden`,
 `widerspruchEntscheiden`, `ohneRueckmeldungEntschieden`, `uebernehmen`, `exportErstellen`, `exportZuruecknehmen`,
-`nachtMailVersendet`. Fachlogik auf den Server: `domain/zeit.ts` (Pausen, Feiertage Bayern, Nacht 20–05 Uhr, Konto),
+`nachtMailVersendet`, `mehrBuchen`. Fachlogik auf den Server: `domain/zeit.ts` (Pausen mit automatischem Abzug, Raucherpause,
+`SCHICHT_MAX_H`, Feiertage Bayern, Nacht 20–05 Uhr, Konto), `domain/tagstatus.ts` (feste Statusschritte), `domain/aufgaben.ts`
+(Arbeitskorb je Rolle), `domain/rechte.ts` und `schutz.ts` (Rechte, `docs/rechte.md`),
 `domain/zuschlaege.ts` (BRTV Bau), `domain/lohn.ts` (Monatsübersicht, Export), `domain/sel.ts` (Auswahlen je Rolle).
 
 ## 3. Anträge
@@ -155,7 +159,7 @@ ohne Nachweis Ersatz wählen (Urlaubstag oder unbezahlt). **Betriebsurlaub** Bü
 |---|---|---|---|
 | [ ] | `/ma/antraege` | Anträge und Status | `screens/ma/Rest.tsx` · `Antraege` |
 | [ ] | `/ma/urlaub` | Urlaub / Frei vom Konto beantragen | `screens/ma/Rest.tsx` · `Urlaub` |
-| [ ] | `/ma/krank` | Krankmeldung, Kind krank | `screens/ma/Rest.tsx` · `Krank` |
+| [ ] | `/ma/krank` | Krankmeldung (Vorab-Meldung, Pflicht-Haken, Anruf beim Vorgesetzten, a86831b), Kind krank; „Gespräch geführt“ bei Polier, Bauleitung und im Office (`components/Krank.tsx`) | `screens/ma/Rest.tsx` · `Krank` |
 | [ ] | `/ma/krank/:id` | Rückmeldung gesund / Folgebescheinigung | `screens/ma/Extra.tsx` · `KrankRueckmeldung` |
 | [ ] | `/ma/arbeitsbefreiung` | Arbeitsbefreiung mit Anlass | `screens/ma/Extra.tsx` · `Arbeitsbefreiung` |
 | [ ] | `/ma/nachweis/:id` | Nachweis nachreichen, Ersatz wählen | `screens/ma/Extra.tsx` · `NachweisNachreichen` |
@@ -164,31 +168,37 @@ ohne Nachweis Ersatz wählen (Urlaubstag oder unbezahlt). **Betriebsurlaub** Bü
 | [ ] | `/b/antrag/:id` | Antrag entscheiden | `screens/bau/Bauleitung.tsx` · `BAntrag` |
 | [ ] | `/pc/bl/antraege` | PC: Urlaub und Anträge | `screens/pc/Leitung.tsx` · `PcBlAntraege` |
 | [ ] | `/pc/gl` | PC: Geschäftsleitung, 2. Stufe Urlaub, Vertretung Lohnbüro | `screens/pc/Leitung.tsx` · `PcGl` |
-| [ ] | `/pc/abwesenheiten` | Abwesenheiten, Nachweis gesehen | `screens/pc/Personal.tsx` · `PcAbwesenheiten` |
-| [ ] | `/pc/betriebsurlaub` | Betriebsurlaub festlegen | `screens/pc/Personal.tsx` · `PcBetriebsurlaub` |
+| [ ] | `/pc/abwesenheiten` | Abwesenheiten, Nachweis gesehen, Krankmeldungen „unbestätigt seit 9:00“ / „spät gemeldet“ | `screens/pc/Personal.tsx` · `PcAbwesenheiten` |
+| [ ] | `/pc/betriebsurlaub` | Betriebsurlaub festlegen (Reiter von `/pc/abwesenheiten`) | `screens/pc/Personal.tsx` · `PcBetriebsurlaub` |
 
 Aktionen aus `store.tsx`: `antragStellen`, `antragEntscheiden`, `glAntragEntscheiden`, `nachweisHochladen`, `ersatzWaehlen`,
-`krankRueckmeldung`, `betriebsurlaubWaehlen` sowie die Betriebsurlaub- und Abwesenheitsaktionen des Büros.
+`krankRueckmeldung`, `gespraechGefuehrt`, `betriebsurlaubWaehlen` sowie die Betriebsurlaub- und Abwesenheitsaktionen des Büros.
 
 > Klären (`tempo-hb1`): `CLAUDE.md` sagt „Anträge gehen an die Oberbauleitung“, die Demo-Seiten liegen aber bei der Bauleitung
-> (`/b/urlaub`, `/pc/bl/antraege`, Status `bauleitung_ok`). Vor dem Bau festlegen, wer die 1. Stufe ist.
+> (`/b/urlaub`, `/pc/bl/antraege`, Status `bauleitung_ok`; auch `docs/rechte.md` in TempoVibe 75c88bf führt „Anträge“ bei der
+> Bauleitung). Vor dem Bau festlegen, wer die 1. Stufe ist.
 
 ## 4. Disposition
 
 Kette (demo-app.md, Nr. 4): Person oder Gerät wählen, „+ hier“, „½“ für halbe Tage, „Änderungen senden“ → Mitteilung
 in der App. NU mit ungültigen Unterlagen sind rot markiert.
 
-**Tabellen:** `einteilung`, `helfer_dispo`, `baugeraet`, `baugeraet_einteilung`, `mitteilung`; lesend `baustelle`,
+**Tabellen:** `einteilung` (Vorschlag: `von`/`bis`, mehrere je Tag), `termin` (Vorschlag), `helfer_dispo`, `baugeraet`,
+`baugeraet_einteilung`, `mitteilung`; `person.berufsschule` (Vorschlag); lesend `baustelle`,
 `person`, `nu_unterlage` (Warnung), `antrag` (Abwesenheiten)
 
 | | Pfad | Bildschirm | Quelle |
 |---|---|---|---|
-| [ ] | `/pc/disposition` | Disposition (Personal, Helfer, Geräte je Tag/Tageshälfte) | `screens/pc/Disposition.tsx` · `PcDisposition` |
+| [ ] | `/pc/disposition` | Disposition: Zeitstrahl je Person (Woche, 2 Wochen, Monat, Tag mit Uhrzeiten), Termine, Abwesenheiten, Konflikte; Baustellen × Woche; Helfer, Geräte | `screens/pc/Disposition.tsx` · `PcDisposition`, `screens/pc/Zeitstrahl.tsx` |
 | [ ] | `/pc/polier/einteilung` | PC: Einteilung Polier | `screens/pc/Leitung.tsx` · `PcPolierEinteilung` |
 | [ ] | `/ma/einteilung` | Einteilung des Mitarbeiters | `screens/ma/Rest.tsx` · `Einteilung` |
 | [ ] | `/ma/mitteilungen` | Mitteilungen | `screens/ma/Extra.tsx` · `Mitteilungen` |
 
-Aktionen aus `store.tsx`: Disposition (Einteilen, halbe Tage, Änderungen senden), `mitteilungGelesen`.
+Aktionen aus `store.tsx`: `einteilen`, `einteilungSetzen`, `geraetEinteilen`, `terminSpeichern`, `terminLoeschen`, `dispoSenden`,
+`mitteilungGelesen`.
+
+> Klären (`tempo-w5f.1`): Der Schema-Vorschlag für Uhrzeiten, Termine und Berufsschule in `TempoVibe/docs/datenbankschema.sql`
+> (seit 4ccf8e4) ist nicht abgestimmt.
 
 ## 5. Nachunternehmer (NU)
 
@@ -219,7 +229,7 @@ lesend `tag`/`stempelung` für Ist-Stunden
 
 | | Pfad | Bildschirm | Quelle |
 |---|---|---|---|
-| [ ] | `/pc/baustellen` | Baustellen | `screens/pc/Baustellen.tsx` · `PcBaustellen` |
+| [ ] | `/pc/baustellen` | Baustellen (Reiter „Laufende Baustellen“ und Archiv) | `screens/pc/Baustellen.tsx` · `PcBaustellen` |
 | [ ] | `/pc/archiv` | Baustellenarchiv | `screens/pc/Baustellen.tsx` · `PcArchiv` |
 | [ ] | `/pc/projektkosten` | Projektkosten | `screens/pc/Baustellen.tsx` · `PcProjektkosten` |
 | [ ] | `/pc/auswertung/baustelle` | Auswertung je Baustelle | `screens/pc/Auswertung.tsx` · `PcAuswertungBaustelle` |

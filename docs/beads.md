@@ -6,6 +6,9 @@ Eingerichtet am 11.12.2026 mit `bd` 1.3.4.
 
 ## Was wo steht (kein doppelter Stand)
 
+Die Phasen des Gesamtplans ([`roadmap.md`](roadmap.md)) sind Epics, ihre Arbeitspakete Kinder davon
+(`bd list` zeigt den Baum). Die Reihenfolge begründet `roadmap.md`, den Stand führt nur Beads.
+
 | | `docs/porting-status.md` | Beads |
 |---|---|---|
 | Inhalt | **Inventar**: alle Bildschirme und Ketten aus TempoVibe, Tabellen und Aktionen je Kette | **Arbeit**: was als Nächstes getan wird, wer dran ist, was wovon abhängt |
@@ -47,7 +50,8 @@ Typen: `epic`, `feature`, `task`, `bug`, `decision`. Priorität `0` (dringend) b
 
 - Die Datenbank ist ein lokales Dolt (`.beads/embeddeddolt/`, ignoriert). Nach jedem Schreibbefehl exportiert `bd`
   den Stand nach **`.beads/issues.jsonl`** (`export.auto: true`). Diese Datei wird mit dem Code committet, so sieht
-  man den Stand im Repo und im Diff. Auf einem neuen Rechner: `bd init --from-jsonl` (liest `issues.jsonl`).
+  man den Stand im Repo und im Diff. Der automatische Export hinkt bei vielen Schreibbefehlen in kurzer Folge
+  hinterher; vor dem Commit darum `bd export -o .beads/issues.jsonl` ausführen. Auf einem neuen Rechner: `bd init --from-jsonl` (liest `issues.jsonl`).
 - **Kein Dolt-Remote, kein Push durch `bd`** (`no-push: true`). `bd init` hatte `origin` (GitHub) als Dolt-Remote
   eingetragen; das ist wieder entfernt. Die Warnung „no Dolt remote configured“ nach Schreibbefehlen ist darum
   erwartet. Abgleich zwischen Rechnern über einen Dolt-Remote wird erst eingerichtet, wenn er gebraucht wird.
