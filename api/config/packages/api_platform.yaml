@@ -1,6 +1,6 @@
 api_platform:
     title: Tempo API
-    description: 'Stundenerfassung K. Baumann Bau – REST-API für die PWA'
+    description: 'Time recording K. Baumann Bau – REST API for the mobile app and the office app'
     # Version from the file VERSION (see Kernel), shown as a badge in the header of /api/docs
     version: '%app.version%'
     # Resources are dedicated DTOs per context (src/<Context>/Api/Resource), no Doctrine entities.
@@ -10,6 +10,7 @@ api_platform:
         paths:
             - '%kernel.project_dir%/src/System/Api/Resource'
             - '%kernel.project_dir%/src/Access/Api/Resource'
+            - '%kernel.project_dir%/src/MasterData/Api/Resource'
     formats:
         json: ['application/json']
         jsonld: ['application/ld+json']

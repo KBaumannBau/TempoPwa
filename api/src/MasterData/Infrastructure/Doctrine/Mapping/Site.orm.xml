@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="App\MasterData\Domain\Site" table="site" schema="tempo">
+        <id name="id" type="guid">
+            <generator strategy="NONE"/>
+        </id>
+        <field name="costCenter" column="cost_center" type="text" unique="true"/>
+        <field name="street" column="street" type="text" nullable="true"/>
+        <field name="postalCodeCity" column="postal_code_city" type="text" nullable="true"/>
+        <field name="description" column="description" type="text" nullable="true"/>
+        <field name="latitude" column="latitude" type="decimal" precision="9" scale="6" nullable="true"/>
+        <field name="longitude" column="longitude" type="decimal" precision="9" scale="6" nullable="true"/>
+        <field name="radiusMeters" column="radius_meters" type="integer"/>
+        <field name="locationCheck" column="location_check" type="boolean"/>
+        <field name="plannedHours" column="planned_hours" type="decimal" precision="10" scale="2" nullable="true"/>
+        <field name="createdAt" column="created_at" type="datetimetz_immutable"/>
+        <field name="createdBy" column="created_by" type="guid" nullable="true"/>
+        <field name="archivedAt" column="archived_at" type="datetimetz_immutable" nullable="true"/>
+        <field name="archivedBy" column="archived_by" type="guid" nullable="true"/>
+    </entity>
+</doctrine-mapping>

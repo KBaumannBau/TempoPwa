@@ -17,9 +17,7 @@ final readonly class DbalCurrentRoles implements CurrentRoles
     {
         /** @var list<string> $roles */
         $roles = $this->connection->fetchFirstColumn(
-            'SELECT role FROM tempo.person_role
-              WHERE person_id = :id AND valid_from <= current_date AND (valid_to IS NULL OR valid_to >= current_date)
-              ORDER BY role',
+            'SELECT role FROM tempo.roles_of(:id) AS role ORDER BY role',
             ['id' => $personId],
         );
 

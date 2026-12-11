@@ -6,7 +6,7 @@ namespace App\Authorization\Domain;
 
 /**
  * Which sites belong to a person (for scope "own sites"): as site manager or as responsible (site) foreman.
- * Implemented with the master data (tempo-6di.3); until then nobody has own sites.
+ * Implemented by DbalSiteResponsibility on tempo.person_site_role.
  */
 interface SiteResponsibility
 {

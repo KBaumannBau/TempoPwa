@@ -12,10 +12,50 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Zustand der API
-         * @description Prüft, ob die API läuft und die Datenbank erreichbar ist.
+         * State of the API
+         * @description Checks that the API is running and the database is reachable.
          */
         get: operations["api_health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mobile/public-holidays": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Public holidays of a year (Bavaria)
+         * @description Public holidays of a year (Bavaria)
+         */
+        get: operations["api_mobilepublic-holidays_get_collection"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/office/public-holidays": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Public holidays of a year (Bavaria)
+         * @description Public holidays of a year (Bavaria)
+         */
+        get: operations["api_officepublic-holidays_get_collection"];
         put?: never;
         post?: never;
         delete?: never;
@@ -321,16 +361,16 @@ export interface components {
          *     Reachable without sign-in, returns no business data.
          */
         Health: {
-            /** @description ok, wenn alle Prüfungen bestanden sind, sonst degraded */
+            /** @description ok if all checks pass, otherwise degraded */
             status: string;
-            /** @description ok oder unavailable */
+            /** @description ok or unavailable */
             database: string;
             /**
              * Format: date-time
-             * @description Serverzeit (UTC)
+             * @description Server time (UTC)
              */
             time: string;
-            /** @description Version der API, z. B. 0.2.0 oder 0.2.0+abc1234 (Build aus main) */
+            /** @description API version, e.g. 0.2.0 or 0.2.0+abc1234 (build from main) */
             version: string;
         };
         HydraItemBaseSchema: {
@@ -439,6 +479,19 @@ export interface components {
              */
             newPassword: string;
         };
+        /** @description Public holidays in Bavaria for calendars, target hours and requests (same list in both apps). */
+        PublicHoliday: {
+            /**
+             * @description Day (Y-m-d)
+             * @example 2026-12-25
+             */
+            date: string;
+            /**
+             * @description German name, translated by the app with tx()
+             * @example 1. Weihnachtstag
+             */
+            name: string;
+        };
         /** @description Error response (RFC 9457 problem details). code is the machine-readable reason the apps switch on; requestId links the error with the server logs (docs/api/logging.md). */
         Problem: {
             /** @example /errors/access/invalid_credentials */
@@ -499,6 +552,116 @@ export interface operations {
             };
             /** @description Not found */
             404: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unexpected error. The body (application/problem+json) holds requestId; quote it when reporting the error. */
+            500: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    "api_mobilepublic-holidays_get_collection": {
+        parameters: {
+            query?: {
+                /** @description Year, default: current year */
+                year?: number;
+            };
+            header?: {
+                /**
+                 * @description Optional correlation id chosen by the client (8–128 characters A–Z a–z 0–9 . _ : -), e.g. a UUID per call. Missing or invalid: the server creates one. Returned in the response header X-Request-Id and in error responses as requestId.
+                 * @example 01938f3e-7c1a-7b2e-9f00-3c2d1e0a4b5c
+                 */
+                "X-Request-Id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description PublicHoliday collection */
+            200: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicHoliday"][];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unexpected error. The body (application/problem+json) holds requestId; quote it when reporting the error. */
+            500: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    "api_officepublic-holidays_get_collection": {
+        parameters: {
+            query?: {
+                /** @description Year, default: current year */
+                year?: number;
+            };
+            header?: {
+                /**
+                 * @description Optional correlation id chosen by the client (8–128 characters A–Z a–z 0–9 . _ : -), e.g. a UUID per call. Missing or invalid: the server creates one. Returned in the response header X-Request-Id and in error responses as requestId.
+                 * @example 01938f3e-7c1a-7b2e-9f00-3c2d1e0a4b5c
+                 */
+                "X-Request-Id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description PublicHoliday collection */
+            200: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicHoliday"][];
+                };
+            };
+            /** @description Forbidden */
+            403: {
                 headers: {
                     /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
                     "X-Request-Id"?: string;

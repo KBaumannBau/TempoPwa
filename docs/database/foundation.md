@@ -70,8 +70,10 @@ Weitere nur-anfügen-Tabellen (Stempelungen, Statuswechsel, Exporte) nutzen `aud
 
 ## Row Level Security
 
-- Hilfsfunktionen: `tempo.current_person_id()` (`se.ich()`), `tempo.has_role(text)` (`se.hat_rolle()`, noch ohne
-  Vertretung: `tempo.stand_in` kommt mit den Stammdaten, `tempo-6di.3`, und erweitert die Funktion).
+- Hilfsfunktionen: `tempo.current_person_id()` (`se.ich()`), `tempo.roles_of(uuid)` (Rollen heute, mit Vertretung
+  aus `tempo.stand_in`), `tempo.has_role(text)` (`se.hat_rolle()`), `tempo.on_site(uuid, text[])` (`se.auf_baustelle()`)
+  und `tempo.has_permission(text)`: Policies prüfen damit dieselben, vom Admin änderbaren Rechte wie die App
+  (`tempo.role_permission`, `docs/rights.md`). `app.role` enthält auch die Rollen aus einer Vertretung.
 - `audit.entry`: lesen nur Geschäftsleitung, Kaufmännische Leitung und Lohn; Administrator nur `technical`.
 - Zugangstabellen (`account`, `device`, `invitation`, `office_session`) bleiben **ohne** RLS: Die Anmeldung liest sie,
   bevor eine Person feststeht. Geschützt sind sie über die Rechte von `tempo_app` (kein `DELETE`).

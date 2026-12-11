@@ -84,6 +84,7 @@ Nach dem ersten Start einmal die Migrationen ausführen und die lokalen Testuser
 ```bash
 docker compose exec php bin/console doctrine:migrations:migrate -n                       # Schema anlegen
 docker compose exec php bin/console tempo:dev:seed-test-users                           # Testuser für alle Rollen
+docker compose exec php bin/console tempo:dev:seed-master-data                          # Baustellen, Rollen je Baustelle, Arbeitszeit, Urlaub der Demo
 ```
 
 `tempo:dev:seed-test-users` lässt sich beliebig oft ausführen und setzt Namen, Rolle, Passwort und Sperre der Testuser

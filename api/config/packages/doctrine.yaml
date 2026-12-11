@@ -23,6 +23,12 @@ doctrine:
                 dir: '%kernel.project_dir%/src/Access/Infrastructure/Doctrine/Mapping'
                 prefix: 'App\Access\Domain'
                 alias: Access
+            MasterData:
+                type: xml
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/MasterData/Infrastructure/Doctrine/Mapping'
+                prefix: 'App\MasterData\Domain'
+                alias: MasterData
 
 when@test:
     doctrine:

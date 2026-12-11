@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="App\MasterData\Domain\SiteAssignment" table="person_site_role" schema="tempo">
+        <id name="id" type="guid">
+            <generator strategy="NONE"/>
+        </id>
+        <field name="personId" column="person_id" type="guid"/>
+        <field name="siteId" column="site_id" type="guid"/>
+        <field name="role" column="role" type="string" enum-type="App\MasterData\Domain\SiteRole"/>
+        <field name="validFrom" column="valid_from" type="date_immutable"/>
+        <field name="validTo" column="valid_to" type="date_immutable" nullable="true"/>
+        <field name="grantedBy" column="granted_by" type="guid" nullable="true"/>
+        <field name="grantedAt" column="granted_at" type="datetimetz_immutable"/>
+    </entity>
+</doctrine-mapping>

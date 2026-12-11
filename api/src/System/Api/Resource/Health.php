@@ -20,8 +20,8 @@ use App\System\Api\State\HealthProvider;
         new Get(
             uriTemplate: '/health',
             openapi: new Operation(
-                summary: 'Zustand der API',
-                description: 'Prüft, ob die API läuft und die Datenbank erreichbar ist.',
+                summary: 'State of the API',
+                description: 'Checks that the API is running and the database is reachable.',
             ),
             provider: HealthProvider::class,
         ),
@@ -35,13 +35,13 @@ final readonly class Health
     public const string UNAVAILABLE = 'unavailable';
 
     public function __construct(
-        #[ApiProperty(required: true, description: 'ok, wenn alle Prüfungen bestanden sind, sonst degraded')]
+        #[ApiProperty(required: true, description: 'ok if all checks pass, otherwise degraded')]
         public string $status,
-        #[ApiProperty(required: true, description: 'ok oder unavailable')]
+        #[ApiProperty(required: true, description: 'ok or unavailable')]
         public string $database,
-        #[ApiProperty(required: true, description: 'Serverzeit (UTC)')]
+        #[ApiProperty(required: true, description: 'Server time (UTC)')]
         public \DateTimeImmutable $time,
-        #[ApiProperty(required: true, description: 'Version der API, z. B. 0.2.0 oder 0.2.0+abc1234 (Build aus main)')]
+        #[ApiProperty(required: true, description: 'API version, e.g. 0.2.0 or 0.2.0+abc1234 (build from main)')]
         public string $version,
     ) {
     }

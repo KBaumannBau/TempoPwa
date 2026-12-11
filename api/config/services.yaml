@@ -30,8 +30,12 @@ services:
     App\Authorization\Application\CurrentRoles: '@App\Authorization\Infrastructure\Doctrine\DbalCurrentRoles'
     # Rights per role in force: tempo.role_permission (start values: DefaultRights)
     App\Authorization\Domain\RoleRights: '@App\Authorization\Infrastructure\Doctrine\DbalRoleRights'
-    # Until the sites exist (tempo-6di.3) nobody has own sites
-    App\Authorization\Domain\SiteResponsibility: '@App\Authorization\Infrastructure\Doctrine\WithoutSites'
+    App\Authorization\Domain\SiteResponsibility: '@App\Authorization\Infrastructure\Doctrine\DbalSiteResponsibility'
+
+    # Ports of the master data context
+    App\MasterData\Domain\SiteRepository: '@App\MasterData\Infrastructure\Doctrine\DoctrineSiteRepository'
+    App\MasterData\Domain\SiteAssignmentRepository: '@App\MasterData\Infrastructure\Doctrine\DoctrineSiteAssignmentRepository'
+    App\MasterData\Application\Settings: '@App\MasterData\Infrastructure\Doctrine\DbalSettings'
 
     App\Access\Infrastructure\Security\CacheLoginThrottle:
         arguments:

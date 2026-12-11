@@ -73,9 +73,7 @@ final class RequestContext
                 SELECT set_config('app.person_id', ?, false),
                        set_config('app.channel', ?, false),
                        set_config('app.role', coalesce((
-                         SELECT string_agg(r.role, ',' ORDER BY r.role) FROM tempo.person_role r
-                         WHERE r.person_id = nullif(?, '')::uuid
-                           AND r.valid_from <= current_date AND (r.valid_to IS NULL OR r.valid_to >= current_date)
+                         SELECT string_agg(r, ',' ORDER BY r) FROM tempo.roles_of(nullif(?, '')::uuid) AS r
                        ), ''), false),
                        set_config('app.reason', '', false),
                        set_config('app.request_id', ?, false),

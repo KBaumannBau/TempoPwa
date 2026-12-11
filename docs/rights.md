@@ -63,7 +63,7 @@ VA Vorarbeiter, FA Facharbeiter, NU NU-Person. Die NU-Firma (Ansprechpartner) ha
 3. **Vorarbeiter als Polier** (TempoVibe `appRolle`): Ein Vorarbeiter, der verantwortlicher Polier einer aktiven
    Baustelle ist, bekommt zusätzlich die Rechte der Spalte Polier und die Polier-Startseite (`role` in
    `…/auth/me`). Lohn und Zuschläge richten sich weiter nach der echten Rolle. Greift, sobald es Baustellen gibt
-   (`tempo-6di.3`); bis dahin hat niemand eigene Baustellen (`WithoutSites`).
+   (`tempo.person_site_role` mit Rolle `site_foreman` auf einer nicht archivierten Baustelle, `DbalSiteResponsibility`).
 
 ## Prüfung im Server
 

@@ -93,6 +93,7 @@ final readonly class SeedTestUsersCommand
             array_map(static fn (array $p): array => [$p[0], trim($p[1].' '.$p[2]), $p[3], $p[5] ?? 'ohne Handy'], self::PERSONS),
         );
         $io->success(\sprintf('%d Testuser angelegt. Anmeldung mit Personalnummer und Passwort "%s".', \count(self::PERSONS), self::PASSWORD));
+        $io->text('Baustellen und Arbeitszeiten dazu: bin/console tempo:dev:seed-master-data');
 
         return Command::SUCCESS;
     }
@@ -170,7 +171,7 @@ final readonly class SeedTestUsersCommand
         $params = ['numbers' => $numbers];
         $types = ['numbers' => ArrayParameterType::STRING];
 
-        foreach (['office_session', 'device', 'invitation', 'account', 'person_role'] as $table) {
+        foreach (['office_session', 'device', 'invitation', 'account', 'person_role', 'person_site_role', 'person_working_time', 'person_vacation_entitlement'] as $table) {
             $this->connection->executeStatement("DELETE FROM tempo.$table WHERE person_id IN ($others)", $params, $types);
         }
         // References between persons (supervisor, created_by, granted_by, ...) of the persons to delete
@@ -178,6 +179,12 @@ final readonly class SeedTestUsersCommand
         $this->connection->executeStatement("UPDATE tempo.person_role SET granted_by = NULL WHERE granted_by IN ($others)", $params, $types);
         $this->connection->executeStatement("UPDATE tempo.invitation SET issued_by = NULL WHERE issued_by IN ($others)", $params, $types);
         $this->connection->executeStatement("UPDATE tempo.device SET signed_out_by = NULL WHERE signed_out_by IN ($others)", $params, $types);
+        $this->connection->executeStatement("UPDATE tempo.site SET created_by = NULL WHERE created_by IN ($others)", $params, $types);
+        $this->connection->executeStatement("UPDATE tempo.site SET archived_by = NULL WHERE archived_by IN ($others)", $params, $types);
+        $this->connection->executeStatement("UPDATE tempo.person_site_role SET granted_by = NULL WHERE granted_by IN ($others)", $params, $types);
+        $this->connection->executeStatement("UPDATE tempo.person_working_time SET changed_by = NULL WHERE changed_by IN ($others)", $params, $types);
+        $this->connection->executeStatement("UPDATE tempo.person_vacation_entitlement SET changed_by = NULL WHERE changed_by IN ($others)", $params, $types);
+        $this->connection->executeStatement("DELETE FROM tempo.stand_in WHERE enabled_by IN ($others) OR standing_in_person_id IN ($others)", $params, $types);
 
         return (int) $this->connection->executeStatement("DELETE FROM tempo.person WHERE id IN ($others)", $params, $types);
     }
