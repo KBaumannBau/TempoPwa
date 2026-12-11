@@ -70,6 +70,7 @@ Tempo/
 ├── VERSION                 # aktuelle Version, gelesen von API (Swagger, Health), PWA (Fußzeile), README (Badge)
 ├── README.md               # Einstieg: Umgebungen, Start, Befehle, Deployment
 ├── .github/workflows/      # Build, Test und Deploy nach Mittwald
+├── .beads/                 # Aufgaben (Beads, `bd`), Stand in issues.jsonl, siehe docs/beads.md
 ├── docs/                   # Architekturentscheidungen (adr/), Offline-Konzept (pwa/), Übernahme-Stand (porting-status.md)
 └── CLAUDE.md
 ```
@@ -198,6 +199,21 @@ Bildschirm für Bildschirm, entlang der Ketten aus `docs/demo-app.md`:
 7. Stand in `docs/porting-status.md` abhaken (welcher Bildschirm, welche Kette, was fehlt).
 
 Reihenfolge-Vorschlag: Anmeldung/Zugang → Stunden-Kette → Anträge → Disposition → NU → Kosten/Leitung.
+
+## Aufgaben: Beads (`bd`)
+
+Offene Arbeit für Mobile, Office, API und Deployment steht in Beads (`.beads/`, Präfix `tempo-`). Ausführlich:
+`docs/beads.md`.
+
+- Zu Beginn `bd ready` (oder `bd show <id>` für die genannte Aufgabe); vor dem Arbeiten `bd update <id> --claim`,
+  danach `bd close <id> --reason "…"`. Neue Arbeit, die beim Arbeiten auffällt, als Issue anlegen statt sie still
+  mitzuerledigen (`--deps discovered-from:<id>`).
+- **`porting-status.md` ist das Inventar der Bildschirme, Beads der Arbeitsstand.** Nicht jeden Bildschirm als Issue
+  anlegen. Wer ein Issue schließt, hakt die fertigen Bildschirme im selben Change in `porting-status.md` ab.
+- Labels: `mobile`, `office`, `api`, `infra`. Schritte eines ADR als Kinder eines Epics.
+- `bd` pusht nicht (`no-push`, kein Dolt-Remote). **`bd init` und `bd config unset sync.remote` legen selbst
+  Git-Commits an:** nicht ausführen, oder den Commit sofort mit `git reset --mixed HEAD~1` zurücknehmen.
+- `.beads/issues.jsonl` ist der exportierte Stand und wird vom Menschen mit dem Code committet.
 
 ## Sprachen
 

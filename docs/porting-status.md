@@ -11,6 +11,9 @@ Spalte „Quelle“ = Datei und Komponente in TempoVibe. Pfade in Tempo wie in d
 
 Legende: `[ ]` offen · `[~]` begonnen · `[x]` fertig und durchgeklickt
 
+Diese Datei ist das **Inventar**. Wer woran arbeitet und was wovon abhängt, steht in **Beads** (`bd ready`,
+`docs/beads.md`). Wer ein Issue schließt, hakt die fertigen Bildschirme hier im selben Change ab.
+
 ## Grundgerüst
 
 - [x] Docker (nginx, php, database, pwa), ein Origin, HMR hinter nginx
@@ -45,7 +48,7 @@ Kette: Brief mit Einmal-Passwort → erste Anmeldung → eigenes Passwort → Ge
 | [ ] | `/ma/pin` | PIN ändern | `screens/ma/Rest.tsx` · `Pin` |
 | [ ] | `/ma/geraete` | Geräte anzeigen und abmelden | `screens/ma/Rest.tsx` · `Geraete` |
 | [ ] | `/ma/mehr`, `/p/mehr`, `/b/mehr`, `/nu/mehr` | Menü „Mehr“ inkl. Sprache | `Rest.tsx` · `Mehr`, `Kolonne.tsx` · `PMehr`, `Bauleitung.tsx` · `BMehr`, `nu/Nu.tsx` · `NuMehr` |
-| [~] | `/pc` | PC-Anmeldung (E-Mail, Passwort, 2. Faktor, Sperre). Eigene Office-App unter `/office/` (`office/src/screens/Login.tsx`): Benutzername, Passwort, Sperre, eigene Office-Sitzung (`/api/office/auth/*`, Handy bleibt angemeldet, Abmeldung nach 30 Min., ADR 0005). Fehlt: E-Mail, 2. Faktor, nur Büro-Rollen, Link per E-Mail, Startseite je Rolle | `screens/pc/Login.tsx` · `PcLogin` |
+| [~] | `/pc` | PC-Anmeldung (E-Mail, Passwort, 2. Faktor, Sperre). Eigene Office-App unter `/office/` (`office/src/screens/Login.tsx`): Benutzername, Passwort, Sperre, eigene Office-Sitzung (`/api/office/auth/*`, Handy bleibt angemeldet, Abmeldung nach 30 Min., ADR 0005). Fehlt: E-Mail, 2. Faktor, nur Büro-Rollen, Link per E-Mail (Epic `tempo-6tm`), Startseite je Rolle (`tempo-c5t`) | `screens/pc/Login.tsx` · `PcLogin` |
 | [ ] | `/pc/admin` | Benutzer, Rollen, technisches Protokoll | `screens/pc/Leitung.tsx` · `PcAdmin` |
 | [ ] | `/pc/mitarbeiter` (Teil) | Registrierungsbrief erstellen, Zugang setzen | `screens/pc/Personal.tsx` · `PcMitarbeiter` |
 
@@ -167,7 +170,7 @@ ohne Nachweis Ersatz wählen (Urlaubstag oder unbezahlt). **Betriebsurlaub** Bü
 Aktionen aus `store.tsx`: `antragStellen`, `antragEntscheiden`, `glAntragEntscheiden`, `nachweisHochladen`, `ersatzWaehlen`,
 `krankRueckmeldung`, `betriebsurlaubWaehlen` sowie die Betriebsurlaub- und Abwesenheitsaktionen des Büros.
 
-> Klären: `CLAUDE.md` sagt „Anträge gehen an die Oberbauleitung“, die Demo-Seiten liegen aber bei der Bauleitung
+> Klären (`tempo-hb1`): `CLAUDE.md` sagt „Anträge gehen an die Oberbauleitung“, die Demo-Seiten liegen aber bei der Bauleitung
 > (`/b/urlaub`, `/pc/bl/antraege`, Status `bauleitung_ok`). Vor dem Bau festlegen, wer die 1. Stufe ist.
 
 ## 4. Disposition

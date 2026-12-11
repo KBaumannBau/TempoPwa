@@ -236,6 +236,9 @@ und wird bei jedem Deploy mit kopiert. Details: [ADR 0003](docs/adr/0003-deploym
 - **[docs/pwa/offline.md](docs/pwa/offline.md)** beschreibt Offline-Betrieb, Abgleich und Konfliktvermeidung der PWA.
 - **[docs/porting-status.md](docs/porting-status.md)** ist die Checkliste aller Bildschirme und Ketten aus TempoVibe, mit
   den Tabellen je Kette. Reihenfolge: Anmeldung/Zugang → Stunden → Anträge → Disposition → NU → Kosten/Leitung.
+- **Aufgaben** stehen in **Beads** (`bd ready`, `bd list`, `bd show tempo-…`), für Mobile, Office, API und Deployment.
+  `porting-status.md` bleibt das Inventar der Bildschirme, Beads der Arbeitsstand. Einrichtung und Regeln:
+  [docs/beads.md](docs/beads.md).
 - **TempoVibe** ist die fachliche Wahrheit und wird nicht verändert.
 - Keine Geheimnisse ins Repo (`.env`, `.env.local`, Schlüssel). Vorlagen sind `.env.example` und
   `deploy/mittwald/api/.env.local.example`.

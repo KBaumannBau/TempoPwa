@@ -44,3 +44,10 @@ ZEITERF*.DAT
 /mittwald.env
 # Written into the API package by the pipeline (source is VERSION in the root folder)
 /api/VERSION
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+*.db
+.beads-credential-key
+.beads/proxieddb/
+*.gate.lock*

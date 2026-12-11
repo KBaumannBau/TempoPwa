@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "tempo",
+  "project_id": "46b054fd-06cc-4759-af16-b256cdcfd133"
+}
