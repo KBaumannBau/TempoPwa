@@ -7,25 +7,27 @@
 ![React 19](https://img.shields.io/badge/React-19-61dafb)
 ![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-336791)
 
-Tempo ist die echte Stundenerfassung für K. Baumann Bau: eine **PWA** für Handy und PC und eine **REST-API**
-mit Datenbank und echter Anmeldung. Fachliche Vorlage ist die klickbare Demo **TempoVibe**. Ihre Bildschirme
+Tempo ist die echte Stundenerfassung für K. Baumann Bau: eine **PWA** für das Handy, eine **Office-App** für
+den PC im Büro und eine **REST-API** mit Datenbank und echter Anmeldung. Fachliche Vorlage ist die klickbare Demo **TempoVibe**. Ihre Bildschirme
 und Abläufe werden hier Kette für Kette nachgebaut.
 
 | Bereich | Wer | Was |
 |---|---|---|
 | Mitarbeiter-App (Handy) | Facharbeiter, Helfer, Azubis | stempeln, Tag abschließen, Anträge |
 | Polier / Bauleitung (Handy) | Polier, Bauleitung | Kolonne, Freigaben, Korrekturen |
-| PC / Büro | Lohnbuchhaltung, Disposition, Einkauf, Leitung, Admin | Personal, Disposition, Export ZEITERF.DAT |
+| Office-App (PC, eigene App unter `/office/`) | Lohnbuchhaltung, Disposition, Einkauf, Leitung, Admin | Personal, Disposition, Export ZEITERF.DAT |
 | NU-App | Personen von Nachunternehmern | Stunden, Nachweise, Mindestlohnerklärung |
 
 ## Umgebungen
 
-| | Adresse | Inhalt |
+| App | Lokal | Testinstanz (Mittwald) |
 |---|---|---|
-| **App (PWA)** | https://tempo-app.p-yt27xz.project.space/ | Testinstanz der PWA (ohne Basic Auth) |
-| **API** | https://tempo-api.p-yt27xz.project.space/api/docs | REST-API mit Swagger-Oberfläche, Smoke-Test: [`/api/health`](https://tempo-api.p-yt27xz.project.space/api/health) |
-| **TempoVibe** | https://tempo-vibe.p-yt27xz.project.space/ | klickbarer Prototyp, fachliche Referenz (eigenes Repo) |
-| **Lokal** | http://localhost:8011 | PWA mit HMR, API unter `/api`, Profiler unter `/_profiler` |
+| **Tempo Mobile** (Handy-PWA) | [localhost:8011](http://localhost:8011) | [tempo-app.p-yt27xz.project.space](https://tempo-app.p-yt27xz.project.space/) |
+| **Tempo Office** (PC/Büro) | [localhost:8011/office/](http://localhost:8011/office/) | noch nicht deployt |
+| **Baumann API** | [/api/docs](http://localhost:8011/api/docs) · [/api/health](http://localhost:8011/api/health) | [/api/docs](https://tempo-api.p-yt27xz.project.space/api/docs) · [/api/health](https://tempo-api.p-yt27xz.project.space/api/health) |
+
+Lokal läuft alles über einen Origin (Port über `HTTP_PORT` in `.env`), dazu der Symfony-Profiler unter `/_profiler`.
+Fachliche Referenz ist der klickbare Prototyp **TempoVibe** (eigenes Repo): https://tempo-vibe.p-yt27xz.project.space/
 
 Die laufende Version steht in der **Fußzeile der App**, als **Badge im Kopf von `/api/docs`** und im Feld
 `version` von `/api/health`. Testdeploys aus `main` tragen die Commit-Kennung (`0.1.0+abc1234`), Releases nur
@@ -36,19 +38,20 @@ die Nummer (`0.1.0`).
 ```
 Tempo/
 ├── api/                 Symfony + API Platform (PHP 8.4), Fachlogik je Kontext unter src/<Kontext>/
-├── pwa/                 Vite + React 19 + TypeScript, Bildschirme unter src/screens/{worker,site-foreman,site-manager,office,subcontractor}
+├── pwa/                 Vite + React 19 + TypeScript, Handy-App, Bildschirme unter src/screens/{worker,site-foreman,site-manager,subcontractor}
+├── office/              Vite + React 19 + TypeScript, Office-App für den PC (PC-Seiten aus TempoVibe), unter /office/
 ├── docker/              php (PHP-FPM), nginx, postgres – lokale Umgebung
 ├── deploy/mittwald/     Apache-Dateien und Server-Skript für die Testinstanz
 ├── docs/                Architekturentscheidungen (adr/), Offline-Konzept (pwa/), Übernahme-Stand (porting-status.md)
 ├── .github/workflows/   Build, Test und Deploy nach Mittwald
-├── compose.yaml         lokale Dienste: nginx, php, database, pwa
+├── compose.yaml         lokale Dienste: nginx, php, database, pwa, office
 ├── deployment.sh        Deploy und Release über Git
 ├── VERSION              aktuelle Version (Quelle für API, PWA und dieses README)
 └── CLAUDE.md            verbindliche Regeln für alle, die hier entwickeln
 ```
 
-Ein Origin: nginx liefert lokal `/` als PWA aus (Vite-Devserver mit HMR) und gibt `/api`, `/bundles`,
-`/_profiler` und `/_wdt` per FastCGI an PHP-FPM weiter. Details: [ADR 0001](docs/adr/0001-monorepo-nginx-php-fpm.md).
+Ein Origin: nginx liefert lokal `/` als PWA und `/office/` als Office-App aus (je ein Vite-Devserver mit HMR) und
+gibt `/api`, `/bundles`, `/_profiler` und `/_wdt` per FastCGI an PHP-FPM weiter. Details: [ADR 0001](docs/adr/0001-monorepo-nginx-php-fpm.md).
 
 ## Lokal starten
 
@@ -63,10 +66,15 @@ docker compose exec php composer install
 Danach:
 
 - PWA: http://localhost:8011 (Port über `HTTP_PORT` in `.env` änderbar)
+- Office-App: http://localhost:8011/office/
 - API-Doku: http://localhost:8011/api/docs
 - Health: http://localhost:8011/api/health
 
-Der `pwa`-Container installiert die npm-Pakete beim Start selbst und startet den Vite-Devserver.
+Die Container `pwa` und `office` installieren die npm-Pakete beim Start selbst und starten je einen Vite-Devserver.
+
+Die Office-App ist vom Handy getrennt: eigene App ohne Service Worker, nur deutsch, gleiche Anmelde-API. Bisher gibt
+es nur die Anmeldung. Wer sich dort anmelden soll, legt das Passwort einmal über den Brief fest (Handy-App oder
+`POST /api/auth/password`); die Anmeldung mit E-Mail-Adresse und zweitem Faktor folgt.
 
 ### Datenbank einrichten und ersten Zugang anlegen
 
@@ -103,9 +111,10 @@ Die Testdatenbank muss einmalig vorher mit `bin/console doctrine:database:create
 | Composer | `docker compose exec php composer …` |
 | Tests (PHPUnit) | `docker compose exec php vendor/bin/phpunit` (einmalig vorher `bin/console doctrine:database:create --env=test`) |
 | PWA bauen (Typecheck + Build) | `docker compose exec pwa npm run build` |
-| API-Typen für die PWA erzeugen | `docker compose exec pwa npm run api:types` |
-| Prod-Build lokal ansehen | `PWA_MODE=prod docker compose up -d nginx` (vorher `npm run build`) |
-| Logs | `docker compose logs -f nginx php pwa` |
+| Office-App bauen (Typecheck + Build) | `docker compose exec office npm run build` |
+| API-Typen für die PWA erzeugen | `docker compose exec pwa npm run api:types` (Office: `docker compose exec office npm run api:types`) |
+| Prod-Build lokal ansehen | `PWA_MODE=prod docker compose up -d nginx` (vorher `npm run build` in `pwa` und `office`) |
+| Logs | `docker compose logs -f nginx php pwa office` |
 
 Im PHP-Container gibt es Kurzbefehle: `docker compose exec php bash` öffnet eine Shell im Ordner `api/`, `help` zeigt
 alle Befehle (z. B. `c` für die Konsole, `cdmm` für Migrationen, `testdb` und `test` für PHPUnit). Definiert in

@@ -52,18 +52,19 @@ Pfad: `~/Developer/privat/baumann/TempoVibe` (eigenes Repo, eigenes Claude-Proje
 
 ```
 Tempo/
-├── compose.yaml            # Dienste: nginx, php (PHP-FPM), database (PostgreSQL 17), pwa (Node/Vite)
+├── compose.yaml            # Dienste: nginx, php (PHP-FPM), database (PostgreSQL 17), pwa und office (Node/Vite)
 ├── .env.example            # Vorlage für Ports und Geheimnisse (.env selbst ist ignoriert)
 ├── docker/
 │   ├── php/Dockerfile
 │   ├── php/myPhp.ini       # gemountet als conf.d/zzz_myPhp.ini
 │   ├── php/home/           # Home des Users www (Composer-Cache), ignoriert
-│   ├── nginx/conf/         # nginx.conf, default.conf, pwa-dev.conf, pwa-prod.conf
+│   ├── nginx/conf/         # nginx.conf, default.conf, pwa-dev.conf, pwa-prod.conf, office-dev.conf, office-prod.conf
 │   ├── nginx/start.sh      # wählt PWA_MODE (dev/prod), erzeugt optional Basic Auth
 │   └── postgres/           # Init-Skripte (nur beim ersten Start, z. B. Erweiterungen)
 ├── log/                    # nginx- und PHP-Logs, ignoriert
 ├── api/                    # Symfony + API Platform
-├── pwa/                    # Vite + React + TypeScript + vite-plugin-pwa
+├── pwa/                    # Handy-App: Vite + React + TypeScript + vite-plugin-pwa
+├── office/                 # Office-App (PC/Büro): Vite + React + TypeScript, unter /office/, ohne Service Worker
 ├── deploy/mittwald/        # Apache-Dateien und Server-Skript für die Testinstanz
 ├── deployment.sh           # Deploy (Push auf main) und Release (Version, Tag) über Git
 ├── VERSION                 # aktuelle Version, gelesen von API (Swagger, Health), PWA (Fußzeile), README (Badge)
@@ -171,7 +172,14 @@ Ein Repo, kein Git-Submodule. API und PWA ändern sich gemeinsam in einem Commit
   idempotente Operationen, ein Besitzer je Tag, fachliche Klärfälle statt technischer Konflikte).
 - App-Icons: `pwa/scripts/icons.mjs` (weißes „K.“ auf `#0077c8`), Installation auf dem Handy im README.
 - Die Struktur der Bildschirme aus TempoVibe bleibt erhalten, mit englischen Ordnern: `ma` → `worker`, `polier` →
-  `site-foreman`, `bau` → `site-manager`, `pc` → `office`, `nu` → `subcontractor` (`src/screens/…`).
+  `site-foreman`, `bau` → `site-manager`, `nu` → `subcontractor` (`src/screens/…`).
+
+**Office-App (`office/`)**
+- Die PC-Seiten aus TempoVibe (`#/pc/…`, dort „Desktop-Version“ in derselben App) sind eine **eigene App**:
+  `office/`, ausgeliefert unter `/office/` (gleicher Origin, Vite `base: '/office/'`, Router-`basename`).
+- Kein Service Worker, kein Offline, nur deutsch. Die PWA schließt `/office/` aus ihrem `navigateFallback` aus.
+- Anmeldung über dieselbe API (`/api/auth/*`). Stand: nur der Anmeldebildschirm (`office/src/screens/Login.tsx`).
+- `docker compose exec office npm run build` muss fehlerfrei durchlaufen.
 - Der Zustand aus `store.tsx` (localStorage) wird durch API-Aufrufe ersetzt. Kein localStorage für Fachdaten.
 - `npm run build` (Typecheck und Build) muss fehlerfrei durchlaufen.
 

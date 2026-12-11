@@ -50,9 +50,9 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // The API is never answered by the service worker with the app shell
+        // The API and the office app (/office/) are never answered by the service worker with the app shell
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api(\/|$)/, /^\/bundles\//, /^\/_profiler/, /^\/_wdt/],
+        navigateFallbackDenylist: [/^\/api(\/|$)/, /^\/office(\/|$)/, /^\/bundles\//, /^\/_profiler/, /^\/_wdt/],
         // The whole app shell on the phone (precache), so the app starts without network.
         // Business data does not live here but later in IndexedDB (docs/pwa/offline.md).
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,json}'],

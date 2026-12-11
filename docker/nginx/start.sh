@@ -1,12 +1,14 @@
 #!/bin/sh
 # Start script for nginx:
-#  1. choose the PWA mode (dev = Vite dev server, prod = static build)
+#  1. choose the mode of PWA and office app (dev = Vite dev servers, prod = static builds)
 #  2. generate optional basic auth from BASIC_AUTH_USERS ("user:pass,user:pass")
 set -eu
 
 case "${PWA_MODE:-dev}" in
-  prod) cp /etc/nginx/pwa/pwa-prod.conf /etc/nginx/pwa.conf ;;
-  *)    cp /etc/nginx/pwa/pwa-dev.conf  /etc/nginx/pwa.conf ;;
+  prod) cp /etc/nginx/pwa/pwa-prod.conf /etc/nginx/pwa.conf
+        cp /etc/nginx/pwa/office-prod.conf /etc/nginx/office.conf ;;
+  *)    cp /etc/nginx/pwa/pwa-dev.conf  /etc/nginx/pwa.conf
+        cp /etc/nginx/pwa/office-dev.conf  /etc/nginx/office.conf ;;
 esac
 
 if [ -n "${BASIC_AUTH_USERS:-}" ]; then

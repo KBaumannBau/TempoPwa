@@ -45,7 +45,7 @@ Kette: Brief mit Einmal-Passwort → erste Anmeldung → eigenes Passwort → Ge
 | [ ] | `/ma/pin` | PIN ändern | `screens/ma/Rest.tsx` · `Pin` |
 | [ ] | `/ma/geraete` | Geräte anzeigen und abmelden | `screens/ma/Rest.tsx` · `Geraete` |
 | [ ] | `/ma/mehr`, `/p/mehr`, `/b/mehr`, `/nu/mehr` | Menü „Mehr“ inkl. Sprache | `Rest.tsx` · `Mehr`, `Kolonne.tsx` · `PMehr`, `Bauleitung.tsx` · `BMehr`, `nu/Nu.tsx` · `NuMehr` |
-| [ ] | `/pc` | PC-Anmeldung (E-Mail, Passwort, 2. Faktor, Sperre) | `screens/pc/Login.tsx` · `PcLogin` |
+| [~] | `/pc` | PC-Anmeldung (E-Mail, Passwort, 2. Faktor, Sperre). Eigene Office-App unter `/office/` (`office/src/screens/Login.tsx`): Benutzername, Passwort, Sperre über die API. Fehlt: E-Mail, 2. Faktor, Link per E-Mail, Abmeldung nach 30 Min., Startseite je Rolle | `screens/pc/Login.tsx` · `PcLogin` |
 | [ ] | `/pc/admin` | Benutzer, Rollen, technisches Protokoll | `screens/pc/Leitung.tsx` · `PcAdmin` |
 | [ ] | `/pc/mitarbeiter` (Teil) | Registrierungsbrief erstellen, Zugang setzen | `screens/pc/Personal.tsx` · `PcMitarbeiter` |
 
