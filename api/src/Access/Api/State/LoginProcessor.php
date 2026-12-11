@@ -6,12 +6,10 @@ namespace App\Access\Api\State;
 
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
-use App\Access\Api\Resource\AccountView;
 use App\Access\Api\Resource\LoginRequest;
 use App\Access\Api\Resource\LoginResponse;
 use App\Access\Application\LoginCommand;
 use App\Access\Application\LoginHandler;
-use App\Access\Application\ProfileReader;
 use App\Access\Domain\Language;
 use App\Access\Infrastructure\Http\AuthCookies;
 use App\Access\Infrastructure\Security\RegistrationTicketCodec;
@@ -24,7 +22,7 @@ final readonly class LoginProcessor implements ProcessorInterface
 {
     public function __construct(
         private LoginHandler $login,
-        private ProfileReader $profiles,
+        private AccountViewFactory $accounts,
         private AuthCookies $cookies,
         private RegistrationTicketCodec $tickets,
         private RequestStack $requests,
@@ -48,6 +46,6 @@ final readonly class LoginProcessor implements ProcessorInterface
             $this->cookies->expireRegistration();
         }
 
-        return new LoginResponse(AccountView::fromProfile($this->profiles->forPerson($result->personId)), $result->isPasswordChangeRequired());
+        return new LoginResponse($this->accounts->forPerson($result->personId), $result->isPasswordChangeRequired());
     }
 }

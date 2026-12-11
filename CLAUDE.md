@@ -40,6 +40,8 @@ Pfad: `~/Developer/privat/baumann/TempoVibe` (eigenes Repo, eigenes Claude-Proje
 
 - **Alles im Code ist englisch:** Klassen, Dateien, Ordner, Variablen, Funktionen, Tabellen, Spalten, Aufzählungswerte,
   API-Pfade, JSON-Felder, Kommentare im Code, Testnamen. Englisch ist die Sprache der Programmierer.
+- **Auch alle Adressen sind englisch:** API-Pfade und die Routen in Mobile und Office (TempoVibe `/ma/…`, `/p/…`, `/pc/…`
+  werden beim Übernehmen der Bildschirme umbenannt, z. B. `/worker/today`; Entscheidung 11.12.2026).
 - **Deutsch bleiben** nur die sichtbaren Texte der App (über `tx('Deutscher Text')`, der deutsche Text ist der Schlüssel)
   und die Prosa der Dokumentation in `docs/`. Dateinamen in `docs/` sind englisch.
 - Übersetzung der Fachbegriffe und der Tabellen aus dem TempoVibe-Schema: `docs/database/naming.md`.
@@ -128,6 +130,11 @@ Ein Repo, kein Git-Submodule. API und PWA ändern sich gemeinsam in einem Commit
   (Cookie `tempo_office`), jeweils mit `…/auth/{login,password,me,logout}`. Ohne Kanal nur `/api/health` und `/api/docs`.
   Braucht eine Operation beide Kanäle, gibt es sie in beiden Pfaden mit denselben DTOs, Providern/Processoren und
   derselben Fachlogik; eigener Processor nur, wo der Kanal sich anders verhält (Anmeldung).
+- Rechte: geltend je Rolle in `tempo.role_permission` (vom Admin änderbar, protokolliert), Startwerte in
+  `api/src/Authorization/Domain/DefaultRights.php`, Doku `docs/rights.md` (per Test geprüft, neu schreiben mit
+  `bin/console tempo:rights:table`). Keine Rechte je Person. Jede fachliche Operation steht in `ActionPermissions` und prüft
+  `is_granted('action:<name>')` (mit Baustellen als Subjekt bei „nur eigene Baustellen“). Die Apps bekommen die Rechte
+  der Person in `…/auth/me` → `permissions`.
 - Datenbank: Tabellen im Schema `tempo`, Migrationen von Hand geschrieben (kein `doctrine:schema:update`/Diff).
   `text` mit `CHECK` statt PostgreSQL-Enums.
 

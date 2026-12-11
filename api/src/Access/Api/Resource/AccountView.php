@@ -11,7 +11,8 @@ use App\Access\Application\Profile;
 final readonly class AccountView
 {
     /**
-     * @param list<string> $roles
+     * @param list<string>          $roles
+     * @param array<string, string> $permissions
      */
     public function __construct(
         #[ApiProperty(required: true, description: 'Person id (UUID)')]
@@ -28,11 +29,18 @@ final readonly class AccountView
         public array $roles,
         #[ApiProperty(required: true, description: 'Display language of the app: de, pl, ro, hr, en, fr, it')]
         public string $language,
+        #[ApiProperty(
+            required: true,
+            description: 'Permissions of the rights table with their scope (docs/rights.md): permission => all | own_sites | self. Missing = not allowed. For menus and pages; the server checks again.',
+            openapiContext: ['type' => 'object', 'additionalProperties' => ['type' => 'string', 'enum' => ['all', 'own_sites', 'self']], 'example' => ['office.use' => 'all', 'costs.view' => 'own_sites']],
+        )]
+        public array $permissions = [],
     ) {
     }
 
-    public static function fromProfile(Profile $profile): self
+    /** @param array<string, string> $permissions */
+    public static function fromProfile(Profile $profile, string $role, array $permissions): self
     {
-        return new self($profile->personId, $profile->username, $profile->firstName, $profile->lastName, $profile->primaryRole, $profile->roles, $profile->language);
+        return new self($profile->personId, $profile->username, $profile->firstName, $profile->lastName, $role, $profile->roles, $profile->language, $permissions);
     }
 }

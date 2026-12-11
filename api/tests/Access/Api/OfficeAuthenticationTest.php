@@ -49,7 +49,7 @@ final class OfficeAuthenticationTest extends ApiTestCase
         $this->client->getCookieJar()->clear();
         $this->post('/api/office/auth/login', ['username' => '1001', 'password' => self::PASSWORD]);
         self::assertResponseStatusCodeSame(200);
-        self::assertJsonContains(['account' => ['username' => '1001', 'role' => 'site_foreman'], 'idleTimeoutSeconds' => 1800]);
+        self::assertJsonContains(['account' => ['username' => '1001', 'role' => 'site_foreman', 'permissions' => ['office.use' => 'all', 'office.site_foreman' => 'all', 'app.worker' => 'all']], 'idleTimeoutSeconds' => 1800]);
         self::assertNull($this->client->getCookieJar()->get('tempo_device', '/api/mobile'), 'no device for the office');
         self::assertNotNull($this->client->getCookieJar()->get('tempo_office', '/api/office'));
 

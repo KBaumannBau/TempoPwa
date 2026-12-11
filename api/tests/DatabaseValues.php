@@ -28,6 +28,13 @@ trait DatabaseValues
         return (string) stream_get_contents($value);
     }
 
+    private static function text(mixed $value): string
+    {
+        Assert::assertIsString($value);
+
+        return $value;
+    }
+
     private static function integer(mixed $value): int
     {
         Assert::assertTrue(\is_int($value) || (\is_string($value) && ctype_digit($value)), 'integer expected');

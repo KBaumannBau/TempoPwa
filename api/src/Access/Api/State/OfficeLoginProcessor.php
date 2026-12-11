@@ -6,11 +6,9 @@ namespace App\Access\Api\State;
 
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
-use App\Access\Api\Resource\AccountView;
 use App\Access\Api\Resource\OfficeLoginRequest;
 use App\Access\Api\Resource\OfficeSessionView;
 use App\Access\Application\OfficeLoginHandler;
-use App\Access\Application\ProfileReader;
 use App\Access\Domain\OfficeSession;
 use App\Access\Infrastructure\Http\AuthCookies;
 use App\Access\Infrastructure\Security\RegistrationTicketCodec;
@@ -23,7 +21,7 @@ final readonly class OfficeLoginProcessor implements ProcessorInterface
 {
     public function __construct(
         private OfficeLoginHandler $login,
-        private ProfileReader $profiles,
+        private AccountViewFactory $accounts,
         private AuthCookies $cookies,
         private RegistrationTicketCodec $tickets,
         private RequestStack $requests,
@@ -33,7 +31,7 @@ final readonly class OfficeLoginProcessor implements ProcessorInterface
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): OfficeSessionView
     {
         $result = $this->login->handle($data->username, $data->password, $this->requests->getMainRequest()?->getClientIp() ?? 'unknown');
-        $account = AccountView::fromProfile($this->profiles->forPerson($result->personId));
+        $account = $this->accounts->forPerson($result->personId);
 
         if ($result->registration !== null) {
             $this->cookies->issueOfficeRegistration($this->tickets->encode($result->registration), RegistrationTicketCodec::TTL_SECONDS);

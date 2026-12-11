@@ -215,6 +215,16 @@ export interface components {
             roles: string[];
             /** @description Display language of the app: de, pl, ro, hr, en, fr, it */
             language: string;
+            /**
+             * @description Permissions of the rights table with their scope (docs/rights.md): permission => all | own_sites | self. Missing = not allowed. For menus and pages; the server checks again.
+             * @example {
+             *       "office.use": "all",
+             *       "costs.view": "own_sites"
+             *     }
+             */
+            permissions: {
+                [key: string]: "all" | "own_sites" | "self";
+            };
         };
         /** @description Unprocessable entity */
         ConstraintViolation: {
@@ -379,6 +389,16 @@ export interface components {
             roles: string[];
             /** @description Display language of the app: de, pl, ro, hr, en, fr, it */
             language: string;
+            /**
+             * @description Permissions of the rights table with their scope (docs/rights.md): permission => all | own_sites | self. Missing = not allowed. For menus and pages; the server checks again.
+             * @example {
+             *       "office.use": "all",
+             *       "costs.view": "own_sites"
+             *     }
+             */
+            permissions: {
+                [key: string]: "all" | "own_sites" | "self";
+            };
         };
         /** @description Sign-in at an office computer (ADR 0005): same account and password as on the phone, own short session. */
         "OfficeAuth.OfficeLoginRequest": {

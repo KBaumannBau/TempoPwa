@@ -6,11 +6,9 @@ namespace App\Access\Api\State;
 
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
-use App\Access\Api\Resource\AccountView;
 use App\Access\Api\Resource\OfficeSessionView;
 use App\Access\Api\Resource\PasswordRequest;
 use App\Access\Application\OfficeSetPasswordHandler;
-use App\Access\Application\ProfileReader;
 use App\Access\Application\SetPasswordCommand;
 use App\Access\Domain\LoginRejected;
 use App\Access\Domain\OfficeSession;
@@ -24,7 +22,7 @@ final readonly class OfficeSetPasswordProcessor implements ProcessorInterface
 {
     public function __construct(
         private OfficeSetPasswordHandler $setPassword,
-        private ProfileReader $profiles,
+        private AccountViewFactory $accounts,
         private AuthCookies $cookies,
         private RegistrationTicketCodec $tickets,
     ) {
@@ -38,6 +36,6 @@ final readonly class OfficeSetPasswordProcessor implements ProcessorInterface
         $this->cookies->issueOffice($signIn->key);
         $this->cookies->expireOfficeRegistration();
 
-        return OfficeSessionView::session(AccountView::fromProfile($this->profiles->forPerson($signIn->personId)), $signIn->endsAt, OfficeSession::IDLE_TIMEOUT_SECONDS);
+        return OfficeSessionView::session($this->accounts->forPerson($signIn->personId), $signIn->endsAt, OfficeSession::IDLE_TIMEOUT_SECONDS);
     }
 }

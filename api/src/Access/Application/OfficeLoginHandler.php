@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Access\Application;
 
 use App\Access\Domain\LoginRejected;
-use App\Access\Domain\OfficeAccess;
 use App\Access\Domain\OfficeSession;
 use App\Access\Domain\OfficeSessionKey;
 use App\Access\Domain\OfficeSessionRepository;
+use App\Authorization\Application\AccessDecider;
+use App\Authorization\Application\ActorFactory;
+use App\Authorization\Domain\Permission;
 use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
 
@@ -28,7 +30,8 @@ final readonly class OfficeLoginHandler
     public function __construct(
         private CredentialChecker $credentials,
         private OfficeSessionRepository $sessions,
-        private ProfileReader $profiles,
+        private ActorFactory $actors,
+        private AccessDecider $decider,
         private UnitOfWork $unitOfWork,
         private ClockInterface $clock,
         private LoggerInterface $logger,
@@ -45,7 +48,8 @@ final readonly class OfficeLoginHandler
         if ($checked->invitation !== null) {
             // The correct one-time password counts as a successful attempt in both cases
             $this->unitOfWork->commit();
-            if (!OfficeAccess::allows($this->profiles->forPerson($personId)->roles)) {
+            // Office roles only (rights table, office.use); field workers register on the phone
+            if (!$this->decider->can($this->actors->forPerson($personId), Permission::OfficeUse)) {
                 throw LoginRejected::registerOnPhone();
             }
             $this->logger->info('Access: one-time password accepted at the office', ['person' => $personId]);

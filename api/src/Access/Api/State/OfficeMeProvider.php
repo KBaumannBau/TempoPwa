@@ -6,9 +6,7 @@ namespace App\Access\Api\State;
 
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
-use App\Access\Api\Resource\AccountView;
 use App\Access\Api\Resource\OfficeSessionView;
-use App\Access\Application\ProfileReader;
 use App\Access\Domain\OfficeSession;
 use App\Access\Infrastructure\Security\CurrentOfficeSession;
 
@@ -17,7 +15,7 @@ use App\Access\Infrastructure\Security\CurrentOfficeSession;
  */
 final readonly class OfficeMeProvider implements ProviderInterface
 {
-    public function __construct(private CurrentOfficeSession $currentSession, private ProfileReader $profiles)
+    public function __construct(private CurrentOfficeSession $currentSession, private AccountViewFactory $accounts)
     {
     }
 
@@ -25,6 +23,6 @@ final readonly class OfficeMeProvider implements ProviderInterface
     {
         $user = $this->currentSession->require();
 
-        return OfficeSessionView::session(AccountView::fromProfile($this->profiles->forPerson($user->personId)), $user->endsAt, OfficeSession::IDLE_TIMEOUT_SECONDS);
+        return OfficeSessionView::session($this->accounts->forPerson($user->personId), $user->endsAt, OfficeSession::IDLE_TIMEOUT_SECONDS);
     }
 }

@@ -26,6 +26,13 @@ services:
     App\Access\Application\ProfileReader: '@App\Access\Infrastructure\Doctrine\DbalProfileReader'
     App\Access\Application\LoginThrottle: '@App\Access\Infrastructure\Security\CacheLoginThrottle'
 
+    # Ports of the authorization context (docs/rights.md)
+    App\Authorization\Application\CurrentRoles: '@App\Authorization\Infrastructure\Doctrine\DbalCurrentRoles'
+    # Rights per role in force: tempo.role_permission (start values: DefaultRights)
+    App\Authorization\Domain\RoleRights: '@App\Authorization\Infrastructure\Doctrine\DbalRoleRights'
+    # Until the sites exist (tempo-6di.3) nobody has own sites
+    App\Authorization\Domain\SiteResponsibility: '@App\Authorization\Infrastructure\Doctrine\WithoutSites'
+
     App\Access\Infrastructure\Security\CacheLoginThrottle:
         arguments:
             $cache: '@access.login_throttle'
