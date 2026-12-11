@@ -63,3 +63,157 @@ a { color: var(--blue); }
   .login aside { padding: 24px 16px; }
   .login main { padding: 16px; }
 }
+
+/* =====================================================================
+   Office frame (TempoVibe src/styles.css, "PC-Oberfläche, ruhiges Design" 09.12.2026, .pc-*)
+   A tool for long office work: light surfaces, fine lines, blue only as accent. Colours, radii and font sizes
+   only through variables. Status colours as trios (light background, border, dark text; WCAG AA).
+   ===================================================================== */
+:root {
+  --surface-2: #f6f8fb;    /* table header, group row, opened row */
+  --hover: #f0f4f9;        /* row or menu entry under the pointer */
+  --blue-text: #0b3a63;
+  --blue-line: #cfe3f4;
+  --blue-surface: #eef5fc;
+  --green-line: #cfe5d6; --green-light: #e7f3eb; --green-border: #5a9a72; --green-text: #1e5c36; --green: #2a7444;
+  --orange-line: #f1dcb2; --orange-border: #b9821f; --orange: #9a5a00;
+  --red-line: #f3c9c5; --red-border: #d0675f; --red: #b42318;
+  --r-field: 8px;          /* fields and buttons */
+  --r-card: 12px;          /* cards, tables, bar */
+  --shadow: 0 1px 2px rgba(23, 33, 43, 0.05);
+  --shadow-high: 0 10px 28px rgba(0, 0, 0, 0.16);
+  --fs-title: 22px; --fs-section: 17px; --fs-text: 15px; --fs-small: 13px;
+}
+
+.office { min-height: 100dvh; display: grid; grid-template-columns: 232px minmax(0, 1fr); background: var(--background); }
+.office.office-window { height: 100dvh; min-height: 0; }
+.office-window .office-main { height: 100dvh; overflow: hidden; padding-bottom: 12px; }
+
+/* Menu on the left: light, active entry with a blue mark */
+.office-nav { align-self: start; position: sticky; top: 0; height: 100dvh; overflow-y: auto; display: flex; flex-direction: column;
+  background: var(--white); color: var(--text-2); border-right: 1px solid var(--line); padding: 16px 12px 12px; }
+.office-nav .logo { display: block; padding: 4px 8px 16px; }
+.office-nav a { min-height: 32px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 8px 0 10px;
+  border-radius: var(--r-field); text-decoration: none; font-size: 14px; color: var(--text-2); position: relative; }
+.office-nav a:hover { background: var(--hover); color: var(--text); }
+.office-nav a.active { background: var(--blue-light); color: var(--blue-dark); font-weight: 700; }
+.office-nav a.active::before { content: ''; position: absolute; left: 0; top: 7px; bottom: 7px; width: 3px; border-radius: 2px; background: var(--blue); }
+.nav-block { display: flex; flex-direction: column; gap: 1px; padding: 8px 0; border-top: 1px solid var(--line); }
+.nav-block:first-of-type { border-top: 0; }
+.nav-group { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); padding: 4px 10px; }
+.nav-todo { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-card); padding: 6px 4px; margin-bottom: 8px; }
+.nav-todo + .nav-block { border-top: 0; }
+.nav-todo .nav-group { color: var(--orange-text); }
+.office-nav .count-badge { min-width: 22px; text-align: center; background: var(--line); color: var(--text-2); border-radius: 10px; font-size: 12px; font-weight: 700; padding: 1px 7px; font-variant-numeric: tabular-nums; }
+.nav-todo .count-badge { background: var(--orange-light); color: var(--orange-text); box-shadow: inset 0 0 0 1px var(--orange-border); }
+.office-nav a.active .count-badge { background: var(--white); color: var(--blue-dark); }
+.office-nav .who { margin-top: auto; padding: 12px 8px 0; border-top: 1px solid var(--line); font-size: 14px; display: flex; flex-direction: column; gap: 6px; color: var(--text-3); }
+.office-nav .who strong { color: var(--text); }
+.office-nav .who button { background: var(--white); border: 1px solid var(--field-border); color: var(--text); border-radius: var(--r-field); min-height: 34px; cursor: pointer; font-size: 14px; }
+.office-nav .who button:hover { background: var(--hover); }
+
+/* Page: header with title and one main button, one bar, content */
+.office-main { padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 12px; min-width: 0; font-size: var(--fs-text); }
+.office-main > * { flex-shrink: 0; }
+.office-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.office-header h1 { margin: 0; font-family: Archivo, sans-serif; font-weight: 700; letter-spacing: -0.01em; font-size: var(--fs-title); }
+.office-path { font-size: var(--fs-small); color: var(--text-3); }
+.office .small { font-size: var(--fs-small); }
+.quiet { color: var(--text-2); font-size: var(--fs-small); }
+
+/* Surfaces: white, fine line, hardly any shadow */
+.office-card, .bar, .ctable-wrap, .to-do { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow); }
+.office-card { padding: 16px 20px; display: flex; flex-direction: column; gap: 10px; }
+.office-card h2 { margin: 0; font-family: Archivo, sans-serif; font-size: var(--fs-section); font-weight: 700; }
+.office-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.office-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+
+/* Buttons in the frame: primary blue, secondary white with border, same height as fields */
+.office .pk { min-height: 36px; border-radius: var(--r-field); font-weight: 600; transition: background-color .12s, border-color .12s; }
+.office .pk:hover { background: var(--hover); }
+.office .pk.blue { font-weight: 700; }
+.office .pk.blue:hover { background: var(--blue-dark); border-color: var(--blue-dark); }
+.pk.green { background: var(--green); border-color: var(--green); color: var(--white); }
+.pk.green:hover { background: var(--green-text); }
+.pk.red { background: var(--white); border-color: var(--red-border); color: var(--red-text); }
+.pk.red:hover { background: var(--red-light); }
+.pk.small { min-height: 30px; padding: 0 10px; }
+.office .pk[aria-disabled='true'] { background: var(--surface-2); border-color: var(--line); color: var(--text-3); }
+.pk[aria-expanded='true'] { border-color: var(--text-3); background: var(--surface-2); }
+
+/* Fields in the frame */
+.office .field input, .office .field select, .office .field textarea, .office .input { min-height: 36px; border-radius: var(--r-field); }
+.office-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; align-items: end; }
+
+/* Bar and tabs */
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 6px 8px; }
+.bar .input, .bar select { min-height: 32px; font-size: 14px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--field-border); }
+.bar input[type='search'] { width: 140px; }
+.bar select { max-width: 170px; }
+.bar .divider { width: 1px; align-self: stretch; background: var(--border); margin: 2px; }
+.bar .push { margin-left: auto; }
+.tabs { display: inline-flex; flex-wrap: wrap; gap: 2px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); border-radius: 10px; padding: 3px; }
+.tabs button, .tabs a { min-height: 32px; border: 0; border-radius: 7px; padding: 0 12px; background: transparent; color: var(--text-2); font-size: 14px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.tabs [aria-pressed='true'], .tabs a.active { background: var(--white); color: var(--text); font-weight: 700; box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
+.bar .tabs { padding: 2px; border-radius: 9px; }
+.bar .tabs button, .bar .tabs a { min-height: 30px; padding: 0 10px; }
+
+/* Labels and messages */
+.pill { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 13px; font-weight: 700; white-space: nowrap; background: var(--line); color: var(--text-2); }
+.pill.green { background: var(--green-light); color: var(--green-text); }
+.pill.orange, .pill.proposal { background: var(--orange-light); color: var(--orange-text); }
+.pill.proposal { font-size: 12px; }
+.pill.red { background: var(--red-light); color: var(--red-text); }
+.pill.blue { background: var(--blue-light); color: var(--blue-dark); }
+.message.green { background: var(--green-light); color: var(--green-text); }
+.message.orange { background: var(--orange-light); color: var(--orange-text); }
+
+/* Popover, counter, info */
+.popover { position: relative; display: inline-flex; }
+.popover-panel { position: absolute; top: calc(100% + 6px); left: 0; z-index: 60; background: var(--white); border: 1px solid var(--border); border-radius: var(--r-card); box-shadow: var(--shadow-high); padding: 12px 14px; min-width: 260px; max-height: 60vh; overflow: auto; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.popover-panel.wide { width: min(620px, 80vw); }
+.popover-panel.right { left: auto; right: 0; }
+.popover-panel ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.pk.counter { gap: 6px; font-weight: 600; }
+.counter-number { min-width: 20px; height: 20px; border-radius: 10px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: var(--white); background: var(--text-2); }
+.pk.counter.cc-red { border-color: var(--red-border); color: var(--red-text); }
+.pk.counter.cc-red .counter-number { background: var(--red); }
+.pk.counter.cc-orange .counter-number { background: var(--orange); }
+.pk.counter.cc-blue .counter-number { background: var(--blue-dark); }
+.pk.info-button { min-width: 32px; justify-content: center; font-size: 16px; color: var(--text-2); }
+
+/* Compact table with fixed header (TempoVibe .ktab) */
+.ctable-wrap { overflow: auto; max-height: calc(100dvh - 190px); }
+table.ctable { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; }
+.ctable th { position: sticky; top: 0; z-index: 2; background: var(--surface-2); text-align: left; font-size: 12px; font-weight: 700; color: var(--text-3); padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.ctable td { padding: 6px 10px; height: 40px; border-bottom: 1px solid var(--line); white-space: nowrap; vertical-align: middle; }
+.ctable td.num, .ctable th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.ctable td.short { max-width: 280px; overflow: hidden; text-overflow: ellipsis; }
+.ctable tr.clickable { cursor: pointer; }
+.ctable tr.clickable:hover td { background: var(--hover); }
+.ctable tr.clickable:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
+.ctable tr.open > td { background: var(--hover); }
+.ctable tr.details > td { background: var(--surface-2); padding: 4px 10px 10px 34px; height: auto; white-space: normal; }
+.ctable tr.group > td { background: var(--surface-2); font-weight: 700; font-size: var(--fs-small); color: var(--text-2); height: auto; padding: 5px 10px; }
+.ctable .arrow { display: inline-block; width: 14px; color: var(--text-3); }
+.ctable .pk.small { min-height: 28px; }
+
+/* Work basket on the start page */
+.to-do { padding: 8px 12px; display: flex; flex-direction: column; gap: 4px; }
+.to-do h2 { margin: 0; font-size: var(--fs-small); font-weight: 700; color: var(--text-2); }
+.to-do p { margin: 0; }
+.to-do ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.to-do a { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 2px 6px; border-radius: 8px; text-decoration: none; color: var(--text); font-size: var(--fs-text); }
+.to-do a:hover { background: var(--blue-surface); }
+.to-do a .what { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.to-do a .counter-number { background: var(--orange); }
+.to-do a.info .counter-number { background: var(--text-2); }
+
+@media (max-width: 900px) {
+  .office { grid-template-columns: minmax(0, 1fr); }
+  .office-nav { position: static; height: auto; flex-direction: row; flex-wrap: wrap; padding: 10px; }
+  .office-nav .logo { width: 100%; padding-bottom: 8px; }
+  .office-nav .who { margin-top: 0; width: 100%; }
+  .office-main { padding: 16px; }
+  .office-two { grid-template-columns: minmax(0, 1fr); }
+}

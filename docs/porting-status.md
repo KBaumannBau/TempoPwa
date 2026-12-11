@@ -21,6 +21,13 @@ Reihenfolge und Phasen: [`roadmap.md`](roadmap.md). Abgeglichen mit TempoVibe `7
 - [x] Symfony + API Platform, OpenAPI unter `/api/docs`, `GET /api/health`
 - [x] PWA (Vite, React 19, React Router, vite-plugin-pwa), Typen aus OpenAPI (`npm run api:types`)
 - [ ] Rahmen und gemeinsame Bausteine aus `src/components/` (Rahmen, Kopf, Teile, Pc, Icons, Logo) und `styles.css`
+  - [x] Office (`tempo-6di.2`, `tempo-c5t`): `Pc.tsx` → `office/src/components/OfficePage.tsx` (Menü links in Gruppen je Recht aus
+        `…/auth/me`, „Zu erledigen“, Kopf mit einem Hauptknopf, eine Leiste, Reiter je Hauptpunkt, Warnung vor Ablauf),
+        `Controls.tsx` (`Pill`, `Button`, `useToast`, `Tabs`, `download`, `Popover`, `Counter`, `InfoButton`, `TaskList`),
+        Menü und Startseite je Rolle in `office/src/navigation.ts`, CSS-Variablen und `.ctable` in `office/src/styles.css`.
+        Noch nicht gebaute Seiten zeigen, mit welcher Phase sie kommen (`screens/office/Planned.tsx`). Zahlen im Menü und
+        „Zu erledigen“ kommen mit dem Arbeitskorb (`tempo-pl6.9`)
+  - [ ] Mobile (`tempo-gig`)
 - [x] Datenbank-Grundlage: Schemas `tempo`/`audit`, Rollen `tempo_app`/`tempo_purge`, Request-Listener für
       `app.person_id`, `app.role`, `app.channel`, `app.reason`, Protokoll-Trigger, RLS für `audit.entry`
       (`docs/database/foundation.md`; Aufzählungen als `text` mit `CHECK` je Tabelle)
@@ -51,7 +58,7 @@ Kette: Brief mit Einmal-Passwort → erste Anmeldung → eigenes Passwort → Ge
 | [ ] | `/ma/pin` | PIN ändern | `screens/ma/Rest.tsx` · `Pin` |
 | [ ] | `/ma/geraete` | Geräte anzeigen und abmelden | `screens/ma/Rest.tsx` · `Geraete` |
 | [ ] | `/ma/mehr`, `/p/mehr`, `/b/mehr`, `/nu/mehr` | Menü „Mehr“ (Mitarbeiter: nur Ausweis, Hilfe, Datenschutz, Sicherheit; Sprache über den Globus im Kopf) | `Rest.tsx` · `Mehr`, `Kolonne.tsx` · `PMehr`, `Bauleitung.tsx` · `BMehr`, `nu/Nu.tsx` · `NuMehr` |
-| [~] | `/pc` | PC-Anmeldung (E-Mail, Passwort, 2. Faktor, Sperre). Eigene Office-App unter `/office/` (`office/src/screens/Login.tsx`): E-Mail, Passwort, Sperre, 2. Faktor (TOTP mit QR-Code, Wiederherstellungscodes), nur mit Recht `office.use`, eigene Office-Sitzung (`/api/office/auth/*`, Handy bleibt angemeldet, Warnung 2 Min. vor der Abmeldung nach 30 Min., ADR 0005), Protokoll der Anmeldungen. Fehlt: Einladung per E-Mail-Link (`tempo-6tm.8`), Startseite je Rolle (`tempo-c5t`) | `screens/pc/Login.tsx` · `PcLogin` |
+| [~] | `/pc` | PC-Anmeldung (E-Mail, Passwort, 2. Faktor, Sperre). Eigene Office-App unter `/office/` (`office/src/screens/Login.tsx`): E-Mail, Passwort, Sperre, 2. Faktor (TOTP mit QR-Code, Wiederherstellungscodes), nur mit Recht `office.use`, eigene Office-Sitzung (`/api/office/auth/*`, Handy bleibt angemeldet, Warnung 2 Min. vor der Abmeldung nach 30 Min., ADR 0005), Protokoll der Anmeldungen. Nach der Anmeldung die Startseite der Rolle (`office/src/navigation.ts`). Fehlt: Einladung per E-Mail-Link (`tempo-6tm.8`) | `screens/pc/Login.tsx` · `PcLogin` |
 | [ ] | `/pc/admin` | Benutzer, Rollen, technisches Protokoll | `screens/pc/Leitung.tsx` · `PcAdmin` |
 | [ ] | `/pc/mitarbeiter` (Teil) | Registrierungsbrief erstellen, Zugang setzen | `screens/pc/Personal.tsx` · `PcMitarbeiter` |
 

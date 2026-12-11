@@ -7,43 +7,39 @@
 // the server ends the session after 30 minutes without a request, the page warns 2 minutes before.
 // The first sign-in with the one-time password from the letter works here as in the app (for office roles): own
 // password, then the second factor. The phone is linked later when the person signs in there with the new password.
-// Open: reset link by e-mail, start page per role.
+// After the sign-in the start page of the role opens (navigation.ts). Open: reset link by e-mail.
 
 import { useEffect, useId, useState, type FormEvent } from 'react';
+import { Navigate } from 'react-router';
 import { Logo } from '../components/Logo';
 import { Footer } from '../components/Footer';
-import { authApi, rejectionText, roleText, unreachableText, type Account, type OfficeSession, type SecondFactorSetup } from '../auth/api';
+import { authApi, rejectionText, unreachableText, type Account, type OfficeSession, type SecondFactorSetup } from '../auth/api';
+import { useSession } from '../auth/session';
+import { startPath } from '../navigation';
 
-type State =
-  | { kind: 'checking' }
-  | { kind: 'signed_out'; notice?: string }
+type Step =
+  | { kind: 'form' }
   | { kind: 'password_change_required'; account: Account; oneTimePassword: string }
   | { kind: 'second_factor'; account: Account; setup: SecondFactorSetup | null }
-  | { kind: 'recovery_codes'; session: OfficeSession; codes: string[] }
-  | { kind: 'signed_in'; session: OfficeSession };
-
-/** Next state from an answer of login or password: own password, second factor or session */
-function next(session: OfficeSession, oneTimePassword: string): State {
-  if (session.passwordChangeRequired) return { kind: 'password_change_required', account: session.account, oneTimePassword };
-  if (session.secondFactor) return { kind: 'second_factor', account: session.account, setup: session.secondFactorSetup };
-  if (session.recoveryCodes?.length) return { kind: 'recovery_codes', session, codes: session.recoveryCodes };
-  return { kind: 'signed_in', session };
-}
+  | { kind: 'recovery_codes'; session: OfficeSession; codes: string[] };
 
 export function Login() {
-  const [state, setState] = useState<State>({ kind: 'checking' });
+  const { state, signedIn } = useSession();
+  const [step, setStep] = useState<Step>({ kind: 'form' });
+  const [notice, setNotice] = useState<string>();
   useEffect(() => { document.title = 'Anmelden · Tempo Office'; }, []);
 
-  // Already signed in on this computer?
-  useEffect(() => {
-    let active = true;
-    void authApi.me().then((r) => {
-      if (!active) return;
-      if (r.kind === 'ok') setState({ kind: 'signed_in', session: r.data });
-      else setState({ kind: 'signed_out', notice: r.kind === 'rejected' && r.rejection.code === 'office_session_expired' ? rejectionText(r.rejection).text : undefined });
-    });
-    return () => { active = false; };
-  }, []);
+  // Next step from an answer of login, password or code: own password, second factor, recovery codes or session
+  const next = (session: OfficeSession, oneTimePassword = '') => {
+    if (session.passwordChangeRequired) setStep({ kind: 'password_change_required', account: session.account, oneTimePassword });
+    else if (session.secondFactor) setStep({ kind: 'second_factor', account: session.account, setup: session.secondFactorSetup });
+    else if (session.recoveryCodes?.length) setStep({ kind: 'recovery_codes', session, codes: session.recoveryCodes });
+    else signedIn(session);
+  };
+  const restart = (text?: string) => { setNotice(text); setStep({ kind: 'form' }); };
+
+  // Signed in (also from an earlier visit): straight to the start page of the role
+  if (state.kind === 'signed_in' && step.kind !== 'recovery_codes') return <Navigate to={startPath(state.session.account)} replace />;
 
   return (
     <div className="login">
@@ -54,21 +50,16 @@ export function Login() {
       </aside>
       <main>
         {state.kind === 'checking' && <section className="card"><p className="text" role="status">Einen Moment …</p></section>}
-        {state.kind === 'signed_out' && (
-          <LoginForm notice={state.notice} onAnswer={(session, password) => setState(next(session, password))} />
+        {state.kind === 'signed_out' && step.kind === 'form' && (
+          <LoginForm key={notice ?? state.notice ?? ''} notice={notice ?? state.notice} onAnswer={next} />
         )}
-        {state.kind === 'password_change_required' && (
-          <OwnPassword account={state.account} oneTimePassword={state.oneTimePassword}
-            onAnswer={(session) => setState(next(session, ''))}
-            onRestart={(notice) => setState({ kind: 'signed_out', notice })} />
+        {step.kind === 'password_change_required' && (
+          <OwnPassword account={step.account} oneTimePassword={step.oneTimePassword} onAnswer={(session) => next(session)} onRestart={restart} />
         )}
-        {state.kind === 'second_factor' && (
-          <SecondFactor account={state.account} setup={state.setup}
-            onAnswer={(session) => setState(next(session, ''))}
-            onRestart={(notice) => setState({ kind: 'signed_out', notice })} />
+        {step.kind === 'second_factor' && (
+          <SecondFactor account={step.account} setup={step.setup} onAnswer={(session) => next(session)} onRestart={restart} />
         )}
-        {state.kind === 'recovery_codes' && <RecoveryCodes codes={state.codes} onDone={() => setState({ kind: 'signed_in', session: state.session })} />}
-        {state.kind === 'signed_in' && <SignedIn session={state.session} onSignedOut={(notice) => setState({ kind: 'signed_out', notice })} />}
+        {step.kind === 'recovery_codes' && <RecoveryCodes codes={step.codes} onDone={() => { signedIn(step.session); setStep({ kind: 'form' }); }} />}
         <Footer />
       </main>
     </div>
@@ -306,68 +297,6 @@ function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void 
       <div className="button-row between">
         <button type="button" className="pk" onClick={download}>Als Datei speichern</button>
         <button type="button" className="pk blue" aria-disabled={saved ? undefined : 'true'} onClick={() => { if (saved) onDone(); }}>Weiter</button>
-      </div>
-    </section>
-  );
-}
-
-const WARN_BEFORE_MS = 2 * 60 * 1000;
-
-function SignedIn({ session: initial, onSignedOut }: { session: OfficeSession; onSignedOut: (notice?: string) => void }) {
-  const [session, setSession] = useState(initial);
-  const { account } = session;
-  const [message, setMessage] = useState('');
-  const [warning, setWarning] = useState(false);
-
-  // Warn 2 minutes before the end; "Angemeldet bleiben" asks the server, which moves the end (up to the maximum of 10 hours)
-  useEffect(() => {
-    if (!session.endsAt) return;
-    const wait = new Date(session.endsAt).getTime() - Date.now() - WARN_BEFORE_MS;
-    setWarning(wait <= 0);
-    if (wait <= 0) return;
-    const timer = window.setTimeout(() => setWarning(true), wait);
-    return () => window.clearTimeout(timer);
-  }, [session.endsAt]);
-
-  const stay = async () => {
-    const result = await authApi.me();
-    if (result.kind === 'ok') setSession(result.data);
-    else if (result.kind === 'rejected') onSignedOut(rejectionText(result.rejection.code === 'unauthenticated' ? { code: 'office_session_expired' } : result.rejection).text);
-    else setMessage(unreachableText(result));
-  };
-
-  // The server ends the session after the idle timeout; at that moment ask it and show the sign-in again.
-  // Every request moves the end, so a later endsAt from the server wins.
-  useEffect(() => {
-    if (!session.endsAt) return;
-    const wait = Math.max(0, new Date(session.endsAt).getTime() - Date.now()) + 1000;
-    const timer = window.setTimeout(() => {
-      void authApi.me().then((r) => {
-        if (r.kind === 'rejected') onSignedOut(rejectionText(r.rejection.code === 'unauthenticated' ? { code: 'office_session_expired' } : r.rejection).text);
-      });
-    }, wait);
-    return () => window.clearTimeout(timer);
-  }, [session.endsAt, onSignedOut]);
-
-  const signOut = async () => {
-    const result = await authApi.logout();
-    if (result.kind === 'unreachable') return setMessage(unreachableText(result, 'Abmelden geht nur mit Verbindung.'));
-    onSignedOut();
-  };
-  return (
-    <section className="card" aria-labelledby="signed-in-h">
-      <h1 id="signed-in-h" className="title" style={{ margin: 0, fontSize: 28 }}>Angemeldet</h1>
-      <p className="text"><strong>{account.firstName} {account.lastName}</strong> · {roleText(account.role)} · Benutzername {account.username}</p>
-      <div role="status" className="message blue">Die Seiten für deine Rolle kommen in den nächsten Schritten.</div>
-      {warning && session.endsAt && (
-        <div role="alert" className="message red" style={{ display: 'flex', gap: 12, alignItems: 'center', justifyContent: 'space-between' }}>
-          <span>Du wirst um {new Date(session.endsAt).toLocaleTimeString('de', { hour: '2-digit', minute: '2-digit' })} Uhr abgemeldet, weil du länger nicht aktiv warst.</span>
-          <button type="button" className="pk blue" onClick={() => void stay()}>Angemeldet bleiben</button>
-        </div>
-      )}
-      {message && <div role="alert" className="message red">{message}</div>}
-      <div className="button-row">
-        <button type="button" className="pk" onClick={() => void signOut()}>Abmelden</button>
       </div>
     </section>
   );

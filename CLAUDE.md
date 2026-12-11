@@ -196,7 +196,11 @@ Ein Repo, kein Git-Submodule. API und PWA ändern sich gemeinsam in einem Commit
 - Die PC-Seiten aus TempoVibe (`#/pc/…`, dort „Desktop-Version“ in derselben App) sind eine **eigene App**:
   `office/`, ausgeliefert unter `/office/` (gleicher Origin, Vite `base: '/office/'`, Router-`basename`).
 - Kein Service Worker, kein Offline, nur deutsch. Die PWA schließt `/office/` aus ihrem `navigateFallback` aus.
-- Anmeldung über die Office-Operationen der API (`/api/office/auth/*`, ADR 0005). Stand: nur der Anmeldebildschirm (`office/src/screens/Login.tsx`).
+- Anmeldung über die Office-Operationen der API (`/api/office/auth/*`, ADR 0005), `office/src/screens/Login.tsx`.
+- Rahmen jeder Seite: `OfficePage` (`office/src/components/OfficePage.tsx`, TempoVibe `PcSeite`): Menü je Recht aus
+  `…/auth/me` → `permissions`, Kopf mit EINEM Hauptknopf, EINE Leiste, Reiter. Menü, Adressen (englisch) und Startseite
+  je Rolle stehen in `office/src/navigation.ts`; Bausteine in `components/Controls.tsx`. Eine fertige Seite ersetzt
+  in `App.tsx` (`PAGES`) den Platzhalter `Planned`.
 - `docker compose exec office npm run build` muss fehlerfrei durchlaufen.
 - Der Zustand aus `store.tsx` (localStorage) wird durch API-Aufrufe ersetzt. Kein localStorage für Fachdaten.
 - `npm run build` (Typecheck und Build) muss fehlerfrei durchlaufen.

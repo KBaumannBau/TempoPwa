@@ -1,16 +1,48 @@
-import { createBrowserRouter, Navigate, RouterProvider } from 'react-router';
+import type { ReactNode } from 'react';
+import { createBrowserRouter, Navigate, Outlet, RouterProvider, useLocation } from 'react-router';
+import { SessionProvider, useSession } from './auth/session';
+import { NAV, can, startPath } from './navigation';
 import { Login } from './screens/Login';
+import { NoPages, Planned } from './screens/office/Planned';
 
-// Office app: the PC pages of TempoVibe (#/pc/…), here under /office/.
-// Only the sign-in exists so far; the pages per role follow chain by chain (docs/porting-status.md).
+// Office app: the PC pages of TempoVibe (#/pc/…), here under /office/ with English addresses (navigation.ts).
+// Pages that are not built yet show where they come (Planned); they are replaced chain by chain
+// (docs/porting-status.md).
+
+/** Pages: the built ones replace Planned here */
+const PAGES: Partial<Record<string, ReactNode>> = {};
+
+/** Signed in at the office and the role may see the page; otherwise sign-in or the own start page */
+function Protected() {
+  const { state } = useSession();
+  const { pathname } = useLocation();
+  if (state.kind === 'checking') return <p className="text" role="status" style={{ padding: 24 }}>Einen Moment …</p>;
+  if (state.kind === 'signed_out') return <Navigate to="/" replace />;
+  const { account } = state.session;
+  const item = NAV.find((i) => i.path === pathname);
+  if (item && !can(account, item.permission)) return <Navigate to={startPath(account)} replace />;
+  return <Outlet />;
+}
+
 const router = createBrowserRouter(
   [
     { path: '/', element: <Login /> },
+    {
+      element: <Protected />,
+      children: [
+        ...NAV.map((item) => ({ path: item.path, element: PAGES[item.path] ?? <Planned /> })),
+        { path: '/no-pages', element: <NoPages /> },
+      ],
+    },
     { path: '*', element: <Navigate to="/" replace /> },
   ],
   { basename: '/office' },
 );
 
 export function App() {
-  return <RouterProvider router={router} />;
+  return (
+    <SessionProvider>
+      <RouterProvider router={router} />
+    </SessionProvider>
+  );
 }

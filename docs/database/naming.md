@@ -73,6 +73,30 @@ Die Pfade der App (`/ma/…`, `/p/…`, `/b/…`, `/pc/…`, `/nu/…`) aus Temp
 | `offline/ruhe.ts`: `useBeschaeftigt`, `istRuhig` | `offline/idle.ts`: `useBusy`, `isIdle`, `setOutboxCheck` |
 | Health: `datenbank`, `zeit`, `gestoert` | `database`, `time`, `degraded` / `unavailable` |
 
+**Office** (TempoVibe `components/Pc.tsx`, Adressen `/pc/…`): `PcSeite` → `OfficePage`, `Pk` → `Button`, `Reiter` → `Tabs`,
+`herunterladen` → `download`, `Aufklapper` → `Popover`, `Zaehler` → `Counter`, `InfoKnopf` → `InfoButton`, `ZuErledigen` →
+`TaskList`, `PC_NAV` → `NAV`, `pcStart` → `startPath`, `darfRolle` → `can`. CSS: `.pc` → `.office`, `.pc-nav` → `.office-nav`,
+`.pc-main` → `.office-main`, `.pc-kopf` → `.office-header`, `.pc-pfad` → `.office-path`, `.pc-karte` → `.office-card`,
+`.leiste` → `.bar`, `.reiter` → `.tabs`, `.ktab` → `.ctable`, `.zahl-badge` → `.count-badge`, `.nav-zutun` → `.nav-todo`,
+`.zu-erledigen` → `.to-do`, `.aufklapper` → `.popover`, `.zaehler` → `.counter`, `.ruhig` → `.quiet`, `.aktiv` → `.active`,
+`.wer` → `.who`; Variablen `--flaeche-2` → `--surface-2`, `--r-feld`/`--r-karte` → `--r-field`/`--r-card`, `--fs-titel` →
+`--fs-title` usw. Adressen:
+
+| TempoVibe | Office (`/office/…`) | Recht |
+|---|---|---|
+| `/pc/gl` | `/management` | `office.management` |
+| `/pc/admin` | `/admin` | `office.admin` |
+| `/pc/polier`, `…/freigabe`, `…/einteilung`, `…/helfer` | `/site-foreman`, `…/approval`, `…/assignment`, `…/hours-for-others` | `office.site_foreman` |
+| `/pc/bl`, `…/freigabe`, `…/gegenzeichnen`, `…/widersprueche`, `…/antraege` | `/site-manager`, `…/approval`, `…/countersign`, `…/disputes`, `…/requests` | `office.site_manager` |
+| `/pc/obl` | `/senior-site-manager` | `office.senior_site_manager` |
+| `/pc/stunden`, `/pc/nachtstunden`, `/pc/mehrstunden` | `/payroll/hours`, `/payroll/night-hours`, `/payroll/overtime-salaried` | `payroll.hours` |
+| `/pc/mitarbeiter`, `/pc/abwesenheiten`, `/pc/betriebsurlaub` | `/staff`, `/staff/absences`, `/staff/company-holidays` | `staff.manage` |
+| `/pc/disposition` | `/scheduling` | `scheduling.view` |
+| `/pc/baustellen`, `/pc/archiv` | `/sites`, `/sites/archive` | `sites.manage` |
+| `/pc/projektkosten` | `/project-costs` | `costs.view` |
+| `/pc/nu` | `/subcontractors` | `subcontractors.view` |
+| `/pc/auswertung/baustelle`, `…/mitarbeiter`, `…/nu` | `/reports/site`, `/reports/person`, `/reports/subcontractors` | `reports.*` |
+
 CSS-Klassen: `kopf` → `header`, `rahmen` → `layout` (als Knopfvariante `outline`), `inhalt` → `content`, `spalte` → `column`,
 `fueller` → `spacer`, `knopf` → `button`, `hinweis` → `notice`, `karte` → `card`, `feld` → `field`, `eingabe` → `input`,
 `klein` → `small`, `unter` → `subtitle`, `gross` → `large`, `fett` → `bold`, `mitte` → `center`, `sprach-wahl` →
