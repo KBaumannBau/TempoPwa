@@ -19,9 +19,9 @@ final readonly class DatabaseSession
     {
     }
 
-    public function activate(?Channel $channel): void
+    public function activate(?Channel $channel, ?string $requestId = null): void
     {
-        $this->context->activate($channel);
+        $this->context->activate($channel, $requestId);
         $this->apply($this->context->statements());
     }
 

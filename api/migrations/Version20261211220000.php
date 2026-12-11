@@ -16,7 +16,7 @@ use Doctrine\Migrations\AbstractMigration;
  * - roles tempo_app / tempo_purge instead of se_app / se_loeschlauf; the login user switches to tempo_app per request
  *   (SET ROLE), migrations and console commands keep the owner,
  * - context settings app.person_id, app.role, app.channel, app.reason (app.rolle/app.warum in TempoVibe);
- *   app.channel (mobile/office) is new and lands in the audit log,
+ *   app.channel (mobile/office) and app.request_id (docs/api/logging.md) are new and land in the audit log,
  * - sha256() instead of pgcrypto's digest() (no extension needed, Supabase keeps pgcrypto in another schema),
  * - secret hashes (*_hash columns) are masked in the audit log, device.last_seen_at alone is not logged,
  * - tempo.has_role() without stand-ins for now: tempo.stand_in comes with the master data (tempo-6di.3).
@@ -72,12 +72,14 @@ final class Version20261211220000 extends AbstractMigration
               old_values     jsonb,
               new_values     jsonb,
               reason         text,
+              request_id     text,
               previous_hash  bytea,
               hash           bytea NOT NULL
             )
             SQL);
         $this->addSql('CREATE INDEX entry_record ON audit.entry (table_name, record_id)');
         $this->addSql("COMMENT ON TABLE audit.entry IS 'Change log, append only. person_id/role/channel/reason come from app.* of the request'");
+        $this->addSql("COMMENT ON COLUMN audit.entry.request_id IS 'X-Request-Id of the request, links the entry with the logs (docs/api/logging.md)'");
         $this->addSql("COMMENT ON COLUMN audit.entry.role IS 'Current roles of the person at the time, comma separated'");
 
         $this->addSql(<<<'SQL'
@@ -92,7 +94,7 @@ final class Version20261211220000 extends AbstractMigration
                 coalesce(encode(v_previous, 'hex'), '') || NEW.occurred_at::text || coalesce(NEW.person_id::text, '') ||
                 coalesce(NEW.role, '') || coalesce(NEW.channel, '') || NEW.kind || NEW.action || NEW.table_name ||
                 coalesce(NEW.record_id, '') || coalesce(NEW.old_values::text, '') || coalesce(NEW.new_values::text, '') ||
-                coalesce(NEW.reason, ''),
+                coalesce(NEW.reason, '') || coalesce(NEW.request_id, ''),
                 'UTF8'));
               RETURN NEW;
             END $$
@@ -139,12 +141,13 @@ final class Version20261211220000 extends AbstractMigration
                 END IF;
               END LOOP;
 
-              INSERT INTO audit.entry (person_id, role, channel, kind, action, table_name, record_id, old_values, new_values, reason)
+              INSERT INTO audit.entry (person_id, role, channel, kind, action, table_name, record_id, old_values, new_values, reason, request_id)
               VALUES (tempo.current_person_id(),
                       nullif(current_setting('app.role', true), ''),
                       nullif(current_setting('app.channel', true), ''),
                       coalesce(TG_ARGV[0], 'business'), TG_OP, TG_TABLE_NAME, v_key, v_old, v_new,
-                      nullif(current_setting('app.reason', true), ''));
+                      nullif(current_setting('app.reason', true), ''),
+                      nullif(current_setting('app.request_id', true), ''));
               RETURN coalesce(NEW, OLD);
             END $$
             SQL);

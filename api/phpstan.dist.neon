@@ -1,0 +1,18 @@
+# Static analysis: docker compose exec php vendor/bin/phpstan
+# Level 9 is binding for src/ and tests/ (no baseline). Extensions are loaded by phpstan/extension-installer.
+parameters:
+    level: 9
+    paths:
+        - bin/
+        - config/
+        - public/
+        - src/
+        - tests/
+    excludePaths:
+        - config/reference.php
+    tmpDir: var/cache/phpstan
+    symfony:
+        containerXmlPath: var/cache/dev/App_KernelDevDebugContainer.xml
+        consoleApplicationLoader: tests/console-application.php
+    doctrine:
+        objectManagerLoader: tests/object-manager.php

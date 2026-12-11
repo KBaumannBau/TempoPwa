@@ -1,0 +1,14 @@
+<?php
+
+declare(strict_types=1);
+
+// Entity manager for PHPStan (phpstan-doctrine: XML mappings, repositories, DQL).
+use App\Kernel;
+
+require __DIR__.'/../vendor/autoload.php';
+(new Symfony\Component\Dotenv\Dotenv())->bootEnv(__DIR__.'/../.env');
+
+$kernel = new Kernel('dev', true);
+$kernel->boot();
+
+return $kernel->getContainer()->get('doctrine')->getManager();

@@ -29,6 +29,7 @@ Gesetzt **nur zentral** in `api/src/System/Infrastructure` (nie verstreut im Cod
 | `app.role` | `app.rolle` | alle heute gültigen Rollen der Person, kommagetrennt (bis das Rechte-Modell `tempo-6di.1` eine handelnde Rolle festlegt) |
 | `app.channel` | – (neu) | `mobile` oder `office`, aus dem Pfad bzw. der Anmeldung (ADR 0005) |
 | `app.reason` | `app.warum` | Grund einer Änderung, nur innerhalb einer Transaktion (`DatabaseSession::withReason()`) |
+| `app.request_id`, `application_name` | – (neu) | Request-ID der Anfrage, steht in `audit.entry.request_id` und in `pg_stat_activity` (`docs/api/logging.md`) |
 
 Ablauf einer Anfrage unter `/api`:
 

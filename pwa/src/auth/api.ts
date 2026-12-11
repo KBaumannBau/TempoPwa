@@ -5,6 +5,7 @@
 // The device credential is an HttpOnly cookie. The app never sees it.
 
 import type { components } from '../api/generated/schema';
+import { logFailedCall, newRequestId, REQUEST_ID_HEADER } from '../api/requestId';
 import type { Language } from '../i18n';
 import type { Account } from './account';
 
@@ -27,9 +28,9 @@ export type Rejection =
 
 export type ApiResult<T> =
   | { kind: 'ok'; data: T; serverTime: Date }
-  | { kind: 'rejected'; rejection: Rejection }
+  | { kind: 'rejected'; rejection: Rejection; requestId: string }
   /** Server not reachable (no network, timeout, 5xx): carry on offline */
-  | { kind: 'unreachable' };
+  | { kind: 'unreachable'; requestId: string; status?: number };
 
 const KNOWN_CODES = new Set<Rejection['code']>([
   'invalid_credentials', 'temporarily_locked', 'account_locked', 'one_time_password_expired',
@@ -37,28 +38,34 @@ const KNOWN_CODES = new Set<Rejection['code']>([
 ]);
 
 async function call<T>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<ApiResult<T>> {
+  const requestId = newRequestId();
   let response: Response;
   try {
     response = await fetch(`${baseUrl}${path}`, {
       method,
       credentials: baseUrl ? 'include' : 'same-origin',
-      headers: { Accept: 'application/json', ...(method === 'POST' ? { 'Content-Type': 'application/json' } : {}) },
+      headers: { Accept: 'application/json', [REQUEST_ID_HEADER]: requestId, ...(method === 'POST' ? { 'Content-Type': 'application/json' } : {}) },
       body: method === 'POST' ? JSON.stringify(body ?? {}) : undefined,
       signal: AbortSignal.timeout(TIMEOUT_MS),
       cache: 'no-store',
     });
   } catch {
-    return { kind: 'unreachable' };
+    logFailedCall(method, path, requestId);
+    return { kind: 'unreachable', requestId };
   }
   const date = response.headers.get('Date');
   const serverTime = date ? new Date(date) : new Date();
-  if (response.status >= 500) return { kind: 'unreachable' };
+  if (response.status >= 500) {
+    logFailedCall(method, path, requestId, response.status);
+    return { kind: 'unreachable', requestId, status: response.status };
+  }
   const json: unknown = response.status === 204 ? undefined : await response.json().catch(() => undefined);
   if (response.ok) return { kind: 'ok', data: json as T, serverTime };
 
   const problem = (json ?? {}) as { code?: string; detail?: string };
-  if (problem.code && KNOWN_CODES.has(problem.code as Rejection['code'])) return { kind: 'rejected', rejection: problem as Rejection };
-  return { kind: 'rejected', rejection: { code: 'unknown', detail: problem.detail ?? `HTTP ${response.status}` } };
+  if (problem.code && KNOWN_CODES.has(problem.code as Rejection['code'])) return { kind: 'rejected', rejection: problem as Rejection, requestId };
+  logFailedCall(method, path, requestId, response.status);
+  return { kind: 'rejected', rejection: { code: 'unknown', detail: problem.detail ?? `HTTP ${response.status}` }, requestId };
 }
 
 /** passwordChangeRequired = true after signing in with the one-time password: set an own password first */

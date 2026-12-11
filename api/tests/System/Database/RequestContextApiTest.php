@@ -12,11 +12,14 @@ use App\Access\Domain\Account;
 use App\Access\Domain\AccountRepository;
 use App\Access\Domain\Language;
 use App\Access\Domain\Username;
+use App\Tests\DatabaseValues;
 use Doctrine\DBAL\Connection;
 
 /** The request listener sets the context centrally: changes in a request carry person and channel. */
 final class RequestContextApiTest extends ApiTestCase
 {
+    use DatabaseValues;
+
     protected static ?bool $alwaysBootKernel = true;
     private const PERSON = '00000000-0000-4000-8000-000000001001';
 
@@ -47,7 +50,7 @@ final class RequestContextApiTest extends ApiTestCase
         $db = static::getContainer()->get(Connection::class);
         $entry = $db->fetchAssociative("SELECT * FROM audit.entry WHERE table_name = 'device' AND action = 'UPDATE' ORDER BY id DESC LIMIT 1");
         self::assertIsArray($entry);
-        self::assertSame('signed_out', json_decode($entry['new_values'], true)['status']);
+        self::assertSame('signed_out', self::jsonColumn($entry['new_values'])['status']);
         self::assertSame(self::PERSON, $entry['person_id']);
         self::assertSame('skilled_worker', $entry['role']);
         self::assertSame('mobile', $entry['channel']);

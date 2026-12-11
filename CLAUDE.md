@@ -114,6 +114,10 @@ Ein Repo, kein Git-Submodule. API und PWA ändern sich gemeinsam in einem Commit
 - PHP: `docker compose exec php bin/console …`, `docker compose exec php composer …`, Tests `docker compose exec php vendor/bin/phpunit`
   (vorher einmal `bin/console doctrine:database:create --env=test` und nach jeder neuen Migration
   `bin/console doctrine:migrations:migrate -n --env=test`).
+- Statische Analyse: `docker compose exec php vendor/bin/phpstan` (Level 9, ohne Baseline, `api/phpstan.dist.neon`;
+  braucht den dev-Container-Cache, notfalls vorher `bin/console cache:warmup`). Muss fehlerfrei sein, läuft auch in CI.
+- Logging: jede Anfrage hat eine Request-ID (`X-Request-Id`, in Antwort, Fehlern, Logs und `audit.entry`). Keine
+  Namen, Passwörter, Cookies, Tokens oder Bodies ins Log, Person nur als `person_id`. Konzept: `docs/api/logging.md`.
 - PWA: `docker compose exec pwa npm run build`, Typen neu erzeugen `docker compose exec pwa npm run api:types`.
 - Prod-Modus lokal prüfen: `npm run build`, dann `PWA_MODE=prod docker compose up -d nginx`.
 - Aufbau der API: je Kontext `src/<Context>/{Domain,Application,Infrastructure,Api}`; API-Resources (DTOs) und

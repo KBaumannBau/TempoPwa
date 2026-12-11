@@ -11,7 +11,7 @@
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { Logo } from '../components/Logo';
 import { Footer } from '../components/Footer';
-import { authApi, rejectionText, roleText, type Account, type OfficeSession } from '../auth/api';
+import { authApi, rejectionText, roleText, unreachableText, type Account, type OfficeSession } from '../auth/api';
 
 type State =
   | { kind: 'checking' }
@@ -87,11 +87,11 @@ function LoginForm({ notice, onSignedIn, onPasswordChangeRequired }: {
         if (result.data.passwordChangeRequired) onPasswordChangeRequired(result.data.account, password);
         else onSignedIn(result.data);
       } else if (result.kind === 'rejected') {
-        const { text, blocked: isBlocked } = rejectionText(result.rejection);
+        const { text, blocked: isBlocked } = rejectionText(result.rejection, result.requestId);
         setMessage(text);
         setBlocked(!!isBlocked);
         setPassword('');
-      } else setMessage('Der Server ist nicht erreichbar. Bitte die Verbindung prüfen und gleich noch einmal versuchen.');
+      } else setMessage(unreachableText(result));
     } finally {
       setBusy(false);
     }
@@ -169,8 +169,8 @@ function OwnPassword({ account, oneTimePassword, onSignedIn, onRestart }: {
       else if (result.kind === 'rejected') {
         const code = result.rejection.code;
         if (code === 'registration_expired' || code === 'one_time_password_expired' || code === 'account_locked') onRestart(rejectionText(result.rejection).text);
-        else setMessage(rejectionText(result.rejection).text);
-      } else setMessage('Der Server ist nicht erreichbar. Bitte die Verbindung prüfen und gleich noch einmal versuchen.');
+        else setMessage(rejectionText(result.rejection, result.requestId).text);
+      } else setMessage(unreachableText(result));
     } finally {
       setBusy(false);
     }
@@ -220,7 +220,7 @@ function SignedIn({ session, onSignedOut }: { session: OfficeSession; onSignedOu
 
   const signOut = async () => {
     const result = await authApi.logout();
-    if (result.kind === 'unreachable') return setMessage('Der Server ist nicht erreichbar. Abmelden geht nur mit Verbindung.');
+    if (result.kind === 'unreachable') return setMessage(unreachableText(result, 'Abmelden geht nur mit Verbindung.'));
     onSignedOut();
   };
   return (

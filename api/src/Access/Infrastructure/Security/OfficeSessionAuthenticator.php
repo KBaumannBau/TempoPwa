@@ -39,7 +39,7 @@ final class OfficeSessionAuthenticator extends AbstractAuthenticator
         return $path === AuthCookies::OFFICE_PATH || str_starts_with($path, AuthCookies::OFFICE_PATH.'/');
     }
 
-    public function supports(Request $request): ?bool
+    public function supports(Request $request): bool
     {
         return self::isOfficePath($request) && $this->cookies->officeToken($request) !== null;
     }

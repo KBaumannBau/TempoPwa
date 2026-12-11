@@ -9,7 +9,7 @@ namespace App\System\Infrastructure\Database;
  *
  * Holds the values that RequestContextDriver and DatabaseSession write into the PostgreSQL session: the role
  * tempo_app (so row level security applies) and app.person_id, app.role, app.channel for policies and the
- * audit log. Outside HTTP requests (migrations, console) nothing is active and the owner works as before.
+ * audit log, app.request_id and application_name for the correlation with the logs (docs/api/logging.md). Outside HTTP requests (migrations, console) nothing is active and the owner works as before.
  */
 final class RequestContext
 {
@@ -18,11 +18,13 @@ final class RequestContext
     private bool $active = false;
     private ?string $personId = null;
     private ?Channel $channel = null;
+    private ?string $requestId = null;
 
-    public function activate(?Channel $channel): void
+    public function activate(?Channel $channel, ?string $requestId = null): void
     {
         $this->active = true;
         $this->channel = $channel;
+        $this->requestId = $requestId;
     }
 
     public function identify(string $personId, Channel $channel): void
@@ -36,11 +38,22 @@ final class RequestContext
         $this->active = false;
         $this->personId = null;
         $this->channel = null;
+        $this->requestId = null;
     }
 
     public function isActive(): bool
     {
         return $this->active;
+    }
+
+    public function personId(): ?string
+    {
+        return $this->personId;
+    }
+
+    public function channel(): ?Channel
+    {
+        return $this->channel;
     }
 
     /**
@@ -64,8 +77,10 @@ final class RequestContext
                          WHERE r.person_id = nullif(?, '')::uuid
                            AND r.valid_from <= current_date AND (r.valid_to IS NULL OR r.valid_to >= current_date)
                        ), ''), false),
-                       set_config('app.reason', '', false)
-                SQL, [$this->personId ?? '', $this->channel?->value ?? '', $this->personId ?? '']],
+                       set_config('app.reason', '', false),
+                       set_config('app.request_id', ?, false),
+                       set_config('application_name', left('tempo ' || ?, 63), false)
+                SQL, [$this->personId ?? '', $this->channel->value ?? '', $this->personId ?? '', $this->requestId ?? '', $this->requestId ?? '']],
         ];
     }
 
@@ -74,7 +89,7 @@ final class RequestContext
     {
         return [
             ['RESET ROLE', []],
-            ["SELECT set_config('app.person_id', '', false), set_config('app.channel', '', false), set_config('app.role', '', false), set_config('app.reason', '', false)", []],
+            ["SELECT set_config('app.person_id', '', false), set_config('app.channel', '', false), set_config('app.role', '', false), set_config('app.reason', '', false), set_config('app.request_id', '', false), set_config('application_name', 'tempo', false)", []],
         ];
     }
 }

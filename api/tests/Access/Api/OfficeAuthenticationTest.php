@@ -133,7 +133,7 @@ final class OfficeAuthenticationTest extends ApiTestCase
         self::assertResponseIsSuccessful();
         $db = static::getContainer()->get(Connection::class);
         self::assertSame('active', $db->fetchOne('SELECT status FROM tempo.account'));
-        self::assertSame(0, (int) $db->fetchOne('SELECT count(*) FROM tempo.device'));
+        self::assertEquals(0, $db->fetchOne('SELECT count(*) FROM tempo.device'));
 
         // The letter is used up; the phone is linked with the new password
         $this->client->getCookieJar()->clear();

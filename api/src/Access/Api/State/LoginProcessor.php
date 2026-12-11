@@ -33,8 +33,6 @@ final readonly class LoginProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): LoginResponse
     {
-        \assert($data instanceof LoginRequest);
-
         $result = $this->login->handle(new LoginCommand(
             username: $data->username,
             password: $data->password,

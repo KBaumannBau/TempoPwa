@@ -37,7 +37,7 @@ final class DeviceCookieAuthenticator extends AbstractAuthenticator implements A
     ) {
     }
 
-    public function supports(Request $request): ?bool
+    public function supports(Request $request): bool
     {
         // Only the phone channel (/api/mobile/…); office operations use the office session (OfficeSessionAuthenticator)
         return self::isMobilePath($request) && $this->cookies->deviceToken($request) !== null;

@@ -23,6 +23,7 @@ final readonly class DbalProfileReader implements ProfileReader
 
     public function forPerson(string $personId): Profile
     {
+        /** @var array{id: string, username: string, first_name: string, last_name: string, language: string}|false $row */
         $row = $this->connection->fetchAssociative(
             'SELECT p.id, a.username, p.first_name, p.last_name, a.language
                FROM tempo.person p
@@ -43,13 +44,13 @@ final readonly class DbalProfileReader implements ProfileReader
         usort($roles, static fn (string $a, string $b): int => self::rank($a) <=> self::rank($b));
 
         return new Profile(
-            personId: (string) $row['id'],
-            username: (string) $row['username'],
-            firstName: (string) $row['first_name'],
-            lastName: (string) $row['last_name'],
+            personId: $row['id'],
+            username: $row['username'],
+            firstName: $row['first_name'],
+            lastName: $row['last_name'],
             primaryRole: $roles[0] ?? 'skilled_worker',
             roles: $roles,
-            language: (string) $row['language'],
+            language: $row['language'],
         );
     }
 

@@ -27,8 +27,6 @@ final readonly class SetPasswordProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): null
     {
-        \assert($data instanceof PasswordRequest);
-
         $ticket = $this->tickets->decode($this->cookies->registrationToken()) ?? throw LoginRejected::registrationExpired();
         $result = $this->setPassword->handle(new SetPasswordCommand($ticket, $data->newPassword));
 

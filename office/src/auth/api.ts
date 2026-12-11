@@ -3,6 +3,7 @@
 // here never signs out the phone. The credential is an HttpOnly cookie; the app never sees it.
 
 import type { components } from '../api/generated/schema';
+import { logFailedCall, newRequestId, REQUEST_ID_HEADER } from '../api/requestId';
 
 type Schemas = components['schemas'];
 
@@ -28,9 +29,9 @@ export type Rejection =
 
 export type ApiResult<T> =
   | { kind: 'ok'; data: T }
-  | { kind: 'rejected'; rejection: Rejection }
+  | { kind: 'rejected'; rejection: Rejection; requestId: string }
   /** Server not reachable (no network, timeout, 5xx) */
-  | { kind: 'unreachable' };
+  | { kind: 'unreachable'; requestId: string; status?: number };
 
 const KNOWN_CODES = new Set<Rejection['code']>([
   'invalid_credentials', 'temporarily_locked', 'account_locked', 'one_time_password_expired',
@@ -39,26 +40,32 @@ const KNOWN_CODES = new Set<Rejection['code']>([
 ]);
 
 async function call<T>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<ApiResult<T>> {
+  const requestId = newRequestId();
   let response: Response;
   try {
     response = await fetch(`${baseUrl}${path}`, {
       method,
       credentials: baseUrl ? 'include' : 'same-origin',
-      headers: { Accept: 'application/json', ...(method === 'POST' ? { 'Content-Type': 'application/json' } : {}) },
+      headers: { Accept: 'application/json', [REQUEST_ID_HEADER]: requestId, ...(method === 'POST' ? { 'Content-Type': 'application/json' } : {}) },
       body: method === 'POST' ? JSON.stringify(body ?? {}) : undefined,
       signal: AbortSignal.timeout(TIMEOUT_MS),
       cache: 'no-store',
     });
   } catch {
-    return { kind: 'unreachable' };
+    logFailedCall(method, path, requestId);
+    return { kind: 'unreachable', requestId };
   }
-  if (response.status >= 500) return { kind: 'unreachable' };
+  if (response.status >= 500) {
+    logFailedCall(method, path, requestId, response.status);
+    return { kind: 'unreachable', requestId, status: response.status };
+  }
   const json: unknown = response.status === 204 ? undefined : await response.json().catch(() => undefined);
   if (response.ok) return { kind: 'ok', data: json as T };
 
   const problem = (json ?? {}) as { code?: string; detail?: string };
-  if (problem.code && KNOWN_CODES.has(problem.code as Rejection['code'])) return { kind: 'rejected', rejection: problem as Rejection };
-  return { kind: 'rejected', rejection: { code: 'unknown', detail: problem.detail ?? `HTTP ${response.status}` } };
+  if (problem.code && KNOWN_CODES.has(problem.code as Rejection['code'])) return { kind: 'rejected', rejection: problem as Rejection, requestId };
+  logFailedCall(method, path, requestId, response.status);
+  return { kind: 'rejected', rejection: { code: 'unknown', detail: problem.detail ?? `HTTP ${response.status}` }, requestId };
 }
 
 export const authApi = {
@@ -73,8 +80,14 @@ export const authApi = {
 
 const clockTime = (d: Date) => d.toLocaleTimeString('de', { hour: '2-digit', minute: '2-digit' });
 
-/** Business rejection of the server as text for the user */
-export function rejectionText(rejection: Rejection): { text: string; blocked?: boolean } {
+/** Server not reachable or failed: text for the user, with the error id after a server error (docs/api/logging.md) */
+export function unreachableText(result: { requestId: string; status?: number }, action = 'Bitte die Verbindung prüfen und gleich noch einmal versuchen.'): string {
+  if (result.status === undefined) return `Der Server ist nicht erreichbar. ${action}`;
+  return `Auf dem Server ist ein Fehler aufgetreten. Bitte gleich noch einmal versuchen. Wenn es wieder passiert, die Fehler-ID an die IT geben: ${result.requestId}`;
+}
+
+/** Business rejection of the server as text for the user; unexpected rejections carry the error id */
+export function rejectionText(rejection: Rejection, requestId?: string): { text: string; blocked?: boolean } {
   switch (rejection.code) {
     case 'invalid_credentials': {
       const n = rejection.remainingAttempts;
@@ -87,7 +100,7 @@ export function rejectionText(rejection: Rejection): { text: string; blocked?: b
     case 'registration_expired': return { text: 'Die Anmeldung mit dem Brief ist abgelaufen. Bitte melde dich noch einmal mit dem Einmal-Passwort an.' };
     case 'password_policy_violated': return { text: rejection.detail };
     case 'office_session_expired': return { text: 'Du warst 30 Minuten nicht aktiv und wurdest abgemeldet. Bitte melde dich neu an.' };
-    default: return { text: 'Die Anmeldung hat nicht geklappt. Bitte später noch einmal versuchen.' };
+    default: return { text: `Die Anmeldung hat nicht geklappt. Bitte später noch einmal versuchen.${requestId ? ` Fehler-ID: ${requestId}` : ''}` };
   }
 }
 

@@ -22,6 +22,8 @@ final readonly class AuthenticatedOfficeUser implements UserInterface
 
     public function getUserIdentifier(): string
     {
+        \assert($this->personId !== '');
+
         return $this->personId;
     }
 }

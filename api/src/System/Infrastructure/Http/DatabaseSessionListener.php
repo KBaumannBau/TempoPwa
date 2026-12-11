@@ -8,6 +8,7 @@ use App\Access\Infrastructure\Security\AuthenticatedOfficeUser;
 use App\Access\Infrastructure\Security\AuthenticatedUser;
 use App\System\Infrastructure\Database\Channel;
 use App\System\Infrastructure\Database\DatabaseSession;
+use App\System\Infrastructure\Observability\RequestIdListener;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpKernel\Event\FinishRequestEvent;
@@ -33,7 +34,8 @@ final readonly class DatabaseSessionListener
         if (!$event->isMainRequest() || !str_starts_with($path, '/api')) {
             return;
         }
-        $this->session->activate(Channel::fromPath($path));
+        $requestId = $event->getRequest()->attributes->get(RequestIdListener::ATTRIBUTE);
+        $this->session->activate(Channel::fromPath($path), \is_string($requestId) ? $requestId : null);
     }
 
     /** After the firewall: the authenticators have run (the firewall is lazy, getUser() resolves it). */

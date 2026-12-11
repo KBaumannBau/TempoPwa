@@ -1,6 +1,9 @@
+# Logging concept: docs/api/logging.md. Every record carries extra.request_id, extra.channel and extra.person_id
+# (App\System\Infrastructure\Observability\LogContextProcessor); one record per API request in the channel "request".
 monolog:
     channels: # To see all channels, run bin/console debug:autowiring logger
         - deprecation # Deprecations are logged in the dedicated "deprecation" channel when it exists
+        - request # One record per API request (RequestLogListener)
 
 when@dev:
     monolog:
@@ -29,6 +32,8 @@ when@test:
                 path: "%kernel.logs_dir%/%kernel.environment%.log"
                 level: debug
 
+# prod writes JSON lines into files under var/log (kept by the deploy, rotated daily, 14 days): on Mittwald the
+# Apache/PHP-FPM is not ours, stderr would end up in a log we cannot read. docs/api/logging.md, section 3.
 when@prod:
     monolog:
         handlers:
@@ -37,19 +42,29 @@ when@prod:
                 action_level: error
                 handler: nested
                 excluded_http_codes: [404, 405]
-                channels: ["!deprecation"]
+                channels: ["!deprecation", "!request"]
                 buffer_size: 50 # How many messages should be saved? Prevent memory leaks
             nested:
-                type: stream
-                path: php://stderr
+                type: rotating_file
+                path: "%kernel.logs_dir%/%kernel.environment%.log"
+                max_files: 14
                 level: debug
+                formatter: monolog.formatter.json
+            # Every API request, unbuffered (telemetry: status, duration, request id)
+            request:
+                type: rotating_file
+                path: "%kernel.logs_dir%/request.log"
+                max_files: 14
+                level: info
+                channels: [request]
                 formatter: monolog.formatter.json
             console:
                 type: console
                 process_psr_3_messages: false
                 channels: ["!event", "!doctrine"]
             deprecation:
-                type: stream
+                type: rotating_file
+                max_files: 14
                 channels: [deprecation]
-                path: php://stderr
+                path: "%kernel.logs_dir%/deprecation.log"
                 formatter: monolog.formatter.json

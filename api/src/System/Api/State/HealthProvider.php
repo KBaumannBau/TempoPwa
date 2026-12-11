@@ -41,7 +41,7 @@ final readonly class HealthProvider implements ProviderInterface
     private function isDatabaseReachable(): bool
     {
         try {
-            return (int) $this->connection->fetchOne('SELECT 1') === 1;
+            return \in_array($this->connection->fetchOne('SELECT 1'), [1, '1'], true);
         } catch (\Throwable $e) {
             $this->logger->error('Health: database not reachable', ['exception' => $e]);
 

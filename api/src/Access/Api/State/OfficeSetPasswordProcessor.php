@@ -32,8 +32,6 @@ final readonly class OfficeSetPasswordProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): OfficeSessionView
     {
-        \assert($data instanceof PasswordRequest);
-
         $ticket = $this->tickets->decode($this->cookies->officeRegistrationToken()) ?? throw LoginRejected::registrationExpired();
         $signIn = $this->setPassword->handle(new SetPasswordCommand($ticket, $data->newPassword));
         \assert($signIn->key !== null);

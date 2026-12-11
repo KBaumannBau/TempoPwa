@@ -135,6 +135,14 @@ jobs:
       - name: PHPUnit
         run: vendor/bin/phpunit
 
+      # Level 9 without baseline (api/phpstan.dist.neon); needs the dev container for phpstan-symfony
+      - name: PHPStan
+        run: |
+          php bin/console cache:warmup --env=dev
+          vendor/bin/phpstan --no-progress --memory-limit=1G
+        env:
+          APP_ENV: dev
+
       - name: Lint container (prod)
         run: php bin/console lint:container --env=prod --no-debug
         env:

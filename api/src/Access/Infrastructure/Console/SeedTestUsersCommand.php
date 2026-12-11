@@ -102,7 +102,7 @@ final readonly class SeedTestUsersCommand
     {
         [$number, $firstName, $lastName, $role, $employment, $status] = $person;
 
-        $id = (string) $this->connection->fetchOne(
+        $id = $this->connection->fetchOne(
             <<<'SQL'
                 INSERT INTO tempo.person (personnel_number, first_name, last_name, employment_type, entry_date, under_18, uses_app)
                 VALUES (:number, :first, :last, :employment, :since, :under18, :usesApp)
@@ -118,6 +118,7 @@ final readonly class SeedTestUsersCommand
                 'usesApp' => $status !== null ? 'true' : 'false',
             ],
         );
+        \assert(\is_string($id));
 
         $this->connection->executeStatement('DELETE FROM tempo.person_role WHERE person_id = :id', ['id' => $id]);
         $this->connection->insert('tempo.person_role', ['person_id' => $id, 'role' => $role, 'valid_from' => self::ROLE_SINCE]);

@@ -32,8 +32,6 @@ final readonly class OfficeLoginProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): OfficeSessionView
     {
-        \assert($data instanceof OfficeLoginRequest);
-
         $result = $this->login->handle($data->username, $data->password, $this->requests->getMainRequest()?->getClientIp() ?? 'unknown');
         $account = AccountView::fromProfile($this->profiles->forPerson($result->personId));
 

@@ -6,6 +6,7 @@ namespace App\Tests\System\Database;
 
 use App\System\Infrastructure\Database\Channel;
 use App\System\Infrastructure\Database\DatabaseSession;
+use App\Tests\DatabaseValues;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\DriverException;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -16,6 +17,8 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
  */
 final class FoundationTest extends KernelTestCase
 {
+    use DatabaseValues;
+
     private const WORKER = '00000000-0000-4000-8000-000000001001';
     private const PAYROLL = '00000000-0000-4000-8000-000000001017';
     private const ADMIN = '00000000-0000-4000-8000-000000001023';
@@ -34,7 +37,7 @@ final class FoundationTest extends KernelTestCase
             $this->db->insert('tempo.person', ['id' => $id, 'first_name' => 'Test', 'last_name' => $role]);
             $this->db->insert('tempo.person_role', ['person_id' => $id, 'role' => $role]);
         }
-        $this->before = (int) $this->db->fetchOne('SELECT coalesce(max(id), 0) FROM audit.entry');
+        $this->before = self::integer($this->db->fetchOne('SELECT coalesce(max(id), 0) FROM audit.entry'));
     }
 
     protected function tearDown(): void
@@ -85,8 +88,8 @@ final class FoundationTest extends KernelTestCase
         self::assertSame('office', $entry['channel']);
         self::assertSame(self::WORKER, $entry['record_id']);
         self::assertSame('Tippfehler im Namen', $entry['reason']);
-        self::assertSame('skilled_worker', json_decode($entry['old_values'], true)['last_name']);
-        self::assertSame('Maurer', json_decode($entry['new_values'], true)['last_name']);
+        self::assertSame('skilled_worker', self::jsonColumn($entry['old_values'])['last_name']);
+        self::assertSame('Maurer', self::jsonColumn($entry['new_values'])['last_name']);
     }
 
     public function testSecretHashesAreMaskedAndIgnoredColumnsAreNotLogged(): void
@@ -100,16 +103,16 @@ final class FoundationTest extends KernelTestCase
         self::assertSame(['INSERT', 'UPDATE', 'INSERT'], array_column($entries, 'action'), 'last_seen_at alone is not logged');
         self::assertSame('technical', $entries[1]['kind']);
         self::assertSame(self::WORKER, $entries[1]['record_id']);
-        self::assertSame('***', json_decode($entries[1]['old_values'], true)['password_hash']);
-        self::assertSame('*** (changed)', json_decode($entries[1]['new_values'], true)['password_hash']);
-        self::assertStringNotContainsString('geheim', $entries[0]['new_values']);
+        self::assertSame('***', self::jsonColumn($entries[1]['old_values'])['password_hash']);
+        self::assertSame('*** (changed)', self::jsonColumn($entries[1]['new_values'])['password_hash']);
+        self::assertStringNotContainsString('geheim', (string) json_encode(self::jsonColumn($entries[0]['new_values'])));
     }
 
     public function testAuditLogIsAppendOnlyAndChained(): void
     {
         $last = $this->db->fetchAllAssociative('SELECT id, previous_hash, hash FROM audit.entry ORDER BY id DESC LIMIT 2');
         self::assertCount(2, $last);
-        self::assertSame(stream_get_contents($last[1]['hash']), stream_get_contents($last[0]['previous_hash']));
+        self::assertSame(self::bytes($last[1]['hash']), self::bytes($last[0]['previous_hash']));
 
         foreach (['UPDATE audit.entry SET reason = ? WHERE id = ?', 'DELETE FROM audit.entry WHERE id = ?'] as $sql) {
             try {
