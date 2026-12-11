@@ -46,7 +46,7 @@ Konsole und Migrationen aktivieren nichts und arbeiten als Besitzer.
 
 Entspricht `protokoll.eintrag`: nur anfügen (Trigger sperrt `UPDATE`, `DELETE`, `TRUNCATE`, auch für den Besitzer),
 Prüfsummen-Kette (`previous_hash`, `hash`, SHA-256 mit `sha256()` statt pgcrypto), Einträge nur über Trigger
-(`audit.record(kind, key column, ignored columns)`).
+(`audit.record(kind, key column, ignored columns)`), Anmeldungen über `audit.sign_in(person, channel, event, detail)`.
 
 | Tabelle | Art | Schlüssel | nicht protokolliert |
 |---|---|---|---|
@@ -55,9 +55,11 @@ Prüfsummen-Kette (`previous_hash`, `hash`, SHA-256 mit `sha256()` statt pgcrypt
 | `account` | `technical` | `person_id` | Änderung nur von `updated_at` |
 | `invitation` | `technical` | `id` | |
 | `device` | `technical` | `id` | Änderung nur von `last_seen_at` |
-| `office_session` | – | – | ganz (Aktivität bei jeder Anfrage; Anmeldungen bekommen eigene Einträge, `tempo-6tm.6`) |
+| `office_session` | – | – | ganz (Aktivität bei jeder Anfrage; Anmeldungen stehen über `audit.sign_in()` als Aktion `SIGN_IN` im Protokoll) |
+| `second_factor` | `technical` | `id` | Änderung nur von `last_used_step` |
+| `recovery_code` | `technical` | `id` | |
 
-Spalten auf `_hash` (Passwort, PIN, Brief, Gerät) stehen im Protokoll nur als `***` bzw. `*** (changed)`. Neue
+Spalten auf `_hash` (Passwort, PIN, Brief, Gerät) und `_secret` (TOTP-Schlüssel) stehen im Protokoll nur als `***` bzw. `*** (changed)`. Neue
 Fachtabellen bekommen ihren Trigger in ihrer Migration:
 
 ```sql

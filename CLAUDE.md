@@ -308,16 +308,18 @@ Konten in der eigenen Datenbank.
 - **Umgesetzt** (Kontext `api/src/Access`, PWA `pwa/src/auth`): `POST /api/mobile/auth/login`, `POST /api/mobile/auth/password`,
   `GET /api/mobile/auth/me`, `POST /api/mobile/auth/logout`; Geräte-Token im HttpOnly-Cookie `tempo_device` statt JWT (ADR 0004).
   Konzept, Fehlercodes und Offline-Anmeldung: `docs/pwa/authentication.md`.
-- **Office** (ADR 0005): ein Konto, dasselbe Passwort, aber eigene Office-Sitzung `POST /api/office/auth/login`,
-  `GET /api/office/auth/me`, `POST /api/office/auth/logout` (Cookie `tempo_office`, Pfad `/api/office`, 30 Min. Leerlauf,
-  höchstens 10 Std.). Eine Office-Anmeldung meldet das Handy nicht ab. Die erste Anmeldung mit dem Brief geht für
+- **Office** (ADR 0005): ein Konto, dasselbe Passwort, Anmeldung mit E-Mail, dann 2. Faktor (TOTP,
+  `POST /api/office/auth/second-factor`, Wiederherstellungscodes), nur mit Recht `office.use`; eigene Office-Sitzung
+  `POST /api/office/auth/login`, `GET /api/office/auth/me`, `POST /api/office/auth/logout` (Cookie `tempo_office`, Pfad
+  `/api/office`, 30 Min. Leerlauf, höchstens 10 Std.). Jede Anmeldung steht mit Kanal im Protokoll (`audit.sign_in`). Eine Office-Anmeldung meldet das Handy nicht ab. Die erste Anmeldung mit dem Brief geht für
   Office-Rollen auch im Office (`POST /api/office/auth/password`, ADR 0005 Schritt 7a); Gewerbliche nur am Handy. Netzsperre für das Office ist Sache der
-  Infrastruktur, nicht der App. Offen: E-Mail, 2. Faktor (TOTP), nur Büro-Rollen.
+  Infrastruktur, nicht der App. Offen: Einladung per E-Mail-Link (`tempo-6tm.8`), Zurücksetzen des 2. Faktors durch den Admin.
 - Erste Anmeldung nur online; danach öffnet die PWA eine gesperrte App auch offline über einen Tresor
   (PBKDF2 + AES-GCM, `pwa/src/auth/vault.ts`). Server zuerst: Ist er erreichbar, entscheidet er.
-- Bis es die Büro-Bildschirme gibt: `bin/console tempo:access:create-person` und `bin/console tempo:access:issue-letter`.
+- Bis es die Büro-Bildschirme gibt: `bin/console tempo:access:create-person` (mit `--email` für das Office) und
+  `bin/console tempo:access:issue-letter`. Ablauf Schritt für Schritt: `docs/howto/first-login.md`.
 - Lokale Testuser für alle Rollen: `bin/console tempo:dev:seed-test-users` (Passwort `baumann1`, ohne Passwortwechsel,
-  nur dev/test, Tabelle im README). Der echte Weg für den Go-Live bleibt Brief mit Einmal-Passwort → eigenes Passwort.
+  nur dev/test, Tabelle im README; Office mit E-Mail und festem TOTP-Schlüssel, Code mit `bin/console tempo:dev:totp-code`). Der echte Weg für den Go-Live bleibt Brief mit Einmal-Passwort → eigenes Passwort.
 - Nachunternehmer-Personen kommen später (eigene Kennung als `username`, Spalte für die NU-Firma).
 
 ## Wortwahl und Daten
@@ -347,7 +349,8 @@ Konten in der eigenen Datenbank.
     (VERSION, README-Badge, `pwa/package.json`), committet, taggt und pusht – das Skript führt der Mensch aus,
     nicht Claude (keine Commits/Pushes durch Claude).
   - Geheimnisse der API nur in `tempo-api/.env.local` auf dem Server. Der Deploy legt sie an bzw. ergänzt nur fehlende
-    Werte und Platzhalter: `APP_SECRET` entsteht auf dem Server, `DATABASE_URL` kommt aus dem Secret
+    Werte und Platzhalter: `APP_SECRET` und `TOTP_ENCRYPTION_KEY` (Schlüssel für den 2. Faktor, nie ändern) entstehen
+    einmalig auf dem Server, `DATABASE_URL` kommt aus dem Secret
     `TEMPO_API_DATABASE_URL`, CORS und `DEFAULT_URI` aus dem Workflow. Von Hand Geändertes bleibt erhalten.
     Das Beispiel `deploy/mittwald/api/.env.local.example` wird mit auf den Server synchronisiert.
 

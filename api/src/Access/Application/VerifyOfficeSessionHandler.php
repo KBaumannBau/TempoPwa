@@ -18,6 +18,7 @@ final readonly class VerifyOfficeSessionHandler
         private OfficeSessionRepository $sessions,
         private AccountRepository $accounts,
         private UnitOfWork $unitOfWork,
+        private SignInLog $signIns,
         private ClockInterface $clock,
     ) {
     }
@@ -32,6 +33,7 @@ final readonly class VerifyOfficeSessionHandler
         }
         if ($session->endIfStale($now)) {
             $this->unitOfWork->commit();
+            $this->signIns->record($session->personId(), SignInLog::OFFICE, SignInLog::SESSION_ENDED, ['reason' => $session->endReason()?->value, 'session' => $session->id()]);
 
             throw LoginRejected::officeSessionExpired();
         }

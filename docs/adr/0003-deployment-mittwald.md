@@ -23,10 +23,10 @@ Workflow `.github/workflows/deploy.yml` mit drei Jobs:
      (`.env.local` beim ersten Mal anlegen, Cache aufbauen, Migrationen, falls die Datenbank erreichbar ist)
    - PWA → `/home/p-yt27xz/html/tempo-app/`
 
-Geheimnisse der API (`APP_SECRET`, `DATABASE_URL`, `CORS_ALLOW_ORIGIN`) liegen nur in `tempo-api/.env.local`
+Geheimnisse der API (`APP_SECRET`, `TOTP_ENCRYPTION_KEY`, `DATABASE_URL`, `CORS_ALLOW_ORIGIN`) liegen nur in `tempo-api/.env.local`
 auf dem Server; rsync löscht sie nie. Der Deploy-Job schreibt eine `.env.local.initial` (DATABASE_URL aus dem
 Secret `TEMPO_API_DATABASE_URL`, CORS und `DEFAULT_URI` aus dem Workflow); `post-deploy.sh` übernimmt daraus nur
-fehlende Schlüssel oder Platzhalter (`change-me`), erzeugt `APP_SECRET` auf dem Server und löscht die Datei wieder.
+fehlende Schlüssel oder Platzhalter (`change-me`), erzeugt `APP_SECRET` und `TOTP_ENCRYPTION_KEY` einmalig auf dem Server und löscht die Datei wieder.
 Von Hand gepflegte Werte bleiben unangetastet. `.env.local.example` wird bei jedem Deploy mit synchronisiert. `tempo-api/.htaccess` leitet alles nach `public/`, damit Code und `.env.local`
 auch dann nicht erreichbar sind, wenn die Domain auf `tempo-api` statt auf `tempo-api/public` zeigt.
 

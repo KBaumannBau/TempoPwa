@@ -5,9 +5,6 @@ declare(strict_types=1);
 namespace App\Access\Application;
 
 use App\Access\Domain\LoginRejected;
-use App\Access\Domain\OfficeSession;
-use App\Access\Domain\OfficeSessionKey;
-use App\Access\Domain\OfficeSessionRepository;
 use App\Authorization\Application\AccessDecider;
 use App\Authorization\Application\ActorFactory;
 use App\Authorization\Domain\Permission;
@@ -15,13 +12,12 @@ use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
 
 /**
- * Sign-in at an office computer with the same account and password as on the phone (ADR 0005).
- * Starts a short office session and leaves the phone (Device) alone.
+ * Sign-in at an office computer (ADR 0005): e-mail (or personnel number) and the same password as on the phone,
+ * then the second factor (OfficeSecondFactor). Only persons with the right office.use (docs/rights.md).
+ * The phone (Device) stays signed in.
  *
- * The one-time password from the letter works here as on the phone for persons with an office role: the person sets
- * the own password first (OfficeSetPasswordHandler). Field workers without an office role register on the phone.
- *
- * Still open (ADR 0005): e-mail as login name, second factor, office roles only for the own password as well.
+ * The one-time password from the letter works here as on the phone for persons with office.use: the person sets the
+ * own password first (OfficeSetPasswordHandler), then the second factor. Others register on the phone.
  */
 final readonly class OfficeLoginHandler
 {
@@ -29,27 +25,30 @@ final readonly class OfficeLoginHandler
 
     public function __construct(
         private CredentialChecker $credentials,
-        private OfficeSessionRepository $sessions,
         private ActorFactory $actors,
         private AccessDecider $decider,
+        private OfficeSecondFactor $secondFactor,
         private UnitOfWork $unitOfWork,
+        private SignInLog $signIns,
         private ClockInterface $clock,
         private LoggerInterface $logger,
     ) {
     }
 
     /** @throws LoginRejected */
-    public function handle(string $username, #[\SensitiveParameter] string $password, string $clientKey): OfficeLoginResult
+    public function handle(string $login, #[\SensitiveParameter] string $password, string $clientKey): OfficeLoginResult
     {
         $now = $this->clock->now();
-        $checked = $this->credentials->check($username, $password, $clientKey, $now);
+        $checked = $this->credentials->check($login, $password, $clientKey, $now, SignInLog::OFFICE, allowEmail: true, completeSignIn: false);
         $personId = $checked->account->personId();
+        $permitted = $this->decider->can($this->actors->forPerson($personId), Permission::OfficeUse);
 
         if ($checked->invitation !== null) {
             // The correct one-time password counts as a successful attempt in both cases
             $this->unitOfWork->commit();
-            // Office roles only (rights table, office.use); field workers register on the phone
-            if (!$this->decider->can($this->actors->forPerson($personId), Permission::OfficeUse)) {
+            if (!$permitted) {
+                $this->signIns->record($personId, SignInLog::OFFICE, SignInLog::FAILED, ['reason' => 'register_on_phone']);
+
                 throw LoginRejected::registerOnPhone();
             }
             $this->logger->info('Access: one-time password accepted at the office', ['person' => $personId]);
@@ -59,12 +58,17 @@ final readonly class OfficeLoginHandler
             ));
         }
 
-        $key = OfficeSessionKey::generate();
-        $session = OfficeSession::start($key, $personId, $now);
-        $this->sessions->add($session);
-        $this->unitOfWork->commit();
-        $this->logger->info('Access: signed in at the office', ['person' => $personId, 'session' => $session->id()]);
+        if (!$permitted) {
+            $this->unitOfWork->commit();
+            $this->signIns->record($personId, SignInLog::OFFICE, SignInLog::FAILED, ['reason' => 'office_not_permitted']);
 
-        return OfficeLoginResult::signedIn(new OfficeSignIn($personId, $key, $session->endsAt()));
+            throw LoginRejected::officeNotPermitted();
+        }
+
+        $challenge = $this->secondFactor->begin($checked->account, $now);
+        $this->unitOfWork->commit();
+        $this->logger->info('Access: password accepted at the office, second factor next', ['person' => $personId, 'setup' => $challenge->isSetup()]);
+
+        return OfficeLoginResult::secondFactorRequired($challenge);
     }
 }

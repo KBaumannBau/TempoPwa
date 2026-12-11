@@ -26,14 +26,26 @@ class OfficeSession
         private string $personId,
         private string $keyHash,
         private \DateTimeImmutable $startedAt,
+        /** When the second factor was checked (ADR 0005 step 4) */
+        private ?\DateTimeImmutable $secondFactorAt = null,
     ) {
         $this->lastActivityAt = $startedAt;
         $this->expiresAt = $startedAt->modify('+'.self::MAX_DURATION_SECONDS.' seconds');
     }
 
-    public static function start(OfficeSessionKey $key, string $personId, \DateTimeImmutable $now): self
+    public static function start(OfficeSessionKey $key, string $personId, \DateTimeImmutable $now, ?\DateTimeImmutable $secondFactorAt = null): self
     {
-        return new self($key->sessionId, $personId, $key->hash(), $now);
+        return new self($key->sessionId, $personId, $key->hash(), $now, $secondFactorAt);
+    }
+
+    public function secondFactorAt(): ?\DateTimeImmutable
+    {
+        return $this->secondFactorAt;
+    }
+
+    public function endReason(): ?OfficeSessionEnd
+    {
+        return $this->endReason;
     }
 
     public function id(): string

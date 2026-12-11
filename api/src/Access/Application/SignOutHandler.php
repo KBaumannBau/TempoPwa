@@ -13,6 +13,7 @@ final readonly class SignOutHandler
     public function __construct(
         private DeviceRepository $devices,
         private UnitOfWork $unitOfWork,
+        private SignInLog $signIns,
         private ClockInterface $clock,
     ) {
     }
@@ -21,5 +22,6 @@ final readonly class SignOutHandler
     {
         $this->devices->find($deviceId)?->signOut($this->clock->now(), $personId);
         $this->unitOfWork->commit();
+        $this->signIns->record($personId, SignInLog::MOBILE, SignInLog::SIGNED_OUT, ['device' => $deviceId]);
     }
 }

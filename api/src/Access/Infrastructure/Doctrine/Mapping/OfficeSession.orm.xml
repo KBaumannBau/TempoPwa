@@ -9,6 +9,7 @@
         <field name="personId" column="person_id" type="guid"/>
         <field name="keyHash" column="key_hash" type="text"/>
         <field name="startedAt" column="started_at" type="datetimetz_immutable"/>
+        <field name="secondFactorAt" column="second_factor_at" type="datetimetz_immutable" nullable="true"/>
         <field name="lastActivityAt" column="last_activity_at" type="datetimetz_immutable"/>
         <field name="expiresAt" column="expires_at" type="datetimetz_immutable"/>
         <field name="endedAt" column="ended_at" type="datetimetz_immutable" nullable="true"/>

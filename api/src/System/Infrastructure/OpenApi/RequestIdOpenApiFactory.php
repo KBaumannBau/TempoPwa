@@ -119,7 +119,7 @@ final readonly class RequestIdOpenApiFactory implements OpenApiFactoryInterface
                 'detail' => ['type' => 'string'],
                 'code' => ['type' => 'string', 'description' => 'Business reason, e.g. invalid_credentials, temporarily_locked, office_session_expired'],
                 'requestId' => self::requestIdProperty(),
-                'remainingAttempts' => ['type' => 'integer', 'description' => 'Only with invalid_credentials'],
+                'remainingAttempts' => ['type' => 'integer', 'description' => 'Only with invalid_credentials and invalid_code'],
                 'lockedUntil' => ['type' => 'string', 'format' => 'date-time', 'description' => 'Only with temporarily_locked'],
             ],
         ];

@@ -103,6 +103,7 @@ jobs:
     env:
       DATABASE_URL: postgresql://tempo:ci@127.0.0.1:5432/tempo?serverVersion=17&charset=utf8
       APP_SECRET: ci-only-for-tests
+      TOTP_ENCRYPTION_KEY: 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
     steps:
       - name: Checkout
         uses: actions/checkout@v7

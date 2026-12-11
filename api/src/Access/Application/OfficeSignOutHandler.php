@@ -13,13 +13,19 @@ final readonly class OfficeSignOutHandler
     public function __construct(
         private OfficeSessionRepository $sessions,
         private UnitOfWork $unitOfWork,
+        private SignInLog $signIns,
         private ClockInterface $clock,
     ) {
     }
 
     public function handle(string $sessionId): void
     {
-        $this->sessions->find($sessionId)?->signOut($this->clock->now());
+        $session = $this->sessions->find($sessionId);
+        if ($session === null || !$session->isOpen()) {
+            return;
+        }
+        $session->signOut($this->clock->now());
         $this->unitOfWork->commit();
+        $this->signIns->record($session->personId(), SignInLog::OFFICE, SignInLog::SIGNED_OUT, ['session' => $session->id()]);
     }
 }

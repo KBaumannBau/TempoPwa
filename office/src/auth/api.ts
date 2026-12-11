@@ -1,6 +1,6 @@
 // Calls of the office authentication API (ADR 0005; live in /api/docs, tag "Office Authentication").
-// Same account and password as on the phone, but an own short office session (cookie tempo_office): signing in
-// here never signs out the phone. The credential is an HttpOnly cookie; the app never sees it.
+// Same account and password as on the phone (login with the e-mail address), then the second factor (code of an
+// authenticator app), then an own short office session (cookie tempo_office): signing in here never signs out the phone. The credential is an HttpOnly cookie; the app never sees it.
 
 import type { components } from '../api/generated/schema';
 import { logFailedCall, newRequestId, REQUEST_ID_HEADER } from '../api/requestId';
@@ -9,6 +9,7 @@ type Schemas = components['schemas'];
 
 export type Account = Schemas['AccountView'];
 export type OfficeSession = Schemas['OfficeAuth.OfficeSessionView'];
+export type SecondFactorSetup = Schemas['SecondFactorSetupView'];
 
 const baseUrl = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '');
 const TIMEOUT_MS = 8000;
@@ -25,6 +26,9 @@ export type Rejection =
   | { code: 'unauthenticated' }
   | { code: 'office_session_expired' }
   | { code: 'register_on_phone' }
+  | { code: 'office_not_permitted' }
+  | { code: 'invalid_code'; remainingAttempts: number }
+  | { code: 'second_factor_expired' }
   | { code: 'unknown'; detail: string };
 
 export type ApiResult<T> =
@@ -36,7 +40,7 @@ export type ApiResult<T> =
 const KNOWN_CODES = new Set<Rejection['code']>([
   'invalid_credentials', 'temporarily_locked', 'account_locked', 'one_time_password_expired',
   'registration_expired', 'password_policy_violated', 'device_signed_out', 'unauthenticated',
-  'office_session_expired', 'register_on_phone',
+  'office_session_expired', 'register_on_phone', 'office_not_permitted', 'invalid_code', 'second_factor_expired',
 ]);
 
 async function call<T>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<ApiResult<T>> {
@@ -69,9 +73,13 @@ async function call<T>(method: 'GET' | 'POST', path: string, body?: unknown): Pr
 }
 
 export const authApi = {
-  login: (username: string, password: string) =>
-    call<OfficeSession>('POST', '/api/office/auth/login', { username, password } satisfies Schemas['OfficeAuth.OfficeLoginRequest']),
-  /** After the one-time password from the letter: own password, then the office session starts */
+  /** E-mail address (or personnel number) and password; next the second factor or the own password (letter) */
+  login: (login: string, password: string) =>
+    call<OfficeSession>('POST', '/api/office/auth/login', { login, password } satisfies Schemas['OfficeAuth.OfficeLoginRequest']),
+  /** Code of the authenticator app or a recovery code; starts the office session */
+  secondFactor: (code: string) =>
+    call<OfficeSession>('POST', '/api/office/auth/second-factor', { code } satisfies Schemas['OfficeAuth.SecondFactorRequest']),
+  /** After the one-time password from the letter: own password, then the second factor is set up */
   setPassword: (newPassword: string) =>
     call<OfficeSession>('POST', '/api/office/auth/password', { newPassword } satisfies Schemas['OfficeAuth.PasswordRequest']),
   me: () => call<OfficeSession>('GET', '/api/office/auth/me'),
@@ -91,8 +99,14 @@ export function rejectionText(rejection: Rejection, requestId?: string): { text:
   switch (rejection.code) {
     case 'invalid_credentials': {
       const n = rejection.remainingAttempts;
-      return { text: `Benutzername oder Passwort stimmt nicht. Noch ${n} ${n === 1 ? 'Versuch' : 'Versuche'}, dann ist die Anmeldung für eine Weile gesperrt.` };
+      return { text: `E-Mail oder Passwort stimmt nicht. Noch ${n} ${n === 1 ? 'Versuch' : 'Versuche'}, dann ist die Anmeldung für eine Weile gesperrt.` };
     }
+    case 'invalid_code': {
+      const n = rejection.remainingAttempts;
+      return { text: `Der Code stimmt nicht. Noch ${n} ${n === 1 ? 'Versuch' : 'Versuche'}, dann ist die Anmeldung für eine Weile gesperrt.` };
+    }
+    case 'second_factor_expired': return { text: 'Die Anmeldung hat zu lange gedauert. Bitte melde dich noch einmal an.' };
+    case 'office_not_permitted': return { text: 'Das Office ist für deine Rolle nicht freigegeben. Bitte nutze die App auf dem Handy.' };
     case 'temporarily_locked': return { text: `Zu viele falsche Versuche. Die Anmeldung ist gesperrt bis ${clockTime(new Date(rejection.lockedUntil))} Uhr.`, blocked: true };
     case 'account_locked': return { text: 'Dein Zugang ist gesperrt. Bitte wende dich an den Administrator.' };
     case 'one_time_password_expired': return { text: 'Das Einmal-Passwort ist abgelaufen. Bitte einen neuen Brief anfordern.' };

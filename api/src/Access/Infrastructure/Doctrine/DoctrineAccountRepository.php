@@ -20,6 +20,16 @@ final readonly class DoctrineAccountRepository implements AccountRepository
         return $this->em->getRepository(Account::class)->findOneBy(['username' => $username->value]);
     }
 
+    public function findByEmail(string $email): ?Account
+    {
+        /** @var Account|null */
+        return $this->em->createQueryBuilder()
+            ->select('a')->from(Account::class, 'a')
+            ->where('LOWER(a.email) = LOWER(:email)')
+            ->setParameter('email', trim($email))
+            ->getQuery()->getOneOrNullResult();
+    }
+
     public function findByPersonId(string $personId): ?Account
     {
         return $this->em->find(Account::class, $personId);

@@ -58,7 +58,7 @@ gibt `/api`, `/bundles`, `/_profiler` und `/_wdt` per FastCGI an PHP-FPM weiter.
 Voraussetzung ist nur Docker (z. B. OrbStack). PHP und Node laufen in Containern.
 
 ```bash
-cp .env.example .env            # Werte setzen: APP_SECRET, POSTGRES_PASSWORD (Platzhalter „change-me“ ersetzen)
+cp .env.example .env            # Werte setzen: APP_SECRET, TOTP_ENCRYPTION_KEY, POSTGRES_PASSWORD (Platzhalter „change-me“ ersetzen)
 docker compose up -d            # baut das PHP-Image beim ersten Mal
 docker compose exec php composer install
 ```
@@ -94,7 +94,17 @@ verweigert der Befehl die Arbeit.
 ### Lokale Testuser
 
 Erfundene Personen aus TempoVibe `seed.ts`, gleiche Personalnummern. **Passwort überall `baumann1`**, ohne
-Passwortwechsel bei der ersten Anmeldung. Anmeldung mit der Personalnummer, auf dem Handy und im Office.
+Passwortwechsel bei der ersten Anmeldung. Anmeldung auf dem Handy mit der Personalnummer, im Office mit der E-Mail
+(`vorname.nachname@k-baumann.example`, Geschäftsleitung `gl@k-baumann.example`; die Personalnummer geht auch).
+
+Im Office kommt danach der **2. Faktor**. Die Testuser mit Office-Recht haben den festen Schlüssel `JBSWY3DPEHPK3PXP`
+(nur lokal). Den aktuellen 6-stelligen Code zeigt:
+
+```bash
+docker compose exec php bin/console tempo:dev:totp-code
+```
+
+Oder den Schlüssel einmal in eine Authenticator-App eintragen.
 
 | Personalnummer | Name | Rolle | Bereich |
 |---|---|---|---|
@@ -125,15 +135,17 @@ Oberbauleitung, Bauleitung, Polier), kann das wahlweise in der App oder im Offic
 beide. Gewerbliche ohne Office-Rolle registrieren sich nur in der App.
 
 ```bash
-docker compose exec php bin/console tempo:access:create-person 2001 Max Muster          # Person + eingeladenes Konto
+docker compose exec php bin/console tempo:access:create-person 2001 Max Muster          # Person + eingeladenes Konto (--email=… fürs Office)
 docker compose exec php bin/console tempo:access:issue-letter 2001                      # Anmeldebrief mit Einmalpasswort
 ```
 
 - `create-person <Personalnummer> <Vorname> <Nachname>` legt Person und Konto an. Die Personalnummer ist zugleich
   der Benutzername. Optionen: `--role` (Standard `skilled_worker`, z. B. `site_foreman`, `site_manager`),
-  `--employment` (`wage_earner`, `salaried`, `apprentice`) und `--language` (`de`, `pl`, `ro`, `hr`, `en`, `fr`, `it`).
+  `--employment` (`wage_earner`, `salaried`, `apprentice`), `--language` (`de`, `pl`, `ro`, `hr`, `en`, `fr`, `it`) und
+  `--email` (Anmeldung im Office).
 - `issue-letter <Personalnummer>` gibt den Anmeldebrief mit dem Einmalpasswort aus. Damit meldet sich die Person
-  unter http://localhost:8011 zum ersten Mal an. Details: [docs/pwa/authentication.md](docs/pwa/authentication.md).
+  unter http://localhost:8011 zum ersten Mal an. Schritt für Schritt, auch Office und 2. Faktor:
+  [docs/howto/first-login.md](docs/howto/first-login.md); Details: [docs/pwa/authentication.md](docs/pwa/authentication.md).
 
 Für die Tests und die PWA danach:
 

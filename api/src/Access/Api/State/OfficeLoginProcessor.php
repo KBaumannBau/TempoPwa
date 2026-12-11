@@ -9,7 +9,6 @@ use ApiPlatform\State\ProcessorInterface;
 use App\Access\Api\Resource\OfficeLoginRequest;
 use App\Access\Api\Resource\OfficeSessionView;
 use App\Access\Application\OfficeLoginHandler;
-use App\Access\Domain\OfficeSession;
 use App\Access\Infrastructure\Http\AuthCookies;
 use App\Access\Infrastructure\Security\RegistrationTicketCodec;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -22,6 +21,7 @@ final readonly class OfficeLoginProcessor implements ProcessorInterface
     public function __construct(
         private OfficeLoginHandler $login,
         private AccountViewFactory $accounts,
+        private OfficeSecondFactorViews $secondFactor,
         private AuthCookies $cookies,
         private RegistrationTicketCodec $tickets,
         private RequestStack $requests,
@@ -30,20 +30,16 @@ final readonly class OfficeLoginProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): OfficeSessionView
     {
-        $result = $this->login->handle($data->username, $data->password, $this->requests->getMainRequest()?->getClientIp() ?? 'unknown');
-        $account = $this->accounts->forPerson($result->personId);
+        $result = $this->login->handle($data->login, $data->password, $this->requests->getMainRequest()?->getClientIp() ?? 'unknown');
 
         if ($result->registration !== null) {
             $this->cookies->issueOfficeRegistration($this->tickets->encode($result->registration), RegistrationTicketCodec::TTL_SECONDS);
 
-            return OfficeSessionView::passwordChangeRequired($account);
+            return OfficeSessionView::passwordChangeRequired($this->accounts->forPerson($result->personId));
         }
 
-        $signIn = $result->signIn;
-        \assert($signIn !== null && $signIn->key !== null);
-        $this->cookies->issueOffice($signIn->key);
-        $this->cookies->expireOfficeRegistration();
+        \assert($result->challenge !== null);
 
-        return OfficeSessionView::session($account, $signIn->endsAt, OfficeSession::IDLE_TIMEOUT_SECONDS);
+        return $this->secondFactor->challenge($result->challenge);
     }
 }

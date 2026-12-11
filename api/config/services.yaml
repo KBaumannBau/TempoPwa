@@ -25,6 +25,10 @@ services:
     App\Access\Application\UnitOfWork: '@App\Access\Infrastructure\Doctrine\DoctrineUnitOfWork'
     App\Access\Application\ProfileReader: '@App\Access\Infrastructure\Doctrine\DbalProfileReader'
     App\Access\Application\LoginThrottle: '@App\Access\Infrastructure\Security\CacheLoginThrottle'
+    App\Access\Application\SignInLog: '@App\Access\Infrastructure\Doctrine\DbalSignInLog'
+    App\Access\Domain\SecretBox: '@App\Access\Infrastructure\Security\SodiumSecretBox'
+    App\Access\Domain\SecondFactorRepository: '@App\Access\Infrastructure\Doctrine\DoctrineSecondFactorRepository'
+    App\Access\Domain\RecoveryCodeRepository: '@App\Access\Infrastructure\Doctrine\DoctrineRecoveryCodeRepository'
 
     # Ports of the authorization context (docs/rights.md)
     App\Authorization\Application\CurrentRoles: '@App\Authorization\Infrastructure\Doctrine\DbalCurrentRoles'

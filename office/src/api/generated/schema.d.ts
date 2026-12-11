@@ -159,14 +159,16 @@ export interface paths {
         put?: never;
         /**
          * Sign in at an office computer
-         * @description Same username and password as on the phone. Starts an office session: HttpOnly session cookie
-         *     `tempo_office` (path `/api/office`), ends after 30 minutes without a request and after 10 hours at
-         *     the latest. **The phone stays signed in.**
+         * @description E-mail address (or personnel number) and the same password as on the phone. Only for persons with
+         *     the right `office.use` (docs/rights.md), otherwise 403 `office_not_permitted`.
          *
-         *     One-time password from the letter: for persons with an office role the answer is
-         *     `passwordChangeRequired: true` without a session, plus the cookie `tempo_office_registration`
-         *     (10 minutes); next `POST /api/office/auth/password`. Persons without an office role get
-         *     403 `register_on_phone` and register in the app on the phone.
+         *     Correct password: `secondFactor: "required"` (or `"setup_required"` with `secondFactorSetup` at the
+         *     first office sign-in) and the cookie `tempo_office_second_factor` (10 minutes); next
+         *     `POST /api/office/auth/second-factor`. Only then the office session starts. **The phone stays signed in.**
+         *
+         *     One-time password from the letter: for persons with `office.use` the answer is
+         *     `passwordChangeRequired: true`, plus the cookie `tempo_office_registration` (10 minutes); next
+         *     `POST /api/office/auth/password`. Others get 403 `register_on_phone` and register on the phone.
          */
         post: operations["api_officeauthlogin_post"];
         delete?: never;
@@ -228,10 +230,35 @@ export interface paths {
          * Set the own password at the office after signing in with the letter
          * @description Needs the cookie `tempo_office_registration` from `POST /api/office/auth/login`. Same rules as on the
          *     phone: at least 8 characters, one letter and one digit, not the username or the one-time password.
-         *     On success the account is active and the office session starts (`tempo_office`). No device is
-         *     registered: the phone is linked when the person signs in there with the new password.
+         *     On success the account is active; next the second factor is set up (`secondFactor: "setup_required"`,
+         *     `POST /api/office/auth/second-factor`). No device is registered: the phone is linked when the person
+         *     signs in there with the new password.
          */
         post: operations["api_officeauthpassword_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/office/auth/second-factor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Second factor at the office: code of the authenticator app or a recovery code
+         * @description Needs the cookie `tempo_office_second_factor` from the login (or from setting the password). Accepts
+         *     the 6-digit TOTP code (a code works once) or one of the recovery codes. At the setup the first correct
+         *     code confirms the app and the answer carries 10 `recoveryCodes`, shown only this once.
+         *     Starts the office session (`tempo_office`). Wrong codes count like wrong passwords: 401 `invalid_code`
+         *     with `remainingAttempts`, after 5 a lock (429). Expired or missing cookie: 401 `second_factor_expired`.
+         */
+        post: operations["api_officeauthsecond-factor_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -443,11 +470,11 @@ export interface components {
         /** @description Sign-in at an office computer (ADR 0005): same account and password as on the phone, own short session. */
         "OfficeAuth.OfficeLoginRequest": {
             /**
-             * @description Login name, the same as on the phone (personnel number); e-mail follows (ADR 0005)
+             * @description E-mail address of the account (ADR 0005); the personnel number also works, e.g. for the first sign-in with the letter
              * @default
-             * @example 1001
+             * @example anna.weber@k-baumann.example
              */
-            username: string;
+            login: string;
             /**
              * @description Own password, the same as on the phone
              * @default
@@ -457,12 +484,21 @@ export interface components {
         /** @description Sign-in at an office computer (ADR 0005): same account and password as on the phone, own short session. */
         "OfficeAuth.OfficeSessionView": {
             account: components["schemas"]["AccountView"];
-            /** @description End of the session if there is no further request (UTC, ISO 8601); every request moves it, up to the maximum duration. Null while the own password is missing. */
+            /** @description End of the session if there is no further request (UTC, ISO 8601); every request moves it, up to the maximum duration. Null until the session runs. */
             endsAt: string | null;
-            /** @description Idle timeout in seconds (1800). Null while the own password is missing. */
+            /** @description Idle timeout in seconds (1800). Null until the session runs. */
             idleTimeoutSeconds: number | null;
             /** @description true after the one-time password from the letter: set the own password with POST /api/office/auth/password first */
             passwordChangeRequired: boolean;
+            /**
+             * @description Next step: "required" = code from the authenticator app, "setup_required" = set up the app first (secondFactorSetup), null = session runs
+             * @enum {string|null}
+             */
+            secondFactor: "required" | "setup_required" | null;
+            /** @description Only with secondFactor "setup_required" */
+            secondFactorSetup: components["schemas"]["SecondFactorSetupView"] | null;
+            /** @description Only right after setting up the second factor: 10 one-time codes for a lost phone, shown once */
+            recoveryCodes: string[] | null;
         };
         /** @description Sign-in at an office computer (ADR 0005): same account and password as on the phone, own short session. */
         "OfficeAuth.PasswordRequest": {
@@ -471,6 +507,15 @@ export interface components {
              * @default
              */
             newPassword: string;
+        };
+        /** @description Sign-in at an office computer (ADR 0005): same account and password as on the phone, own short session. */
+        "OfficeAuth.SecondFactorRequest": {
+            /**
+             * @description 6-digit code of the authenticator app, or a recovery code (XXXXX-XXXXX)
+             * @default
+             * @example 123456
+             */
+            code: string;
         };
         Password: {
             /**
@@ -492,6 +537,17 @@ export interface components {
              */
             name: string;
         };
+        SecondFactorSetupView: {
+            /**
+             * @description Key in Base32 for typing it into the app (groups of 4 for reading)
+             * @example JBSW Y3DP EHPK 3PXP
+             */
+            secret: string;
+            /** @description otpauth:// link (content of the QR code) */
+            otpauthUri: string;
+            /** @description QR code as SVG markup */
+            qrCodeSvg: string;
+        };
         /** @description Error response (RFC 9457 problem details). code is the machine-readable reason the apps switch on; requestId links the error with the server logs (docs/api/logging.md). */
         Problem: {
             /** @example /errors/access/invalid_credentials */
@@ -507,7 +563,7 @@ export interface components {
              * @example 01938f3e-7c1a-7b2e-9f00-3c2d1e0a4b5c
              */
             requestId: string;
-            /** @description Only with invalid_credentials */
+            /** @description Only with invalid_credentials and invalid_code */
             remainingAttempts?: number;
             /**
              * Format: date-time
@@ -1399,6 +1455,109 @@ export interface operations {
                     "application/ld+json": components["schemas"]["ConstraintViolation.jsonld"];
                     "application/problem+json": components["schemas"]["ConstraintViolation"];
                     "application/json": components["schemas"]["ConstraintViolation"];
+                };
+            };
+            /** @description Unexpected error. The body (application/problem+json) holds requestId; quote it when reporting the error. */
+            500: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    "api_officeauthsecond-factor_post": {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @description Optional correlation id chosen by the client (8–128 characters A–Z a–z 0–9 . _ : -), e.g. a UUID per call. Missing or invalid: the server creates one. Returned in the response header X-Request-Id and in error responses as requestId.
+                 * @example 01938f3e-7c1a-7b2e-9f00-3c2d1e0a4b5c
+                 */
+                "X-Request-Id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The new OfficeAuth resource */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfficeAuth.SecondFactorRequest"];
+            };
+        };
+        responses: {
+            /** @description OfficeAuth resource created */
+            200: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfficeAuth.OfficeSessionView"];
+                };
+            };
+            /** @description Invalid input */
+            400: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected: invalid_credentials (with remainingAttempts), registration_expired, device_signed_out, office_session_expired or unauthenticated */
+            401: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rejected: account_locked (locked by the office) or register_on_phone (one-time password used at the office) */
+            403: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rejected: password_policy_violated (detail holds the rule) or invalid input */
+            422: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["ConstraintViolation.jsonld"];
+                    "application/problem+json": components["schemas"]["ConstraintViolation"];
+                    "application/json": components["schemas"]["ConstraintViolation"];
+                };
+            };
+            /** @description Rejected: temporarily_locked (5 wrong passwords or too many attempts from this client; lockedUntil, Retry-After) */
+            429: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
             /** @description Unexpected error. The body (application/problem+json) holds requestId; quote it when reporting the error. */

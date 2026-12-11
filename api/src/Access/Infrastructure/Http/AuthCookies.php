@@ -28,6 +28,8 @@ final readonly class AuthCookies
     public const MOBILE_PATH = '/api/mobile';
     private const REGISTRATION_PATH = '/api/mobile/auth';
     public const OFFICE_REGISTRATION = 'tempo_office_registration';
+    /** Between password and second factor at the office (10 minutes) */
+    public const OFFICE_SECOND_FACTOR = 'tempo_office_second_factor';
     private const OFFICE_REGISTRATION_PATH = '/api/office/auth';
     /** The office cookie is only sent to the office operations */
     public const OFFICE_PATH = '/api/office';
@@ -65,6 +67,23 @@ final readonly class AuthCookies
         $value = $this->requests->getMainRequest()?->cookies->get(self::OFFICE_REGISTRATION);
 
         return \is_string($value) && $value !== '' ? $value : null;
+    }
+
+    public function officeSecondFactorToken(): ?string
+    {
+        $value = $this->requests->getMainRequest()?->cookies->get(self::OFFICE_SECOND_FACTOR);
+
+        return \is_string($value) && $value !== '' ? $value : null;
+    }
+
+    public function issueOfficeSecondFactor(string $token, int $ttlSeconds): void
+    {
+        $this->queue(Cookie::create(self::OFFICE_SECOND_FACTOR, $token, $this->clock->now()->modify('+'.$ttlSeconds.' seconds'), self::OFFICE_REGISTRATION_PATH, null, null, true, false, Cookie::SAMESITE_STRICT));
+    }
+
+    public function expireOfficeSecondFactor(): void
+    {
+        $this->queue(Cookie::create(self::OFFICE_SECOND_FACTOR, null, 1, self::OFFICE_REGISTRATION_PATH, null, null, true, false, Cookie::SAMESITE_STRICT));
     }
 
     public function issueDevice(DeviceKey $key): void

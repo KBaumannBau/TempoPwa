@@ -1,7 +1,7 @@
 # ADR 0005: Anmeldung im Office – ein Konto, zwei Anmeldewege
 
 - Status: **angenommen** am 11.12.2026: gleiches Passwort plus 2. Faktor; keine Netz-Prüfung in der App.
-  Umgesetzt: Schritte 1–3 (Office-Sitzung, das Handy bleibt angemeldet). Offen: Schritte 4–9.
+  Umgesetzt: Schritte 1–6, 7a, 8 und 9 (11.12.2026). Offen: Schritt 7 (Einladung per E-Mail-Link, tempo-6tm.8).
 - Datum: 11.12.2026
 - Bezug: ADR 0002 (eigene Konten), ADR 0004 (Geräte-Token), `docs/pwa/authentication.md`, TempoVibe `src/screens/pc/Login.tsx`
 
@@ -101,27 +101,45 @@ und das Geräte-Cookie galt für ganz `/api`.
    Höchstdauer (10 Std.) prüft der Server, Fehlercode `office_session_expired`. Trennung über den Pfad: Unter
    `/api/office/…` gilt nur `tempo_office`, unter `/api/mobile/…` nur `tempo_device`. So verwechselt ein Browser mit beiden Cookies
    nichts. Die Office-App fragt beim Ablauf den Server und zeigt dann wieder die Anmeldung.
-4. **Anmeldung in zwei Schritten:** E-Mail + Passwort → `second_factor_required` → TOTP-Code → Sitzung.
-   Erste Einrichtung des TOTP beim ersten Office-Login (QR-Code, Wiederherstellungscodes). Tabelle
-   `tempo.second_factor` nach `se.zweiter_faktor`, Geheimnis verschlüsselt.
-5. **Rollen-Sperre:** nur Büro-Rollen; sonst `office_not_permitted`.
-6. **Office-App:** E-Mail statt Benutzername, Schritt „Code eingeben“, Warnung 2 Minuten vor Ablauf.
+4. ✅ **Anmeldung in zwei Schritten** (Migration `Version20261211235500`): `POST /api/office/auth/login` mit `login`
+   (E-Mail, groß/klein egal; die Personalnummer geht weiter, z. B. für den Brief) und Passwort → `secondFactor:
+   "required"` bzw. `"setup_required"` + Cookie `tempo_office_second_factor` (10 Min., Pfad `/api/office/auth`) →
+   `POST /api/office/auth/second-factor` mit dem TOTP-Code oder einem Wiederherstellungscode → Sitzung
+   (`office_session.second_factor_at`). TOTP nach RFC 6238 (SHA-1, 6 Ziffern, 30 s, ±1 Schritt), eigener Code
+   (`Totp`), jeder Code nur einmal (`last_used_step`). Einrichtung beim ersten Office-Login: Schlüssel und QR-Code
+   (`bacon/bacon-qr-code`, SVG), der erste richtige Code bestätigt, danach 10 Wiederherstellungscodes (nur einmal
+   angezeigt, nur als SHA-256 gespeichert, `tempo.recovery_code`). Tabelle `tempo.second_factor` nach
+   `se.zweiter_faktor`; das Geheimnis ist mit sodium secretbox verschlüsselt. Der Schlüssel dafür kommt nur aus der
+   Umgebungsvariable `TOTP_ENCRYPTION_KEY` (64 Hex-Zeichen, lokal `.env`, auf dem Server `.env.local`, dort einmalig vom
+   Deploy erzeugt), getrennt von `APP_SECRET` und nie in der Datenbank. Wird er geändert, sind die gespeicherten
+   Schlüssel unlesbar (nur noch Wiederherstellungscodes, sonst setzt der Admin den 2. Faktor zurück). Falsche Codes zählen wie falsche
+   Passwörter (`invalid_code`, nach 5 Versuchen 15 Minuten Sperre); ein richtiges Passwort setzt den Zähler im
+   Office erst nach dem 2. Faktor zurück. Abgelaufenes Ticket: `second_factor_expired`.
+5. ✅ **Rollen-Sperre:** nur mit dem Recht `office.use` (docs/rights.md); sonst 403 `office_not_permitted`.
+6. ✅ **Office-App:** E-Mail statt Benutzername, Schritte „Zweiten Faktor einrichten“ (QR-Code, Schlüssel zum
+   Abtippen), „Code eingeben“ (oder Wiederherstellungscode), Wiederherstellungscodes mit Download, Warnung
+   2 Minuten vor Ablauf mit „Angemeldet bleiben“.
 7a. ✅ **Erste Anmeldung mit dem Brief auch im Office (Go-Live, 11.12.2026):** Für Personen mit Office-Rolle
-   (`OfficeAccess`, nach TempoVibe-Recht `pc.nutzen`: Büro-Rollen, Oberbauleitung, Bauleitung, Polier, Admin) ist es
+   (Recht `office.use`, nach TempoVibe `pc.nutzen`: Büro-Rollen, Oberbauleitung, Bauleitung, Polier, Admin) ist es
    egal, ob sie sich zum ersten Mal in der App oder im Office mit dem Einmal-Passwort anmelden. Im Office:
    `POST /api/office/auth/login` → `passwordChangeRequired: true` + Cookie `tempo_office_registration`
    (10 Min., Pfad `/api/office/auth`) → `POST /api/office/auth/password` → Konto aktiv, Brief verbraucht,
-   Office-Sitzung. Es entsteht **kein** Gerät; das Handy wird bei der ersten Anmeldung dort mit dem eigenen Passwort
+   danach 2. Faktor einrichten, dann Office-Sitzung. Es entsteht **kein** Gerät; das Handy wird bei der ersten Anmeldung dort mit dem eigenen Passwort
    verknüpft. Gewerbliche ohne Office-Rolle bekommen weiter `register_on_phone`. Gleiche Prüfung wie am Handy
    (`RegistrationCompleter`). Ein Handy-Ticket öffnet das Office nicht und umgekehrt (Kanal im signierten Ticket).
 7. **Onboarding Büro-Personal ohne Handy:** Einladung per E-Mail-Link (`invitation.delivery = 'email'`,
    gibt es schon) → Passwort festlegen → TOTP einrichten, alles im Office.
-8. **Protokoll:** jede Anmeldung mit Kanal (`phone`/`office`), 2. Faktor, Abmeldung durch Leerlauf.
-9. Tests (Unit + API), `docs/pwa/authentication.md` um Office ergänzen, `porting-status.md` abhaken.
+8. ✅ **Protokoll:** `audit.sign_in(person, channel, event, detail)` (SECURITY DEFINER, Port `SignInLog`) schreibt je
+   Ereignis einen Eintrag in `audit.entry` (Aktion `SIGN_IN`, Kanal `mobile`/`office`, mit Request-ID): `signed_in`
+   (mit `second_factor` `totp`/`recovery_code`), `sign_in_failed` (mit Grund, auch unbekannte Anmeldenamen ohne
+   Person), `second_factor_failed`, `second_factor_set_up`, `signed_out`, `session_ended` (`idle`/`expired`).
+   Nie Passwörter oder Codes; Spalten auf `_secret` werden wie `_hash` maskiert.
+9. ✅ Tests (Unit + API), `docs/pwa/authentication.md`, `porting-status.md`.
 
 ## Offen
 
-- Zweiter Faktor: TOTP-App (Vorschlag für den Start), Bestätigung auf dem eigenen Handy in der PWA, oder Passkey?
+- Zweiter Faktor: gebaut ist TOTP. Passkey oder Bestätigung in der PWA später; das Schema lässt `kind = 'passkey'` zu.
+- Zurücksetzen des 2. Faktors durch den Admin (Handy und Codes verloren): kommt mit den Admin-Seiten.
 - Netz-Beschränkung für `/office/` und `/api/office/…` beim Betrieb (Infrastruktur, nicht App).
 - Sitzungsdauer: 30 Min. Leerlauf, 10 Std. absolut (so umgesetzt, `OfficeSession`)?
 - Gemeinsame Operationen (z. B. Freigabe durch den Polier am Handy und am PC): eigener Pfad unter `/api/office/…`

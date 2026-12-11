@@ -10,9 +10,9 @@ use Symfony\Component\Validator\Constraints as Assert;
 final class OfficeLoginRequest
 {
     #[Assert\NotBlank]
-    #[Assert\Length(max: 64)]
-    #[ApiProperty(description: 'Login name, the same as on the phone (personnel number); e-mail follows (ADR 0005)', example: '1001')]
-    public string $username = '';
+    #[Assert\Length(max: 254)]
+    #[ApiProperty(description: 'E-mail address of the account (ADR 0005); the personnel number also works, e.g. for the first sign-in with the letter', example: 'anna.weber@k-baumann.example')]
+    public string $login = '';
 
     #[Assert\NotBlank]
     #[Assert\Length(max: 200)]

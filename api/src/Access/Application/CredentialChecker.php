@@ -27,32 +27,54 @@ final readonly class CredentialChecker
         private LoginThrottle $throttle,
         private UnitOfWork $unitOfWork,
         private LoggerInterface $logger,
+        private SignInLog $signIns,
     ) {
     }
 
-    /** @throws LoginRejected */
-    public function check(string $username, #[\SensitiveParameter] string $password, string $clientKey, \DateTimeImmutable $now): CheckedCredentials
-    {
+    /**
+     * $login is the username (personnel number); with $allowEmail also an e-mail address (office).
+     * With $completeSignIn false a correct password does not yet reset the failed attempts: the office does that
+     * after the second factor, so a known password does not give unlimited code attempts.
+     *
+     * @throws LoginRejected
+     */
+    public function check(
+        string $login,
+        #[\SensitiveParameter] string $password,
+        string $clientKey,
+        \DateTimeImmutable $now,
+        string $channel = SignInLog::MOBILE,
+        bool $allowEmail = false,
+        bool $completeSignIn = true,
+    ): CheckedCredentials {
         $this->throttle->consume($clientKey, $now);
 
-        $name = Username::tryFromString($username);
-        $account = $name !== null ? $this->accounts->findByUsername($name) : null;
+        $account = $this->find($login, $allowEmail);
         if ($account === null) {
             // Same amount of work as for a known user, so usernames cannot be probed by response time
             $this->hasher->hash($password);
             $this->logger->notice('Access: sign-in with unknown username');
+            $this->signIns->record(null, $channel, SignInLog::FAILED, ['reason' => 'unknown_login']);
 
             throw LoginRejected::invalidCredentials(Account::MAX_FAILED_ATTEMPTS - 1);
         }
 
-        $account->assertCanSignIn($now);
+        try {
+            $account->assertCanSignIn($now);
+        } catch (LoginRejected $rejected) {
+            $this->signIns->record($account->personId(), $channel, SignInLog::FAILED, ['reason' => $rejected->reason->value]);
+
+            throw $rejected;
+        }
 
         $hash = $account->passwordHash();
         if ($hash !== null && $this->hasher->verify($hash, $password)) {
             if ($this->hasher->needsRehash($hash)) {
                 $account->rehashPassword($this->hasher->hash($password), $now);
             }
-            $account->recordSuccessfulSignIn($now);
+            if ($completeSignIn) {
+                $account->recordSuccessfulSignIn($now);
+            }
 
             return CheckedCredentials::ownPassword($account);
         }
@@ -60,6 +82,8 @@ final readonly class CredentialChecker
         $invitation = $this->invitations->findOpenForPerson($account->personId());
         if ($invitation !== null && $this->hasher->verify($invitation->secretHash(), OneTimePassword::normalize($password))) {
             if ($invitation->isExpired($now)) {
+                $this->signIns->record($account->personId(), $channel, SignInLog::FAILED, ['reason' => 'one_time_password_expired']);
+
                 throw LoginRejected::oneTimePasswordExpired();
             }
             $account->recordSuccessfulSignIn($now);
@@ -70,7 +94,18 @@ final readonly class CredentialChecker
         $rejection = $account->recordFailedAttempt($now);
         $this->unitOfWork->commit();
         $this->logger->notice('Access: wrong password', ['person' => $account->personId(), 'reason' => $rejection->reason->value]);
+        $this->signIns->record($account->personId(), $channel, SignInLog::FAILED, ['reason' => $rejection->reason->value]);
 
         throw $rejection;
+    }
+
+    private function find(string $login, bool $allowEmail): ?Account
+    {
+        if ($allowEmail && str_contains($login, '@')) {
+            return $this->accounts->findByEmail($login);
+        }
+        $name = Username::tryFromString($login);
+
+        return $name !== null ? $this->accounts->findByUsername($name) : null;
     }
 }

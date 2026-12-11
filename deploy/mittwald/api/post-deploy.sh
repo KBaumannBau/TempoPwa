@@ -52,6 +52,8 @@ set_if_missing "APP_DEBUG=0"
 
 # Generate APP_SECRET on the server only, never from the pipeline
 set_if_missing "APP_SECRET=$($PHP -r 'echo bin2hex(random_bytes(32));')"
+# Key for the TOTP keys of the second factor: generated once on the server, never changed by the pipeline
+set_if_missing "TOTP_ENCRYPTION_KEY=$($PHP -r 'echo bin2hex(random_bytes(32));')"
 
 # Symfony does not start without DATABASE_URL: set a placeholder, health then reports "degraded"
 if ! grep -qE '^DATABASE_URL=' .env.local; then

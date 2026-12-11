@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Access\Infrastructure\Console;
 
 use App\Access\Domain\PasswordHasher;
+use App\Access\Domain\SecretBox;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\ParameterType;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
@@ -18,12 +20,19 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  * Every account is active with the password "baumann1" and needs no first password change, so testing is quick.
  * Idempotent: running it again resets names, roles, password, lock and open letters of these persons.
  *
+ * Office roles get a confirmed second factor with the fixed dev key DEV_TOTP_SECRET, so the office sign-in works
+ * without setting up an app: current code with bin/console tempo:dev:totp-code (or the key in any authenticator app).
+ *
  * Development only: refused in prod. The go-live path is create-person + issue-letter (one-time password, then own password).
  */
 #[AsCommand(name: 'tempo:dev:seed-test-users', description: 'Create or reset the local test users for all roles (dev only, password baumann1)')]
 final readonly class SeedTestUsersCommand
 {
     public const PASSWORD = 'baumann1';
+    /** Fixed TOTP key of the test users (dev only, docs: README) */
+    public const DEV_TOTP_SECRET = 'JBSWY3DPEHPK3PXP';
+    /** Roles without office (field workers, docs/rights.md) */
+    private const FIELD_ROLES = ['skilled_worker', 'helper', 'foreman', 'subcontractor_worker'];
     private const ROLE_SINCE = '2019-04-01';
 
     /**
@@ -60,6 +69,7 @@ final readonly class SeedTestUsersCommand
     public function __construct(
         private Connection $connection,
         private PasswordHasher $hasher,
+        private SecretBox $box,
         #[Autowire('%kernel.environment%')] private string $environment,
     ) {
     }
@@ -92,7 +102,8 @@ final readonly class SeedTestUsersCommand
             ['Personalnummer', 'Name', 'Rolle', 'Zugang'],
             array_map(static fn (array $p): array => [$p[0], trim($p[1].' '.$p[2]), $p[3], $p[5] ?? 'ohne Handy'], self::PERSONS),
         );
-        $io->success(\sprintf('%d Testuser angelegt. Anmeldung mit Personalnummer und Passwort "%s".', \count(self::PERSONS), self::PASSWORD));
+        $io->success(\sprintf('%d Testuser angelegt. Anmeldung mit Personalnummer (Office: E-Mail) und Passwort "%s".', \count(self::PERSONS), self::PASSWORD));
+        $io->text(\sprintf('Office, 2. Faktor: Schlüssel %s, aktueller Code mit bin/console tempo:dev:totp-code', self::DEV_TOTP_SECRET));
         $io->text('Baustellen und Arbeitszeiten dazu: bin/console tempo:dev:seed-master-data');
 
         return Command::SUCCESS;
@@ -147,6 +158,16 @@ final readonly class SeedTestUsersCommand
                 SQL,
             ['id' => $id, 'number' => $number, 'status' => $status, 'email' => self::email($firstName, $lastName), 'hash' => $hash],
         );
+
+        $this->connection->executeStatement('DELETE FROM tempo.recovery_code WHERE person_id = :id', ['id' => $id]);
+        $this->connection->executeStatement('DELETE FROM tempo.second_factor WHERE person_id = :id', ['id' => $id]);
+        if (!\in_array($role, self::FIELD_ROLES, true)) {
+            $this->connection->executeStatement(
+                "INSERT INTO tempo.second_factor (id, person_id, kind, totp_secret, label, confirmed_at) VALUES (gen_random_uuid(), :id, 'totp', :secret, 'Testuser (dev)', now())",
+                ['id' => $id, 'secret' => $this->box->seal(self::DEV_TOTP_SECRET)],
+                ['secret' => ParameterType::BINARY],
+            );
+        }
     }
 
     /** E-mail as in seed.ts (first.last@k-baumann.example), umlauts transliterated; for the coming office login by e-mail. */
@@ -171,7 +192,7 @@ final readonly class SeedTestUsersCommand
         $params = ['numbers' => $numbers];
         $types = ['numbers' => ArrayParameterType::STRING];
 
-        foreach (['office_session', 'device', 'invitation', 'account', 'person_role', 'person_site_role', 'person_working_time', 'person_vacation_entitlement'] as $table) {
+        foreach (['office_session', 'device', 'invitation', 'account', 'person_role', 'second_factor', 'recovery_code', 'person_site_role', 'person_working_time', 'person_vacation_entitlement'] as $table) {
             $this->connection->executeStatement("DELETE FROM tempo.$table WHERE person_id IN ($others)", $params, $types);
         }
         // References between persons (supervisor, created_by, granted_by, ...) of the persons to delete

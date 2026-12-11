@@ -11,6 +11,7 @@ use App\Access\Domain\AccountRepository;
 use App\Access\Domain\Language;
 use App\Access\Domain\PasswordHasher;
 use App\Access\Domain\Username;
+use App\Tests\Access\Api\OfficeSignIn;
 use Doctrine\DBAL\Connection;
 
 final class PublicHolidayApiTest extends ApiTestCase
@@ -29,7 +30,7 @@ final class PublicHolidayApiTest extends ApiTestCase
         $client = static::createClient();
         $container = static::getContainer();
         $db = $container->get(Connection::class);
-        $db->executeStatement('TRUNCATE tempo.office_session, tempo.device, tempo.invitation, tempo.account, tempo.person_role, tempo.person CASCADE');
+        $db->executeStatement('TRUNCATE tempo.office_session, tempo.device, tempo.invitation, tempo.second_factor, tempo.recovery_code, tempo.account, tempo.person_role, tempo.person CASCADE');
         $db->insert('tempo.person', ['id' => self::PERSON, 'personnel_number' => '1019', 'first_name' => 'Anna', 'last_name' => 'Weber', 'employment_type' => 'salaried']);
         $db->insert('tempo.person_role', ['person_id' => self::PERSON, 'role' => 'payroll']);
         $account = Account::invite(self::PERSON, Username::fromString('1019'), Language::German, new \DateTimeImmutable());
@@ -37,7 +38,7 @@ final class PublicHolidayApiTest extends ApiTestCase
         $container->get(AccountRepository::class)->add($account);
         $container->get(UnitOfWork::class)->commit();
 
-        $client->request('POST', '/api/office/auth/login', ['json' => ['username' => '1019', 'password' => 'Baustelle-2026'], 'headers' => ['Accept' => 'application/json']]);
+        OfficeSignIn::signIn($client, $db, '1019', 'Baustelle-2026');
         self::assertResponseStatusCodeSame(200);
 
         $response = $client->request('GET', '/api/office/public-holidays?year=2026', ['headers' => ['Accept' => 'application/json']]);

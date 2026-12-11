@@ -136,16 +136,41 @@ Nötig sind CORS mit `allow_credentials` (vorhanden) und `expose_headers` für `
 Lokal bleibt es bei einem Origin mit Pfad `/api` (ADR 0001); ein eigener Port brächte nur CORS ohne Nutzen.
 
 **Office (ADR 0005):** Das Office nutzt dasselbe Konto und Passwort, aber eigene Operationen
-`POST /api/office/auth/login`, `GET /api/office/auth/me`, `POST /api/office/auth/logout` mit dem Sitzungs-Cookie
-`tempo_office` (Pfad `/api/office`, 30 Minuten Leerlauf, höchstens 10 Stunden, Tabelle `tempo.office_session`).
-Eine Office-Anmeldung legt **kein** Gerät an und meldet das Handy nicht ab. Unter `/api/office/…` gilt nur
-`tempo_office`, unter `/api/mobile/…` nur `tempo_device`. Zusätzliche Codes: `office_session_expired` (401), `register_on_phone`
-(403, Einmal-Passwort im Office ohne Office-Rolle).
+`POST /api/office/auth/login`, `POST /api/office/auth/second-factor`, `GET /api/office/auth/me`,
+`POST /api/office/auth/logout` mit dem Sitzungs-Cookie `tempo_office` (Pfad `/api/office`, 30 Minuten Leerlauf,
+höchstens 10 Stunden, Tabelle `tempo.office_session`). Eine Office-Anmeldung legt **kein** Gerät an und meldet das
+Handy nicht ab. Unter `/api/office/…` gilt nur `tempo_office`, unter `/api/mobile/…` nur `tempo_device`.
+
+Ablauf im Office:
+
+1. `login` (E-Mail, die Personalnummer geht auch) und Passwort. Nur mit dem Recht `office.use`, sonst 403
+   `office_not_permitted`.
+2. Antwort `secondFactor: "required"` oder beim ersten Mal `"setup_required"` mit `secondFactorSetup` (Schlüssel,
+   `otpauth://`-Link, QR-Code als SVG) und das Cookie `tempo_office_second_factor` (10 Minuten, Pfad `/api/office/auth`).
+3. `POST /api/office/auth/second-factor` mit dem 6-stelligen Code der Authenticator-App oder einem
+   Wiederherstellungscode. Danach läuft die Sitzung. Nach der Einrichtung kommen einmalig 10 `recoveryCodes`.
+4. Die Office-App warnt 2 Minuten vor `endsAt`; „Angemeldet bleiben“ ruft `/me` auf und verschiebt das Ende.
+
+Zusätzliche Codes: `office_session_expired` (401), `register_on_phone` (403, Einmal-Passwort im Office ohne
+Office-Recht), `office_not_permitted` (403), `invalid_code` (401, mit `remainingAttempts`; falsche Codes zählen wie
+falsche Passwörter), `second_factor_expired` (401, zweiter Schritt ohne gültiges Ticket).
+
+Der TOTP-Schlüssel jeder Person liegt verschlüsselt in `tempo.second_factor` (sodium secretbox). Der Schlüssel zum
+Ver- und Entschlüsseln steht nur in der Umgebung: `TOTP_ENCRYPTION_KEY` (64 Hex-Zeichen, `openssl rand -hex 32`),
+lokal in `.env`, auf dem Server in `tempo-api/.env.local`, getrennt von `APP_SECRET`. Wer nur die Datenbank hat, kann
+keine Codes erzeugen. Der Schlüssel darf nicht geändert werden, sonst sind die gespeicherten TOTP-Schlüssel unlesbar
+(Details und Sicherung: `docs/howto/first-login.md`, Ablauf mit Diagrammen: `docs/howto/second-factor.md`). Lokal haben die
+Testuser mit Office-Recht den festen Schlüssel `JBSWY3DPEHPK3PXP`; den aktuellen Code zeigt
+`bin/console tempo:dev:totp-code`.
+
+**Protokoll:** Jede Anmeldung, jeder Fehlversuch, die Einrichtung des 2. Faktors, Abmeldung und Ende der Sitzung
+stehen mit Kanal (`mobile`/`office`) und Request-ID in `audit.entry` (Aktion `SIGN_IN`, über `audit.sign_in()`).
 
 **Erste Anmeldung im Office:** Wer eine Office-Rolle hat, kann sich auch im Office zum ersten Mal mit dem
 Einmal-Passwort anmelden. `POST /api/office/auth/login` antwortet dann mit `passwordChangeRequired: true` (ohne
 Sitzung, `endsAt` = null) und setzt `tempo_office_registration` (10 Minuten, Pfad `/api/office/auth`).
-`POST /api/office/auth/password` mit `newPassword` legt das eigene Passwort fest und startet die Office-Sitzung. Ein
+`POST /api/office/auth/password` mit `newPassword` legt das eigene Passwort fest; danach wird der 2. Faktor
+eingerichtet (`secondFactor: "setup_required"`), dann startet die Office-Sitzung. Ein
 Gerät entsteht dabei nicht; das Handy wird verknüpft, sobald sich die Person dort mit dem eigenen Passwort anmeldet.
 Die Reihenfolge Handy/Office ist also egal.
 

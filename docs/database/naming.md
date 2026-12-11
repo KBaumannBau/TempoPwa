@@ -22,6 +22,9 @@ Sichtbare Texte bleiben deutsch und laufen über `tx()`. Grundlage ist das deuts
 | `se.hat_rolle()`, `se.auf_baustelle()` | `tempo.roles_of()`, `tempo.has_role()`, `tempo.on_site()`; neu `tempo.has_permission()` (Rechte aus `role_permission`) | |
 | `zugang` | `account` | neu: `username`; `fehlversuche` → `failed_attempts`, `gesperrt_bis` → `locked_until`, `sprache` → `language`, `intro_gesehen` → `intro_seen`, `registriert_am` → `registered_at` |
 | `einladung` | `invitation` | `token_hash` → `secret_hash`, `gueltig_bis` → `valid_until`, `genutzt_am` → `used_at`, neu `revoked_at` |
+| `zweiter_faktor` | `second_factor` | `art` → `kind` (`totp`/`passkey`), `geheimnis` → `totp_secret` (verschlüsselt, bytea), `bezeichnung` → `label`, `bestaetigt_am` → `confirmed_at`, `entfernt_am` → `removed_at`, neu `last_used_step` (Code nur einmal) |
+| – | `recovery_code` | neu: Wiederherstellungscodes für den 2. Faktor (`code_hash` SHA-256, `used_at`, `revoked_at`) |
+| `protokoll.anmeldung` (Demo) | `audit.sign_in()` → `audit.entry` (Aktion `SIGN_IN`) | keine eigene Tabelle, Ereignis und Kanal im Protokoll |
 | `geraet` | `device` | `bezeichnung` → `label`, `schluessel_hash` → `key_hash`, `zuletzt_gesehen` → `last_seen_at`, `abgemeldet_am/_von` → `signed_out_at/_by` |
 | Schema `protokoll`, `eintrag` | Schema `audit`, `entry` | `zeitpunkt` → `occurred_at`, `rolle` → `role`, `art` technisch/fachlich → `kind` `technical`/`business`, `aktion` ANMELDUNG/ABRUF → `SIGN_IN`/`READ`, `tabelle` → `table_name`, `eintrag_id` → `record_id`, `alt`/`neu` → `old_values`/`new_values`, `warum` → `reason`, neu `channel` |
 | Rollen `se_app`, `se_loeschlauf`; `se.ich()`, `se.hat_rolle()`; `app.rolle`, `app.warum` | `tempo_app`, `tempo_purge`; `tempo.current_person_id()`, `tempo.has_role()`; `app.role`, `app.reason`, neu `app.channel` | siehe `foundation.md` |

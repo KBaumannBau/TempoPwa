@@ -15,6 +15,7 @@ class Account
 
     private string $username;
     private ?string $passwordHash = null;
+    private ?string $email = null;
     private int $failedAttempts = 0;
     private ?\DateTimeImmutable $lockedUntil = null;
     private ?\DateTimeImmutable $registeredAt = null;
@@ -70,8 +71,17 @@ class Account
         }
     }
 
-    /** Counts a wrong password and returns the rejection to throw (after the change has been saved). */
-    public function recordFailedAttempt(\DateTimeImmutable $now): LoginRejected
+    /** E-mail for the office sign-in (ADR 0005); set by the office when the person is created */
+    public function email(): ?string
+    {
+        return $this->email;
+    }
+
+    /**
+     * Counts a wrong password (or a wrong code of the second factor) and returns the rejection to throw
+     * (after the change has been saved). Password and code share the 5 attempts.
+     */
+    public function recordFailedAttempt(\DateTimeImmutable $now, bool $code = false): LoginRejected
     {
         ++$this->failedAttempts;
         $this->updatedAt = $now;
@@ -82,7 +92,9 @@ class Account
             return LoginRejected::temporarilyLocked($this->lockedUntil);
         }
 
-        return LoginRejected::invalidCredentials(self::MAX_FAILED_ATTEMPTS - $this->failedAttempts);
+        $remaining = self::MAX_FAILED_ATTEMPTS - $this->failedAttempts;
+
+        return $code ? LoginRejected::invalidCode($remaining) : LoginRejected::invalidCredentials($remaining);
     }
 
     public function recordSuccessfulSignIn(\DateTimeImmutable $now): void

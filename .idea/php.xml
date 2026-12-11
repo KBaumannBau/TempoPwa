@@ -155,6 +155,8 @@
       <path value="$PROJECT_DIR$/api/vendor/phpstan/phpstan-doctrine" />
       <path value="$PROJECT_DIR$/api/vendor/phpstan/phpstan-phpunit" />
       <path value="$PROJECT_DIR$/api/vendor/phpstan/phpstan" />
+      <path value="$PROJECT_DIR$/api/vendor/bacon/bacon-qr-code" />
+      <path value="$PROJECT_DIR$/api/vendor/dasprid/enum" />
     </include_path>
   </component>
   <component name="PhpInterpreters">

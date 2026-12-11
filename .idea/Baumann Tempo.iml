@@ -132,6 +132,8 @@
       <excludeFolder url="file://$MODULE_DIR$/api/vendor/twig/twig" />
       <excludeFolder url="file://$MODULE_DIR$/api/vendor/webmozart/assert" />
       <excludeFolder url="file://$MODULE_DIR$/api/vendor/willdurand/negotiation" />
+      <excludeFolder url="file://$MODULE_DIR$/api/vendor/bacon/bacon-qr-code" />
+      <excludeFolder url="file://$MODULE_DIR$/api/vendor/dasprid/enum" />
       <excludeFolder url="file://$MODULE_DIR$/api/vendor/phpstan/extension-installer" />
       <excludeFolder url="file://$MODULE_DIR$/api/vendor/phpstan/phpstan" />
       <excludeFolder url="file://$MODULE_DIR$/api/vendor/phpstan/phpstan-doctrine" />

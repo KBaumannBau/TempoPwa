@@ -14,6 +14,7 @@ final readonly class SetPasswordHandler
         private RegistrationCompleter $registration,
         private DeviceRegistrar $devices,
         private UnitOfWork $unitOfWork,
+        private SignInLog $signIns,
         private ClockInterface $clock,
     ) {
     }
@@ -28,6 +29,7 @@ final readonly class SetPasswordHandler
         $account = $this->registration->complete($command->ticket, $command->newPassword, $now);
         $key = $this->devices->register($account->personId(), $command->ticket->deviceLabel, $now);
         $this->unitOfWork->commit();
+        $this->signIns->record($account->personId(), SignInLog::MOBILE, SignInLog::SIGNED_IN, ['device' => $key->deviceId, 'registered' => true]);
 
         return LoginResult::signedIn($account->personId(), $key);
     }

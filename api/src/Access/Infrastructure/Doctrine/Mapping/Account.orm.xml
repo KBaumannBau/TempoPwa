@@ -10,6 +10,7 @@
         <field name="status" type="string" enum-type="App\Access\Domain\AccountStatus"/>
         <field name="language" type="string" enum-type="App\Access\Domain\Language"/>
         <field name="passwordHash" column="password_hash" type="text" nullable="true"/>
+        <field name="email" column="email" type="text" nullable="true" unique="true"/>
         <field name="failedAttempts" column="failed_attempts" type="integer"/>
         <field name="lockedUntil" column="locked_until" type="datetimetz_immutable" nullable="true"/>
         <field name="registeredAt" column="registered_at" type="datetimetz_immutable" nullable="true"/>

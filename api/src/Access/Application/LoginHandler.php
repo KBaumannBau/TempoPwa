@@ -18,6 +18,7 @@ final readonly class LoginHandler
         private CredentialChecker $credentials,
         private DeviceRegistrar $devices,
         private UnitOfWork $unitOfWork,
+        private SignInLog $signIns,
         private ClockInterface $clock,
         private LoggerInterface $logger,
     ) {
@@ -40,6 +41,7 @@ final readonly class LoginHandler
         $key = $this->devices->register($personId, $command->deviceLabel, $now);
         $this->unitOfWork->commit();
         $this->logger->info('Access: signed in', ['person' => $personId, 'device' => $key->deviceId]);
+        $this->signIns->record($personId, SignInLog::MOBILE, SignInLog::SIGNED_IN, ['device' => $key->deviceId]);
 
         return LoginResult::signedIn($personId, $key);
     }

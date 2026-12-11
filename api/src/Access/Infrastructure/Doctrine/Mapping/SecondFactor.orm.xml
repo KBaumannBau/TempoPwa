@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="App\Access\Domain\SecondFactor" table="second_factor" schema="tempo">
+        <id name="id" type="guid">
+            <generator strategy="NONE"/>
+        </id>
+        <field name="personId" column="person_id" type="guid"/>
+        <field name="kind" column="kind" type="text"/>
+        <field name="totpSecret" column="totp_secret" type="blob"/>
+        <field name="label" column="label" type="text" nullable="true"/>
+        <field name="createdAt" column="created_at" type="datetimetz_immutable"/>
+        <field name="confirmedAt" column="confirmed_at" type="datetimetz_immutable" nullable="true"/>
+        <field name="removedAt" column="removed_at" type="datetimetz_immutable" nullable="true"/>
+        <field name="lastUsedStep" column="last_used_step" type="bigint" nullable="true"/>
+    </entity>
+</doctrine-mapping>

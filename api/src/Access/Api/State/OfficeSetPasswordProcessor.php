@@ -11,7 +11,6 @@ use App\Access\Api\Resource\PasswordRequest;
 use App\Access\Application\OfficeSetPasswordHandler;
 use App\Access\Application\SetPasswordCommand;
 use App\Access\Domain\LoginRejected;
-use App\Access\Domain\OfficeSession;
 use App\Access\Infrastructure\Http\AuthCookies;
 use App\Access\Infrastructure\Security\RegistrationTicketCodec;
 
@@ -22,7 +21,7 @@ final readonly class OfficeSetPasswordProcessor implements ProcessorInterface
 {
     public function __construct(
         private OfficeSetPasswordHandler $setPassword,
-        private AccountViewFactory $accounts,
+        private OfficeSecondFactorViews $secondFactor,
         private AuthCookies $cookies,
         private RegistrationTicketCodec $tickets,
     ) {
@@ -31,11 +30,7 @@ final readonly class OfficeSetPasswordProcessor implements ProcessorInterface
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): OfficeSessionView
     {
         $ticket = $this->tickets->decode($this->cookies->officeRegistrationToken()) ?? throw LoginRejected::registrationExpired();
-        $signIn = $this->setPassword->handle(new SetPasswordCommand($ticket, $data->newPassword));
-        \assert($signIn->key !== null);
-        $this->cookies->issueOffice($signIn->key);
-        $this->cookies->expireOfficeRegistration();
 
-        return OfficeSessionView::session($this->accounts->forPerson($signIn->personId), $signIn->endsAt, OfficeSession::IDLE_TIMEOUT_SECONDS);
+        return $this->secondFactor->challenge($this->setPassword->handle(new SetPasswordCommand($ticket, $data->newPassword)));
     }
 }

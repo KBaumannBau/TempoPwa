@@ -68,4 +68,19 @@ final class LoginRejected extends \DomainException
     {
         return new self(RejectionReason::RegisterOnPhone, 'Mit dem Einmal-Passwort aus dem Brief geht die erste Anmeldung nur in der App auf dem Handy.');
     }
+
+    public static function officeNotPermitted(): self
+    {
+        return new self(RejectionReason::OfficeNotPermitted, 'Das Office ist für deine Rolle nicht freigegeben. Bitte nutze die App auf dem Handy.');
+    }
+
+    public static function invalidCode(int $remainingAttempts): self
+    {
+        return new self(RejectionReason::InvalidCode, 'Der Code stimmt nicht.', remainingAttempts: max(0, $remainingAttempts));
+    }
+
+    public static function secondFactorExpired(): self
+    {
+        return new self(RejectionReason::SecondFactorExpired, 'Die Anmeldung hat zu lange gedauert. Bitte melde dich noch einmal an.');
+    }
 }

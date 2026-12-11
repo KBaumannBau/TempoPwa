@@ -41,9 +41,16 @@ final readonly class CreatePersonCommand
         #[Option(description: 'Role key, e.g. skilled_worker, site_foreman, site_manager')] string $role = 'skilled_worker',
         #[Option(description: 'wage_earner, salaried or apprentice')] string $employment = 'wage_earner',
         #[Option(description: 'de, pl, ro, hr, en, fr, it')] string $language = 'de',
+        #[Option(description: 'E-mail for the office sign-in (office roles)')] ?string $email = null,
     ): int {
+        $email = $email !== null ? strtolower(trim($email)) : null;
+        if ($email !== null && filter_var($email, \FILTER_VALIDATE_EMAIL) === false) {
+            $io->error('Invalid e-mail address.');
+
+            return Command::INVALID;
+        }
         $id = Uuid::v4()->toRfc4122();
-        $this->connection->transactional(function () use ($id, $personnelNumber, $firstName, $lastName, $role, $employment, $language): void {
+        $this->connection->transactional(function () use ($id, $personnelNumber, $firstName, $lastName, $role, $employment, $language, $email): void {
             $this->connection->insert('tempo.person', [
                 'id' => $id, 'personnel_number' => $personnelNumber, 'first_name' => $firstName,
                 'last_name' => $lastName, 'employment_type' => $employment,
@@ -51,6 +58,9 @@ final readonly class CreatePersonCommand
             $this->connection->insert('tempo.person_role', ['person_id' => $id, 'role' => $role]);
             $this->accounts->add(Account::invite($id, Username::fromString($personnelNumber), Language::fromCodeOrDefault($language), $this->clock->now()));
             $this->unitOfWork->commit();
+            if ($email !== null) {
+                $this->connection->executeStatement('UPDATE tempo.account SET email = :email WHERE person_id = :id', ['email' => $email, 'id' => $id]);
+            }
         });
 
         $io->success(\sprintf('Person %s %s created (%s), username %s. Next: tempo:access:issue-letter %s', $firstName, $lastName, $id, $personnelNumber, $personnelNumber));

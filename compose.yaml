@@ -58,6 +58,7 @@ services:
       APP_ENV: ${APP_ENV:-dev}
       APP_DEBUG: ${APP_DEBUG:-1}
       APP_SECRET: ${APP_SECRET:?APP_SECRET fehlt in .env}
+      TOTP_ENCRYPTION_KEY: ${TOTP_ENCRYPTION_KEY:?TOTP_ENCRYPTION_KEY fehlt in .env (openssl rand -hex 32)}
       DATABASE_URL: postgresql://${POSTGRES_USER:?POSTGRES_USER fehlt in .env}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD fehlt in .env}@database:5432/${POSTGRES_DB:-tempo}?serverVersion=17&charset=utf8
       DEFAULT_URI: http://localhost:${HTTP_PORT:-8011}
     depends_on:
