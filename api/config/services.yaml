@@ -31,6 +31,7 @@ services:
     App\Access\Domain\RecoveryCodeRepository: '@App\Access\Infrastructure\Doctrine\DoctrineRecoveryCodeRepository'
     App\Access\Application\Admin\UserDirectory: '@App\Access\Infrastructure\Doctrine\DbalUserDirectory'
     App\Access\Application\Admin\TechnicalLog: '@App\Access\Infrastructure\Doctrine\DbalTechnicalLog'
+    App\Staff\Application\StaffDirectory: '@App\Staff\Infrastructure\Doctrine\DbalStaffDirectory'
     App\Authorization\Application\RolePermissionStore: '@App\Authorization\Infrastructure\Doctrine\DbalRolePermissionStore'
 
     # Ports of the authorization context (docs/rights.md)

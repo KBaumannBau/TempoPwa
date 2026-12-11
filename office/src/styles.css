@@ -237,3 +237,12 @@ table.ctable { width: 100%; border-collapse: separate; border-spacing: 0; font-s
 .ctable.rights td.scope-all { background: var(--green-light); }
 .ctable.rights td.scope-own_sites, .ctable.rights td.scope-self { background: var(--orange-light); }
 @media (max-width: 900px) { .list-detail { grid-template-columns: minmax(0, 1fr); } }
+
+/* Staff master data: facts as a two-column list, check boxes, narrow inputs */
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; font-size: 15px; }
+.facts dt { color: var(--text-2); font-weight: 700; }
+.facts dd { margin: 0; }
+.check { display: flex; gap: 8px; align-items: flex-start; font-size: 15px; line-height: 1.4; }
+.check input { margin-top: 3px; }
+.input.narrow, .field input.narrow { max-width: 120px; }
+.mono { font-family: ui-monospace, monospace; }

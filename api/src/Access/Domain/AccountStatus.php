@@ -6,7 +6,7 @@ namespace App\Access\Domain;
 
 enum AccountStatus: string
 {
-    /** Person does not use the app (e.g. confirms hours with a PIN on the foreman's phone) */
+    /** No letter issued yet, or the person does not use the app (confirms hours with a PIN on the foreman's phone) */
     case None = 'none';
     /** A letter with a one-time password has been issued, registration not completed */
     case Invited = 'invited';

@@ -5,6 +5,7 @@ import { NAV, can, startPath } from './navigation';
 import { Login } from './screens/Login';
 import { Admin, AdminRights } from './screens/office/Admin';
 import { NoPages, Planned } from './screens/office/Planned';
+import { Staff } from './screens/office/Staff';
 
 // Office app: the PC pages of TempoVibe (#/pc/…), here under /office/ with English addresses (navigation.ts).
 // Pages that are not built yet show where they come (Planned); they are replaced chain by chain
@@ -14,6 +15,7 @@ import { NoPages, Planned } from './screens/office/Planned';
 const PAGES: Partial<Record<string, ReactNode>> = {
   '/admin': <Admin />,
   '/admin/rights': <AdminRights />,
+  '/staff': <Staff />,
 };
 
 /** Signed in at the office and the role may see the page; otherwise sign-in or the own start page */

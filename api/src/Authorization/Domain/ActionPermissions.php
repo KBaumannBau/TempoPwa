@@ -47,7 +47,7 @@ final class ActionPermissions
         'viewTechnicalLog' => [Permission::OfficeAdmin],
         'createPerson' => [Permission::OfficeAdmin, Permission::StaffManage],
         'changePerson' => [Permission::StaffManage],
-        'changeSickNoteDayOne' => [Permission::StaffManage, Permission::StaffSickNoteDayOne],
+        'changeSickNoteDayOne' => [Permission::StaffSickNoteDayOne],
         'issueLetter' => [Permission::OfficeAdmin, Permission::StaffManage],
         'setAccess' => [Permission::OfficeAdmin, Permission::StaffManage, Permission::SubcontractorsEdit],
         'recordAbsence' => [Permission::StaffManage],

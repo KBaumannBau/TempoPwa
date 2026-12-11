@@ -60,7 +60,7 @@ Kette: Brief mit Einmal-Passwort → erste Anmeldung → eigenes Passwort → Ge
 | [ ] | `/ma/mehr`, `/p/mehr`, `/b/mehr`, `/nu/mehr` | Menü „Mehr“ (Mitarbeiter: nur Ausweis, Hilfe, Datenschutz, Sicherheit; Sprache über den Globus im Kopf) | `Rest.tsx` · `Mehr`, `Kolonne.tsx` · `PMehr`, `Bauleitung.tsx` · `BMehr`, `nu/Nu.tsx` · `NuMehr` |
 | [~] | `/pc` | PC-Anmeldung (E-Mail, Passwort, 2. Faktor, Sperre). Eigene Office-App unter `/office/` (`office/src/screens/Login.tsx`): E-Mail, Passwort, Sperre, 2. Faktor (TOTP mit QR-Code, Wiederherstellungscodes), nur mit Recht `office.use`, eigene Office-Sitzung (`/api/office/auth/*`, Handy bleibt angemeldet, Warnung 2 Min. vor der Abmeldung nach 30 Min., ADR 0005), Protokoll der Anmeldungen. Nach der Anmeldung die Startseite der Rolle (`office/src/navigation.ts`). Fehlt: Einladung per E-Mail-Link (`tempo-6tm.8`) | `screens/pc/Login.tsx` · `PcLogin` |
 | [x] | `/pc/admin` | Benutzer, Rollen, technisches Protokoll. Office `/admin` (`office/src/screens/office/Admin.tsx`): Benutzer anlegen, Rolle firmenweit (ab heute, alte Rolle endet gestern), Rollen je Baustelle (nur Anzeige), Zugang sperren (Handy und Office sofort abgemeldet) und entsperren, Brief mit Einmal-Passwort (wird einmal angezeigt; PDF fehlt noch), 2. Faktor zurücksetzen (`tempo-84h`), Protokoll aus `audit.entry` (nur technisch). Dazu Reiter „Rechte je Rolle“ (`/admin/rights`, Matrix aus `tempo.role_permission`, Admin behält `office.use`/`office.admin`). Oberbauleitung und Vertretung setzt die GL (`/management`, Phase 2) | `screens/pc/Leitung.tsx` · `PcAdmin` |
-| [ ] | `/pc/mitarbeiter` (Teil) | Registrierungsbrief erstellen, Zugang setzen | `screens/pc/Personal.tsx` · `PcMitarbeiter` |
+| [x] | `/pc/mitarbeiter` (Teil) → Office `/staff` | Registrierungsbrief erstellen, Zugang sperren (`POST /api/office/staff/{id}/letter`, `…/lock`; entsperren im Admin) | `screens/pc/Personal.tsx` · `PcMitarbeiter` |
 
 Aktionen aus `store.tsx`: `briefErstellen`, `passwortSetzen`, `pinAendern`, `geraetAbmelden`, `zugangSetzen`,
 `spracheSetzen`, `introGesehen`, `benutzerRolle`, `rolleJeBaustelle`, `oberbauleitungSetzen`, `vertretungSetzen`, `techLog`.
@@ -243,7 +243,7 @@ lesend `tag`/`stempelung` für Ist-Stunden
 | [ ] | `/pc/projektkosten` | Projektkosten | `screens/pc/Baustellen.tsx` · `PcProjektkosten` |
 | [ ] | `/pc/auswertung/baustelle` | Auswertung je Baustelle | `screens/pc/Auswertung.tsx` · `PcAuswertungBaustelle` |
 | [ ] | `/pc/auswertung/mitarbeiter` | Auswertung je Mitarbeiter | `screens/pc/Auswertung.tsx` · `PcAuswertungMitarbeiter` |
-| [ ] | `/pc/mitarbeiter` | Mitarbeiter-Stammdaten (Arbeitszeit, Urlaubsanspruch mit Gültig-ab) | `screens/pc/Personal.tsx` · `PcMitarbeiter` |
+| [x] | `/pc/mitarbeiter` → Office `/staff` | Mitarbeiter-Stammdaten (`tempo-6di.5`): anlegen (Personalnummer vom System = Benutzername), Kontakt, Austritt, Kinder, Urlaubsanspruch sofort; Gruppe und Arbeitszeit mit Gültig-ab frühestens ab dem 1. des nächsten Monats; Krankschreibung ab Tag 1 (Recht `staff.sick_note_day_one`). Offen: Brief als PDF/Druck, Liste „Krankschreibung ab Tag 1“ für die Oberbauleitung (`AuTag1Liste`), Urlaubsrest und Kontostand (Phase 4) | `screens/pc/Personal.tsx` · `PcMitarbeiter` |
 | [ ] | `/p/auswertung` | Auswertung Polier | `screens/polier/Kolonne.tsx` · `PAuswertung` |
 | [ ] | `/p/kosten/:id`, `/b/kosten/:id` | Kosten einer Baustelle (ohne NU-Zeile) | `screens/polier/Kolonne.tsx` · `PKosten` |
 | [ ] | `/b/baustellen` | Baustellen der Bauleitung | `screens/bau/Bauleitung.tsx` · `BBaustellen` |

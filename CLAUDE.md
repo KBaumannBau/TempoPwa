@@ -323,8 +323,9 @@ Konten in der eigenen Datenbank.
   `/api/office/technical-log`); Rechte je Rolle unter `/admin/rights` (`/api/office/rights`, ändert `tempo.role_permission`).
 - Erste Anmeldung nur online; danach öffnet die PWA eine gesperrte App auch offline über einen Tresor
   (PBKDF2 + AES-GCM, `pwa/src/auth/vault.ts`). Server zuerst: Ist er erreichbar, entscheidet er.
-- Bis es die Büro-Bildschirme gibt: `bin/console tempo:access:create-person` (mit `--email` für das Office) und
-  `bin/console tempo:access:issue-letter`. Ablauf Schritt für Schritt: `docs/howto/first-login.md`.
+- **Mitarbeiter** (Office `/staff`, Recht `staff.manage`, `/api/office/staff…`): anlegen (Personalnummer vom System), Stammdaten,
+  Gruppe und Arbeitszeit ab dem nächsten Monat, Brief, Zugang sperren. Ohne Office weiterhin `bin/console tempo:access:create-person`
+  (mit `--email` für das Office) und `bin/console tempo:access:issue-letter`. Ablauf Schritt für Schritt: `docs/howto/first-login.md`.
 - Lokale Testuser für alle Rollen: `bin/console tempo:dev:seed-test-users` (Passwort `baumann1`, ohne Passwortwechsel,
   nur dev/test, Tabelle im README; Office mit E-Mail und festem TOTP-Schlüssel, Code mit `bin/console tempo:dev:totp-code`). Der echte Weg für den Go-Live bleibt Brief mit Einmal-Passwort → eigenes Passwort.
 - Nachunternehmer-Personen kommen später (eigene Kennung als `username`, Spalte für die NU-Firma).

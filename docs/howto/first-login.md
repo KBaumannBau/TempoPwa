@@ -21,7 +21,11 @@ Person anlegen ─▶ Brief (Einmal-Passwort, 14 Tage) ─▶ erste Anmeldung �
 
 ## 1. Person anlegen
 
-Bis es die Personal-Seiten im Office gibt, per Befehl:
+Im Office unter **Personal › Mitarbeiter** (`/office/staff`, Lohnbuchhaltung, kaufmännische Leitung, Geschäftsleitung): „+ Mitarbeiter
+anlegen“, dann im Reiter „App-Zugang“ „Registrierungsbrief erstellen“. Die Personalnummer vergibt das System. Der Administrator
+kann das auch unter „Benutzer und Rollen“ (mit eigener Personalnummer).
+
+Ohne Office, per Befehl:
 
 ```bash
 docker compose exec php bin/console tempo:access:create-person 1001 Stefan Maurer --role=skilled_worker

@@ -15,12 +15,12 @@ const ROLES = ['management', 'commercial_management', 'accounting', 'payroll', '
   'senior_site_manager', 'site_manager', 'site_foreman', 'foreman', 'skilled_worker', 'helper', 'admin'];
 const SITE_ROLE_TEXT: Record<string, string> = { site_manager: 'Bauleitung', site_foreman: 'Polier', foreman: 'Vorarbeiter' };
 const ACCESS_TEXT: Record<string, string> = { none: 'ohne App', invited: 'eingeladen', active: 'aktiv', locked: 'gesperrt' };
-const fullName = (u: User) => [u.firstName, u.lastName].filter(Boolean).join(' ');
+const fullName = (u: { firstName: string; lastName: string }) => [u.firstName, u.lastName].filter(Boolean).join(' ');
 const listName = (u: User) => [u.lastName, u.firstName].filter(Boolean).join(', ');
 const dateTime = (iso: string) => new Date(iso).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 /** Answer of the API, or a toast with the reason; an ended session sends back to the sign-in */
-function useAdminCall(show: (text: string, color?: 'green' | 'orange' | 'red') => void) {
+export function useAdminCall(show: (text: string, color?: 'green' | 'orange' | 'red') => void) {
   const { ended } = useSession();
   return useCallback(async <T,>(request: Promise<ApiResult<T>>): Promise<T | null> => {
     const result = await request;
@@ -170,7 +170,7 @@ function UserCard({ user, isMe, onRole, onLetter, onLock, onUnlock, onResetSecon
   );
 }
 
-function LetterCard({ user, letter, onClose }: { user: User; letter: Letter; onClose: () => void }) {
+export function LetterCard({ user, letter, onClose }: { user: { firstName: string; lastName: string }; letter: Letter; onClose: () => void }) {
   const until = new Date(letter.validUntil).toLocaleDateString('de-DE');
   return (
     <section className="office-card" role="alert" style={{ borderColor: 'var(--blue)' }}>

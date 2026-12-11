@@ -38,6 +38,24 @@ class Account
         return $account;
     }
 
+    /** Person created by the office, no letter yet (status none); the letter makes it invited */
+    public static function prepare(string $personId, Username $username, Language $language, \DateTimeImmutable $now, ?string $email = null): self
+    {
+        $account = new self($personId, $username, AccountStatus::None, $language, $now);
+        $account->email = $email;
+
+        return $account;
+    }
+
+    /** Office e-mail changed by the staff office; null removes the office sign-in by e-mail */
+    public function changeEmail(?string $email, \DateTimeImmutable $now): void
+    {
+        if ($email !== $this->email) {
+            $this->email = $email;
+            $this->updatedAt = $now;
+        }
+    }
+
     public function personId(): string
     {
         return $this->personId;

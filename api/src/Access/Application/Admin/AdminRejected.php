@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Access\Application\Admin;
 
-/** An admin action that is not possible; the code is shown by the office (German text there). */
+/** An admin or staff office action that is not possible; the code is shown by the office (German text there). */
 final class AdminRejected extends \DomainException
 {
     private function __construct(public readonly string $error, public readonly int $status)
@@ -41,6 +41,12 @@ final class AdminRejected extends \DomainException
     public static function accountLocked(): self
     {
         return new self('account_locked', 409);
+    }
+
+    /** Input against a business rule, e.g. vacation_out_of_range, weekly_hours_out_of_range, working_time_too_early */
+    public static function invalid(string $code): self
+    {
+        return new self($code, 422);
     }
 
     /** Nobody could manage users and rights any more */

@@ -1,4 +1,4 @@
-// Calls of "Benutzer und Rollen" (/api/office/users, /api/office/rights, /api/office/technical-log; tag "Office Admin").
+// Calls of "Benutzer und Rollen" (/api/office/users, /api/office/rights, /api/office/technical-log; tag "Office Admin"). Texts of the codes are shared with the staff page.
 // Only for the right office.admin. Rejections carry a code (e.g. own_account), shown here as German text.
 
 import type { components } from '../api/generated/schema';
@@ -33,6 +33,10 @@ const ADMIN_TEXT: Record<string, string> = {
   admin_lockout: 'Die Rolle Administrator braucht diese Rechte, sonst kann niemand mehr Benutzer und Rechte verwalten.',
   unknown_role: 'Diese Rolle oder dieses Recht gibt es nicht.',
   user_not_found: 'Diesen Benutzer gibt es nicht mehr. Bitte die Seite neu laden.',
+  vacation_out_of_range: 'Urlaubsanspruch bitte zwischen 20 und 40 Arbeitstagen.',
+  weekly_hours_out_of_range: 'Wochenarbeitszeit bitte zwischen 1 und 48 Stunden.',
+  working_time_too_early: 'Gruppe und Arbeitszeit gelten frühestens ab dem 1. des nächsten Monats (der laufende Monat ist schon in der Abrechnung).',
+  child_birth_month_invalid: 'Bitte Geburtsmonat und -jahr als MM/JJJJ eintragen.',
 };
 
 /** Text for a failed admin call; null if the office session ended (the frame then shows the sign-in) */

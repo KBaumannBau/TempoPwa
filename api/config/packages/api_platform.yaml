@@ -12,6 +12,7 @@ api_platform:
             - '%kernel.project_dir%/src/Access/Api/Resource'
             - '%kernel.project_dir%/src/Authorization/Api/Resource'
             - '%kernel.project_dir%/src/MasterData/Api/Resource'
+            - '%kernel.project_dir%/src/Staff/Api/Resource'
     formats:
         json: ['application/json']
         jsonld: ['application/ld+json']
