@@ -217,3 +217,23 @@ table.ctable { width: 100%; border-collapse: separate; border-spacing: 0; font-s
   .office-main { padding: 16px; }
   .office-two { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* List with details (TempoVibe .pc-liste-detail, .pc-wahlliste): users on the left, the selected one on the right */
+.list-detail { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); gap: 12px; align-items: start; }
+.pick-list { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-card); max-height: calc(100dvh - 220px); overflow-y: auto; display: flex; flex-direction: column; padding: 4px; }
+.pick-list button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; border: 0; background: transparent; border-radius: var(--r-field); padding: 7px 10px; cursor: pointer; color: var(--text); font-size: 14px; }
+.pick-list button:hover { background: var(--hover); }
+.pick-list button[aria-pressed='true'] { background: var(--blue-light); color: var(--blue-dark); }
+.pick-list .small { color: var(--text-3); }
+.office .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.office .row.between { justify-content: space-between; }
+.office .link.small { min-height: 0; font-size: 14px; }
+
+/* Rights per role: one select per cell */
+.ctable.rights th.center, .ctable.rights td.center { text-align: center; padding: 4px; }
+.ctable.rights td.short { min-width: 260px; max-width: 420px; white-space: normal; height: auto; }
+.ctable.rights select { appearance: none; text-align: center; min-width: 32px; border: 1px solid transparent; background: transparent; font-size: 15px; border-radius: 6px; padding: 2px 4px; cursor: pointer; }
+.ctable.rights select:hover, .ctable.rights select:focus { border-color: var(--field-border); background: var(--white); }
+.ctable.rights td.scope-all { background: var(--green-light); }
+.ctable.rights td.scope-own_sites, .ctable.rights td.scope-self { background: var(--orange-light); }
+@media (max-width: 900px) { .list-detail { grid-template-columns: minmax(0, 1fr); } }

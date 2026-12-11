@@ -317,7 +317,10 @@ Konten in der eigenen Datenbank.
   `POST /api/office/auth/login`, `GET /api/office/auth/me`, `POST /api/office/auth/logout` (Cookie `tempo_office`, Pfad
   `/api/office`, 30 Min. Leerlauf, höchstens 10 Std.). Jede Anmeldung steht mit Kanal im Protokoll (`audit.sign_in`). Eine Office-Anmeldung meldet das Handy nicht ab. Die erste Anmeldung mit dem Brief geht für
   Office-Rollen auch im Office (`POST /api/office/auth/password`, ADR 0005 Schritt 7a); Gewerbliche nur am Handy. Netzsperre für das Office ist Sache der
-  Infrastruktur, nicht der App. Offen: Einladung per E-Mail-Link (`tempo-6tm.8`), Zurücksetzen des 2. Faktors durch den Admin.
+  Infrastruktur, nicht der App. Offen: Einladung per E-Mail-Link (`tempo-6tm.8`).
+- **Benutzer und Rollen** (Office `/admin`, nur `office.admin`): Benutzer anlegen, Rolle firmenweit ändern, Zugang
+  sperren/entsperren, Brief mit Einmal-Passwort, 2. Faktor zurücksetzen, technisches Protokoll (`/api/office/users…`,
+  `/api/office/technical-log`); Rechte je Rolle unter `/admin/rights` (`/api/office/rights`, ändert `tempo.role_permission`).
 - Erste Anmeldung nur online; danach öffnet die PWA eine gesperrte App auch offline über einen Tresor
   (PBKDF2 + AES-GCM, `pwa/src/auth/vault.ts`). Server zuerst: Ist er erreichbar, entscheidet er.
 - Bis es die Büro-Bildschirme gibt: `bin/console tempo:access:create-person` (mit `--email` für das Office) und

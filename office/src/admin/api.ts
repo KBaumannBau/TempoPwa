@@ -1,0 +1,45 @@
+// Calls of "Benutzer und Rollen" (/api/office/users, /api/office/rights, /api/office/technical-log; tag "Office Admin").
+// Only for the right office.admin. Rejections carry a code (e.g. own_account), shown here as German text.
+
+import type { components } from '../api/generated/schema';
+import { call, unreachableText, type ApiResult } from '../auth/api';
+
+type Schemas = components['schemas'];
+export type User = Schemas['OfficeUser'];
+export type NewUser = Schemas['OfficeUser.NewUserRequest'];
+export type Letter = Schemas['OfficeUserLetter'];
+export type RightsMatrix = Schemas['RightsMatrix'];
+export type Scope = Schemas['RightsMatrix.RightChangeRequest']['scope'];
+export type LogEntry = Schemas['TechnicalLogEntry'];
+
+export const adminApi = {
+  users: () => call<User[]>('GET', '/api/office/users'),
+  create: (user: NewUser) => call<User>('POST', '/api/office/users', user),
+  setRole: (id: string, role: string) => call<User>('POST', `/api/office/users/${id}/role`, { role } satisfies Schemas['OfficeUser.UserRoleRequest']),
+  lock: (id: string) => call<User>('POST', `/api/office/users/${id}/lock`),
+  unlock: (id: string) => call<User>('POST', `/api/office/users/${id}/unlock`),
+  letter: (id: string) => call<Letter>('POST', `/api/office/users/${id}/letter`),
+  resetSecondFactor: (id: string) => call<User>('POST', `/api/office/users/${id}/second-factor/reset`),
+  rights: () => call<RightsMatrix>('GET', '/api/office/rights'),
+  changeRight: (role: string, permission: string, scope: Scope) => call<RightsMatrix>('POST', '/api/office/rights', { role, permission, scope }),
+  log: (limit = 200) => call<LogEntry[]>('GET', `/api/office/technical-log?limit=${limit}`),
+};
+
+const ADMIN_TEXT: Record<string, string> = {
+  own_account: 'Das geht nicht mit dem eigenen Zugang: Du kannst dich nicht selbst sperren und dir die Rolle Administrator nicht selbst nehmen.',
+  personnel_number_taken: 'Diese Personalnummer ist schon vergeben.',
+  email_taken: 'Diese E-Mail-Adresse gehört schon zu einem anderen Benutzer.',
+  account_locked: 'Der Zugang ist gesperrt. Erst entsperren, dann einen Brief erstellen.',
+  admin_lockout: 'Die Rolle Administrator braucht diese Rechte, sonst kann niemand mehr Benutzer und Rechte verwalten.',
+  unknown_role: 'Diese Rolle oder dieses Recht gibt es nicht.',
+  user_not_found: 'Diesen Benutzer gibt es nicht mehr. Bitte die Seite neu laden.',
+};
+
+/** Text for a failed admin call; null if the office session ended (the frame then shows the sign-in) */
+export function failureText<T>(result: Exclude<ApiResult<T>, { kind: 'ok' }>): string | null {
+  if (result.kind === 'unreachable') return unreachableText(result);
+  const { rejection } = result;
+  if (rejection.code === 'office_session_expired' || rejection.code === 'unauthenticated') return null;
+  if (rejection.code === 'unknown') return ADMIN_TEXT[rejection.detail] ?? `Das hat nicht geklappt. Fehler-ID: ${result.requestId}`;
+  return `Das hat nicht geklappt. Fehler-ID: ${result.requestId}`;
+}

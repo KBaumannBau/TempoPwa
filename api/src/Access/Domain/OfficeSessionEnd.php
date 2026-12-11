@@ -12,4 +12,6 @@ enum OfficeSessionEnd: string
     case Idle = 'idle';
     /** Maximum duration reached */
     case Expired = 'expired';
+    /** Ended by the admin: access locked or second factor reset */
+    case Revoked = 'revoked';
 }

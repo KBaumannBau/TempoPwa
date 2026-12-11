@@ -29,6 +29,9 @@ services:
     App\Access\Domain\SecretBox: '@App\Access\Infrastructure\Security\SodiumSecretBox'
     App\Access\Domain\SecondFactorRepository: '@App\Access\Infrastructure\Doctrine\DoctrineSecondFactorRepository'
     App\Access\Domain\RecoveryCodeRepository: '@App\Access\Infrastructure\Doctrine\DoctrineRecoveryCodeRepository'
+    App\Access\Application\Admin\UserDirectory: '@App\Access\Infrastructure\Doctrine\DbalUserDirectory'
+    App\Access\Application\Admin\TechnicalLog: '@App\Access\Infrastructure\Doctrine\DbalTechnicalLog'
+    App\Authorization\Application\RolePermissionStore: '@App\Authorization\Infrastructure\Doctrine\DbalRolePermissionStore'
 
     # Ports of the authorization context (docs/rights.md)
     App\Authorization\Application\CurrentRoles: '@App\Authorization\Infrastructure\Doctrine\DbalCurrentRoles'

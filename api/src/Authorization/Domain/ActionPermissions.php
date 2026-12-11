@@ -40,7 +40,11 @@ final class ActionPermissions
         'setSeniorSiteManager' => [Permission::OfficeManagement],
         'setStandIn' => [Permission::OfficeManagement],
         // Admin and staff
+        'viewUsers' => [Permission::OfficeAdmin],
         'setUserRole' => [Permission::OfficeAdmin],
+        'resetSecondFactor' => [Permission::OfficeAdmin],
+        'changeRights' => [Permission::OfficeAdmin],
+        'viewTechnicalLog' => [Permission::OfficeAdmin],
         'createPerson' => [Permission::OfficeAdmin, Permission::StaffManage],
         'changePerson' => [Permission::StaffManage],
         'changeSickNoteDayOne' => [Permission::StaffManage, Permission::StaffSickNoteDayOne],

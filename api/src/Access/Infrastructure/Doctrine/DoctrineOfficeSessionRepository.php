@@ -23,4 +23,14 @@ final readonly class DoctrineOfficeSessionRepository implements OfficeSessionRep
     {
         $this->em->persist($session);
     }
+
+    public function findOpenForPerson(string $personId): array
+    {
+        /** @var list<OfficeSession> */
+        return $this->em->createQueryBuilder()
+            ->select('s')->from(OfficeSession::class, 's')
+            ->where('s.personId = :person AND s.endedAt IS NULL')
+            ->setParameter('person', $personId)
+            ->getQuery()->getResult();
+    }
 }

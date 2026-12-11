@@ -139,7 +139,8 @@ und das Geräte-Cookie galt für ganz `/api`.
 ## Offen
 
 - Zweiter Faktor: gebaut ist TOTP. Passkey oder Bestätigung in der PWA später; das Schema lässt `kind = 'passkey'` zu.
-- Zurücksetzen des 2. Faktors durch den Admin (Handy und Codes verloren): kommt mit den Admin-Seiten.
+- ✅ Zurücksetzen des 2. Faktors durch den Admin (Handy und Codes verloren): Office → Benutzer und Rollen
+  (`POST /api/office/users/{id}/second-factor/reset`, `tempo-84h`), beendet die Office-Sitzungen (`end_reason = revoked`).
 - Netz-Beschränkung für `/office/` und `/api/office/…` beim Betrieb (Infrastruktur, nicht App).
 - Sitzungsdauer: 30 Min. Leerlauf, 10 Std. absolut (so umgesetzt, `OfficeSession`)?
 - Gemeinsame Operationen (z. B. Freigabe durch den Polier am Handy und am PC): eigener Pfad unter `/api/office/…`

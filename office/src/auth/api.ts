@@ -43,7 +43,7 @@ const KNOWN_CODES = new Set<Rejection['code']>([
   'office_session_expired', 'register_on_phone', 'office_not_permitted', 'invalid_code', 'second_factor_expired',
 ]);
 
-async function call<T>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<ApiResult<T>> {
+export async function call<T>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<ApiResult<T>> {
   const requestId = newRequestId();
   let response: Response;
   try {

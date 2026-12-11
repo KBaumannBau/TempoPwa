@@ -112,6 +112,14 @@ class OfficeSession
         }
     }
 
+    /** Ended by the admin (access locked, second factor reset): the next request needs a new sign-in. */
+    public function revoke(\DateTimeImmutable $now): void
+    {
+        if ($this->isOpen()) {
+            $this->end($now, OfficeSessionEnd::Revoked);
+        }
+    }
+
     private function end(\DateTimeImmutable $now, OfficeSessionEnd $reason): void
     {
         $this->endedAt = $now;

@@ -107,6 +107,31 @@ sequenceDiagram
 Handy nicht zur Hand: In der Office-App „Handy verloren? Wiederherstellungscode“ und einen der 10 Codes eingeben.
 Jeder Code gilt einmal; die API vergleicht nur den SHA-256-Hash.
 
+## Handy und Codes verloren: Zurücksetzen durch den Admin
+
+Fehlen die Authenticator-App und die Wiederherstellungscodes, setzt der Admin den 2. Faktor zurück: Office →
+**Benutzer und Rollen** → Person wählen → **2. Faktor zurücksetzen** (`POST /api/office/users/{id}/second-factor/reset`,
+nur mit Recht `office.admin`).
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor A as Admin (Office)
+    participant API as API
+    participant DB as Datenbank
+    actor P as Person
+    A->>API: POST /api/office/users/{id}/second-factor/reset
+    API->>DB: second_factor.removed_at, recovery_code.revoked_at
+    API->>DB: offene office_session beenden (end_reason = revoked)
+    API-->>A: Benutzer ohne 2. Faktor
+    P->>API: nächste Office-Anmeldung (E-Mail, Passwort)
+    API-->>P: secondFactor = setup_required, neuer QR-Code
+```
+
+- Die App am Handy bleibt angemeldet; nur das Office verlangt die neue Einrichtung.
+- Nichts wird gelöscht: Faktor und Codes bekommen ein Enddatum, das Protokoll zeigt „2. Faktor entfernt“ mit dem Admin.
+- Ist das Handy gestohlen, besser **Zugang sperren**: Das meldet Handy und Office sofort ab.
+
 ## Regeln
 
 - **Code nur einmal:** Die API merkt sich den Zeitschritt des letzten Codes (`last_used_step`). Derselbe Code geht
@@ -157,7 +182,7 @@ Jeder Schritt steht in `audit.entry` (Aktion `SIGN_IN`, Kanal `office`, mit Requ
 | `second_factor_failed` | falscher Code (mit Grund, z. B. `temporarily_locked`) |
 | `signed_in` | Sitzung gestartet, mit `second_factor` = `totp` oder `recovery_code` |
 | `signed_out` | „Abmelden“ |
-| `session_ended` | Leerlauf (`idle`) oder Höchstdauer (`expired`) |
+| `session_ended` | Leerlauf (`idle`), Höchstdauer (`expired`) oder durch den Admin (`revoked`: Zugang gesperrt, 2. Faktor zurückgesetzt) |
 
 ## Lokal ausprobieren
 

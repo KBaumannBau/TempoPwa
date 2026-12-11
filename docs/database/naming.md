@@ -85,7 +85,7 @@ Die Pfade der App (`/ma/…`, `/p/…`, `/b/…`, `/pc/…`, `/nu/…`) aus Temp
 | TempoVibe | Office (`/office/…`) | Recht |
 |---|---|---|
 | `/pc/gl` | `/management` | `office.management` |
-| `/pc/admin` | `/admin` | `office.admin` |
+| `/pc/admin` | `/admin`, Reiter `/admin/rights` (neu: Rechte je Rolle) | `office.admin` |
 | `/pc/polier`, `…/freigabe`, `…/einteilung`, `…/helfer` | `/site-foreman`, `…/approval`, `…/assignment`, `…/hours-for-others` | `office.site_foreman` |
 | `/pc/bl`, `…/freigabe`, `…/gegenzeichnen`, `…/widersprueche`, `…/antraege` | `/site-manager`, `…/approval`, `…/countersign`, `…/disputes`, `…/requests` | `office.site_manager` |
 | `/pc/obl` | `/senior-site-manager` | `office.senior_site_manager` |

@@ -30,9 +30,12 @@ class Account
         $this->username = $username->value;
     }
 
-    public static function invite(string $personId, Username $username, Language $language, \DateTimeImmutable $now): self
+    public static function invite(string $personId, Username $username, Language $language, \DateTimeImmutable $now, ?string $email = null): self
     {
-        return new self($personId, $username, AccountStatus::Invited, $language, $now);
+        $account = new self($personId, $username, AccountStatus::Invited, $language, $now);
+        $account->email = $email;
+
+        return $account;
     }
 
     public function personId(): string
@@ -122,6 +125,28 @@ class Account
         }
         $this->passwordHash = null;
         $this->status = AccountStatus::Invited;
+        $this->updatedAt = $now;
+    }
+
+    /**
+     * Locked by the office (left the company, misuse): no sign-in until unlocked. Devices and office sessions are
+     * ended by the caller (UserAdministration).
+     */
+    public function lock(\DateTimeImmutable $now): void
+    {
+        $this->status = AccountStatus::Locked;
+        $this->updatedAt = $now;
+    }
+
+    /** Back to active (with own password) or invited (still waiting for the letter); the failed attempts start anew. */
+    public function unlock(\DateTimeImmutable $now): void
+    {
+        if ($this->status !== AccountStatus::Locked) {
+            return;
+        }
+        $this->status = $this->passwordHash !== null ? AccountStatus::Active : AccountStatus::Invited;
+        $this->failedAttempts = 0;
+        $this->lockedUntil = null;
         $this->updatedAt = $now;
     }
 

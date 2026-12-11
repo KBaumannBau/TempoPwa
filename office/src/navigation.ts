@@ -35,7 +35,8 @@ export interface NavItem {
 // TempoVibe address in the comment (docs/porting-status.md)
 export const NAV: NavItem[] = [
   { path: '/management', text: 'Übersicht Geschäftsleitung', permission: 'office.management', counts: 'managementVacation', phase: 'Phase 6' }, // /pc/gl
-  { path: '/admin', text: 'Benutzer und Rollen', permission: 'office.admin', phase: 'Phase 1 (tempo-6di.4)' }, // /pc/admin
+  { path: '/admin', text: 'Benutzer und Rollen', tabText: 'Benutzer', permission: 'office.admin', phase: 'Phase 1 (tempo-6di.4)' }, // /pc/admin
+  { path: '/admin/rights', text: 'Rechte je Rolle', permission: 'office.admin', tabOf: '/admin', phase: 'Phase 1 (tempo-6di.4)' }, // docs/rechte.md as a page
   { path: '/site-foreman', text: 'Übersicht', permission: 'office.site_foreman', phase: 'Phase 2' }, // /pc/polier
   { path: '/site-foreman/approval', text: 'Freigabe', permission: 'office.site_foreman', counts: 'approvalSiteForeman', phase: 'Phase 2 (tempo-pl6.4)' },
   { path: '/site-foreman/assignment', text: 'Einteilung', permission: 'office.site_foreman', phase: 'Phase 5' },

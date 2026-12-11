@@ -3,6 +3,7 @@ import { createBrowserRouter, Navigate, Outlet, RouterProvider, useLocation } fr
 import { SessionProvider, useSession } from './auth/session';
 import { NAV, can, startPath } from './navigation';
 import { Login } from './screens/Login';
+import { Admin, AdminRights } from './screens/office/Admin';
 import { NoPages, Planned } from './screens/office/Planned';
 
 // Office app: the PC pages of TempoVibe (#/pc/…), here under /office/ with English addresses (navigation.ts).
@@ -10,7 +11,10 @@ import { NoPages, Planned } from './screens/office/Planned';
 // (docs/porting-status.md).
 
 /** Pages: the built ones replace Planned here */
-const PAGES: Partial<Record<string, ReactNode>> = {};
+const PAGES: Partial<Record<string, ReactNode>> = {
+  '/admin': <Admin />,
+  '/admin/rights': <AdminRights />,
+};
 
 /** Signed in at the office and the role may see the page; otherwise sign-in or the own start page */
 function Protected() {
