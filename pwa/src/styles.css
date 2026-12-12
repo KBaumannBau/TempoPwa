@@ -16,7 +16,16 @@
   --red: #b3261e;
   --field-border: #8a96a0;
   --grey: #c5ced6;
+  --orange: #9a5a00;
+  --orange-text: #7a4600;
+  --red-light: #fcecea;
+  --red-text: #9b1c1c;
+  --line: #e4e9ef;
+  --hover: #f0f4f9;
+  --text-3: #5a6774;
+  --blue-surface: #eef5fc;
   --header-height: 56px;
+  --menu-height: 76px;
   font-family: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color: var(--text);
   background: var(--background);
@@ -84,6 +93,7 @@ h1.h1.large { font-size: 26px; }
 .notice.orange { background: var(--orange-light); color: var(--orange-dark); }
 .notice.green { background: var(--green-light); color: var(--green-text); }
 .notice.blue { background: var(--blue-light); color: var(--blue-dark); }
+.notice.red { background: var(--red-light); color: var(--red-text); }
 
 .button {
   min-height: 60px; border-radius: 14px; border: 0; padding: 0 16px;
@@ -95,6 +105,10 @@ h1.h1.large { font-size: 26px; }
 .button.dark { background: var(--text); color: var(--white); }
 .button.red { background: var(--red); color: var(--white); }
 .button.outline { background: var(--white); border: 2px solid var(--blue); color: var(--blue); }
+.button.outline-red { background: var(--white); border: 2px solid var(--red); color: var(--red); }
+.button.smoking { background: var(--orange-light); border: 2px solid var(--orange); color: var(--orange-dark); }
+.button.huge { min-height: 112px; border-radius: 16px; font-size: 26px; font-weight: 800; }
+.button.medium { min-height: 52px; font-size: 17px; border-radius: 12px; }
 .button:hover { filter: brightness(1.06); }
 .button[aria-disabled='true'] { background: var(--grey); color: var(--text-2); border: 0; cursor: not-allowed; filter: none; }
 
@@ -138,3 +152,70 @@ h1.h1.large { font-size: 26px; }
   padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
   font-size: 0.8rem; color: var(--text-2); border-top: 1px solid var(--border);
 }
+
+/* Bottom menu of the phone app as in TempoVibe (Rahmen.tsx, .menue). The page keeps room for it. */
+.layout:has(.menu) { padding-bottom: var(--menu-height); }
+.menu {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 5;
+  max-width: 430px; margin: 0 auto;
+  height: calc(var(--menu-height) + env(safe-area-inset-bottom)); padding: 6px 0 calc(14px + env(safe-area-inset-bottom));
+  background: var(--white); border-top: 1px solid var(--border);
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.menu a {
+  min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font-size: 13px; text-decoration: none; color: var(--text-3);
+}
+.menu a.active { color: var(--blue); font-weight: 700; }
+.menu .icon { position: relative; display: flex; }
+.badge {
+  position: absolute; top: -6px; right: -14px; min-width: 18px; height: 18px; padding: 0 4px;
+  border-radius: 9px; background: var(--red); color: var(--white); font-size: 12px; font-weight: 700; line-height: 18px; text-align: center;
+}
+
+/* Building blocks from TempoVibe (Teile.tsx): lists and rows, choices, check, PIN pad, done */
+h2.h2 { margin: 4px 0 0; font-size: 14px; font-weight: 700; color: var(--text-2); }
+h1.h1.center { text-align: center; }
+.column.center { flex: 0 0 auto; align-items: center; text-align: center; }
+.warn { color: var(--orange-text); font-weight: 700; }
+.ok { color: var(--green); font-weight: 700; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.chip { padding: 4px 10px; border-radius: 999px; background: var(--line); font-size: 14px; font-weight: 700; color: var(--text-2); }
+.info-text { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--blue-surface); font-size: 15px; line-height: 1.45; color: var(--text); }
+
+.list { margin: 0; padding: 0; list-style: none; background: var(--white); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.list > li + li, .rows > * + * { border-top: 1px solid var(--line); }
+.row {
+  min-height: 52px; padding: 8px 16px; display: flex; align-items: center; gap: 12px;
+  text-decoration: none; color: var(--text); background: transparent; border: 0; width: 100%; text-align: left;
+}
+a.row:hover, button.row:hover { background: var(--hover); color: var(--text); }
+.row .grow { flex-grow: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.row .name { font-size: 17px; font-weight: 700; }
+.forward { color: var(--blue); display: flex; }
+
+.choices { display: grid; gap: 8px; }
+.choice {
+  min-height: 52px; padding: 0 14px; border-radius: 12px; background: var(--white); border: 1px solid var(--border);
+  font-size: 17px; font-weight: 700; color: var(--text); cursor: pointer; text-align: left;
+}
+.choice.center { text-align: center; }
+.choice.small { min-height: 44px; font-size: 15px; text-align: center; border-radius: 10px; padding: 0 6px; }
+.choice[aria-pressed='true'] { background: var(--blue-light); border: 2px solid var(--blue); }
+
+.checkmark {
+  width: 24px; height: 24px; flex-shrink: 0; border-radius: 6px; border: 2px solid var(--field-border); background: var(--white);
+  display: flex; align-items: center; justify-content: center; color: var(--white); font-weight: 800; font-size: 15px;
+}
+.checkmark.on { background: var(--blue); border-color: var(--blue); }
+
+.big-circle { width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; align-self: center; }
+.big-circle.green { background: var(--green); color: var(--white); }
+
+.pin-dots { display: flex; gap: 16px; justify-content: center; }
+.pin-dots span { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--field-border); }
+.pin-dots span.on { background: var(--blue); border-color: var(--blue); }
+.keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.key { height: 62px; border-radius: 14px; background: var(--white); border: 1px solid var(--border); font-family: Archivo, sans-serif; font-size: 26px; font-weight: 700; cursor: pointer; }
+.key:active { background: var(--blue-light); }

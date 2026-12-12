@@ -40,13 +40,16 @@ function storeLanguage(value: Language) {
   } catch { /* without storage the app stays German */ }
 }
 
-/** Office pages and the phone pages of site foreman (/p/) and site manager (/b/) are always German */
+/** The phone pages of site foreman and site manager are always German (TempoVibe /p/, /b/); the office is its own app */
 export const germanOnly = (path: string = typeof location !== 'undefined' ? location.pathname : '/') =>
-  /^\/(pc|p|b)(\/|$)/.test(path);
+  /^\/(site-foreman|site-manager)(\/|$)/.test(path);
 
 /** Language this page was loaded with (office, site foreman, site manager always German) */
 export const language: Language = germanOnly() ? 'de' : storedLanguage();
 if (typeof document !== 'undefined') document.documentElement.lang = language;
+
+/** True if opening this address needs a reload, because it runs in another language than the current page */
+export const languageChangesAt = (path: string) => (germanOnly(path) ? 'de' : storedLanguage()) !== language;
 
 /** Translate a text; {0}, {1} … are replaced by the values */
 export function tx(text: string, ...values: unknown[]): string {

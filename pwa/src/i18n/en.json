@@ -844,5 +844,7 @@
  "Kein Internet. Die erste Anmeldung auf diesem Handy geht nur mit Internet.": "No internet. The first sign-in on this phone only works with internet.",
  "Ohne Internet angemeldet. Was du einträgst, geht raus, sobald wieder Netz da ist.": "Signed in without internet. What you enter is sent as soon as there is a connection again.",
  "Zu viele falsche Eingaben. Anmelden geht wieder ab {0} Uhr.": "Too many wrong entries. You can sign in again from {0}.",
- "Die Anmeldung mit dem Brief ist abgelaufen. Bitte melde dich noch einmal mit dem Einmal-Passwort an.": "The sign-in with the letter has expired. Please sign in again with the one-time password."
+ "Die Anmeldung mit dem Brief ist abgelaufen. Bitte melde dich noch einmal mit dem Einmal-Passwort an.": "The sign-in with the letter has expired. Please sign in again with the one-time password.",
+ "Kommt noch.": "Coming soon.",
+ "Diese Seite wird gerade aus der Demo übernommen.": "This page is being taken over from the demo."
 }

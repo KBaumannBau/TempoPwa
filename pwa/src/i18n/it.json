@@ -844,5 +844,7 @@
  "Kein Internet. Die erste Anmeldung auf diesem Handy geht nur mit Internet.": "Niente internet. Il primo accesso su questo telefono funziona solo con internet.",
  "Ohne Internet angemeldet. Was du einträgst, geht raus, sobald wieder Netz da ist.": "Accesso senza internet. Quello che inserisci viene inviato appena torna la rete.",
  "Zu viele falsche Eingaben. Anmelden geht wieder ab {0} Uhr.": "Troppi inserimenti errati. Potrai accedere di nuovo dalle {0}.",
- "Die Anmeldung mit dem Brief ist abgelaufen. Bitte melde dich noch einmal mit dem Einmal-Passwort an.": "L’accesso con la lettera è scaduto. Accedi di nuovo con la password monouso."
+ "Die Anmeldung mit dem Brief ist abgelaufen. Bitte melde dich noch einmal mit dem Einmal-Passwort an.": "L’accesso con la lettera è scaduto. Accedi di nuovo con la password monouso.",
+ "Kommt noch.": "Presto disponibile.",
+ "Diese Seite wird gerade aus der Demo übernommen.": "Questa pagina è in fase di trasferimento dalla demo."
 }

@@ -844,5 +844,7 @@
  "Kein Internet. Die erste Anmeldung auf diesem Handy geht nur mit Internet.": "Pas d’Internet. La première connexion sur ce téléphone ne fonctionne qu’avec Internet.",
  "Ohne Internet angemeldet. Was du einträgst, geht raus, sobald wieder Netz da ist.": "Connecté sans Internet. Ce que tu saisis sera envoyé dès que le réseau revient.",
  "Zu viele falsche Eingaben. Anmelden geht wieder ab {0} Uhr.": "Trop d’erreurs. La connexion sera de nouveau possible à partir de {0}.",
- "Die Anmeldung mit dem Brief ist abgelaufen. Bitte melde dich noch einmal mit dem Einmal-Passwort an.": "La connexion avec la lettre a expiré. Connecte-toi à nouveau avec le mot de passe à usage unique."
+ "Die Anmeldung mit dem Brief ist abgelaufen. Bitte melde dich noch einmal mit dem Einmal-Passwort an.": "La connexion avec la lettre a expiré. Connecte-toi à nouveau avec le mot de passe à usage unique.",
+ "Kommt noch.": "Bientôt disponible.",
+ "Diese Seite wird gerade aus der Demo übernommen.": "Cette page est en cours de reprise depuis la démo."
 }

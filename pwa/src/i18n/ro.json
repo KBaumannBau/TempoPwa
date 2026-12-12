@@ -844,5 +844,7 @@
  "Kein Internet. Die erste Anmeldung auf diesem Handy geht nur mit Internet.": "Fără internet. Prima conectare pe acest telefon merge doar cu internet.",
  "Ohne Internet angemeldet. Was du einträgst, geht raus, sobald wieder Netz da ist.": "Conectat fără internet. Ce introduci se trimite imediat ce există din nou rețea.",
  "Zu viele falsche Eingaben. Anmelden geht wieder ab {0} Uhr.": "Prea multe încercări greșite. Te poți conecta din nou de la ora {0}.",
- "Die Anmeldung mit dem Brief ist abgelaufen. Bitte melde dich noch einmal mit dem Einmal-Passwort an.": "Conectarea cu scrisoarea a expirat. Conectează-te din nou cu parola unică."
+ "Die Anmeldung mit dem Brief ist abgelaufen. Bitte melde dich noch einmal mit dem Einmal-Passwort an.": "Conectarea cu scrisoarea a expirat. Conectează-te din nou cu parola unică.",
+ "Kommt noch.": "În curând.",
+ "Diese Seite wird gerade aus der Demo übernommen.": "Această pagină este preluată acum din demo."
 }

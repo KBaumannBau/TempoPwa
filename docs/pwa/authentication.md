@@ -269,7 +269,7 @@ Erledigt:
   Geräte-Cookie, problem+json), Migration `Version20261121230000` (Schema `tempo`), Unit- und API-Tests
   (`tests/Access`).
 - PWA: `pwa/src/auth/` (`storage`, `vault`, `api`, `session`, `passwordPolicy`), Bildschirme `/` (Login),
-  `/registration`, `/home` (vorläufig), Sprachwahl in der Kopfleiste, Texte in allen sechs Sprachen.
+  `/registration`, `/home` (leitet auf die Startseite des Bereichs, `pwa/src/navigation.tsx`), Sprachwahl in der Kopfleiste, Texte in allen sechs Sprachen.
 
 Nächste Schritte:
 

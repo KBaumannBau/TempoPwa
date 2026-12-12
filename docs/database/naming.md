@@ -71,6 +71,14 @@ Die Pfade der App (`/ma/…`, `/p/…`, `/b/…`, `/pc/…`, `/nu/…`) aus Temp
 | `screens/ma`, `screens/polier`, `screens/bau`, `screens/pc`, `screens/nu` | `screens/worker`, `screens/site-foreman`, `screens/site-manager`, `screens/office`, `screens/subcontractor` |
 | `Rahmen`, `Kopf`, Fußzeile, Hinweis auf neue Version | `Layout`, `Header`, `Footer`, `UpdateNotice` |
 | `Teile.tsx` (`Knopf`, `Fueller`, Passwortfeld, `Seite`) | `Controls.tsx` (`Button`, `Spacer`, `PasswordField`, `Page`, `Loading`) |
+| `Hinweis`, `LinkZeile`, `Weiter`, `Haken`, `Erledigt`, `ZeitFeld`, `Auswahl`, `PinFeld`, `Zurueck` | `Notice`, `LinkRow`, `Forward`, `Checkmark`, `Done`, `TimeField`, `Choice`, `PinPad`, `Back` |
+| `Menue`, `punkte`, `startVon`, `mehrVon`, `MenuePunkt` | `Menu`, `MENUS`, `startPath`, `morePath`, `MenuKey` (`navigation.tsx`) |
+| Icons `IUhr`, `IKalender`, `IBalken`, `IDokument`, `IMenue`, `IHaus`, `IHaken`, `ILeute`, `IFrage`, `IZurueck`, `IWeiter`, `IRunter`, `IRaucher`, `IHandyWeg`, `IOrt` | `IconClock`, `IconCalendar`, `IconBars`, `IconDocument`, `IconMenu`, `IconHouse`, `IconCheck`, `IconPeople`, `IconQuestion`, `IconBack`, `IconForward`, `IconDown`, `IconSmoking`, `IconNoPhone`, `IconLocation` |
+| CSS `.kopf`, `.menue`, `.inhalt`, `.hinweis`, `.liste`, `.zeile`, `.wachs`, `.wahl`, `.haken`, `.gross-kreis`, `.pin-punkte`, `.tasten`, `.taste`, `.zwei`, `.drei`, `.knopf.riesig`/`.mittel`/`.raucher`/`.rahmen-rot` | `.header`, `.menu`, `.content`, `.notice`, `.list`, `.row`, `.grow`, `.choice`, `.checkmark`, `.big-circle`, `.pin-dots`, `.keys`, `.key`, `.two`, `.three`, `.button.huge`/`.medium`/`.smoking`/`.outline-red` |
+| Adressen `/ma/heute`, `/ma/einteilung`, `/ma/konto`, `/ma/antraege`, `/ma/mehr` | `/worker/today`, `/worker/schedule`, `/worker/balance`, `/worker/requests`, `/worker/more` |
+| `/p/heute`, `/p/freigabe`, `/p/kolonne`, `/p/auswertung`, `/p/mehr` | `/site-foreman/today`, `/site-foreman/approval`, `/site-foreman/crew`, `/site-foreman/evaluation`, `/site-foreman/more` |
+| `/b/heute`, `/b/freigabe`, `/b/meine-zeit`, `/b/baustellen`, `/b/mehr` | `/site-manager/today`, `/site-manager/approval`, `/site-manager/my-time`, `/site-manager/sites`, `/site-manager/more` |
+| `/nu/heute`, `/nu/stunden`, `/nu/nachweise`, `/nu/mehr`, `/hilfe` | `/subcontractor/today`, `/subcontractor/hours`, `/subcontractor/documents`, `/subcontractor/more`, `/help` |
 | `i18n`: `Sprache`, `SPRACHEN`, `spracheWaehlen`, `nurDeutsch` | `Language`, `LANGUAGES`, `chooseLanguage`, `syncLanguage`, `germanOnly` |
 | `offline/ruhe.ts`: `useBeschaeftigt`, `istRuhig` | `offline/idle.ts`: `useBusy`, `isIdle`, `setOutboxCheck` |
 | Health: `datenbank`, `zeit`, `gestoert` | `database`, `time`, `degraded` / `unavailable` |

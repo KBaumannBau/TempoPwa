@@ -1,31 +1,41 @@
-// Interim page after sign-in. The start pages per role (/ma/heute, /p/heute, /b/heute, /pc) come with the
-// hours chain (docs/porting-status.md); until then this page shows the account, the API connection and the two
-// ways out: lock (works offline) and sign out (online only).
+// Page "Mehr" of every area (/worker/more, /site-foreman/more, /site-manager/more, /subcontractor/more) and the page for
+// people without phone pages (/no-pages). Interim: it shows the account, the API connection and the two ways out, lock
+// (works offline) and sign out (online only). The real "Mehr" of TempoVibe (ID card, help, privacy, security, devices)
+// comes with tempo-hm8.1.
 
 import { useState } from 'react';
-import { Navigate } from 'react-router';
 import { useHealth } from '../api/health';
-import { Button, Page, Spacer } from '../components/Controls';
+import { Button, Notice, Page, Spacer } from '../components/Controls';
 import { tx } from '../i18n';
 import { useOnline } from '../offline/online';
 import { useSession } from '../auth/session';
 
-export function Home() {
+export function More() {
+  return <Account menu />;
+}
+
+/** Signed in, but the role has no phone pages (management, admin): they work in the office */
+export function NoPages() {
+  return <Account />;
+}
+
+function Account({ menu }: { menu?: boolean }) {
   const { session, lock, signOut } = useSession();
   const health = useHealth();
   const online = useOnline();
   const [message, setMessage] = useState('');
 
-  if (session.state !== 'signed_in') return <Navigate to="/" replace />;
+  if (session.state !== 'signed_in') return null;
   const { account, offlineOnly } = session;
 
   return (
-    <Page title={tx('Startseite')}>
+    <Page title={tx('Mehr')} menu={menu ? 'more' : undefined}>
       <div className="headings">
         <span className="subtitle">{tx('Angemeldet als {0}', `${account.firstName} ${account.lastName}`)}</span>
         <h1 className="h1 large">{tx('Hallo {0}!', account.firstName)}</h1>
       </div>
-      {offlineOnly && <div className="notice blue" role="status">{tx('Ohne Internet angemeldet. Was du einträgst, geht raus, sobald wieder Netz da ist.')}</div>}
+      {!menu && <Notice color="blue">Für deine Rolle gibt es keine Seiten auf dem Handy. Bitte nutze das Office am PC.</Notice>}
+      {offlineOnly && <Notice role="status">{tx('Ohne Internet angemeldet. Was du einträgst, geht raus, sobald wieder Netz da ist.')}</Notice>}
 
       <section className="card pad" aria-live="polite">
         <span className="bold">Verbindung zur API</span>
@@ -41,7 +51,7 @@ export function Home() {
       </section>
 
       <Spacer />
-      {message && <div className="notice orange" role="alert">{message}</div>}
+      {message && <Notice color="orange" role="alert">{message}</Notice>}
       <Button color="outline" onClick={() => void lock()}>{tx('App sperren')}</Button>
       <span className="small">{tx('Beim nächsten Öffnen fragt die App wieder nach dem Passwort. Das geht auch ohne Internet.')}</span>
       <Button color="outline" disabled={!online} onClick={() => void signOut().then((m) => m && setMessage(m))}>{tx('Dieses Handy abmelden')}</Button>

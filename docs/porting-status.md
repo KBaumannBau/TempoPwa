@@ -20,14 +20,20 @@ Reihenfolge und Phasen: [`roadmap.md`](roadmap.md). Abgeglichen mit TempoVibe `7
 - [x] Docker (nginx, php, database, pwa), ein Origin, HMR hinter nginx
 - [x] Symfony + API Platform, OpenAPI unter `/api/docs`, `GET /api/health`
 - [x] PWA (Vite, React 19, React Router, vite-plugin-pwa), Typen aus OpenAPI (`npm run api:types`)
-- [ ] Rahmen und gemeinsame Bausteine aus `src/components/` (Rahmen, Kopf, Teile, Pc, Icons, Logo) und `styles.css`
+- [x] Rahmen und gemeinsame Bausteine aus `src/components/` (Rahmen, Kopf, Teile, Pc, Icons, Logo) und `styles.css`
   - [x] Office (`tempo-6di.2`, `tempo-c5t`): `Pc.tsx` → `office/src/components/OfficePage.tsx` (Menü links in Gruppen je Recht aus
         `…/auth/me`, „Zu erledigen“, Kopf mit einem Hauptknopf, eine Leiste, Reiter je Hauptpunkt, Warnung vor Ablauf),
         `Controls.tsx` (`Pill`, `Button`, `useToast`, `Tabs`, `download`, `Popover`, `Counter`, `InfoButton`, `TaskList`),
         Menü und Startseite je Rolle in `office/src/navigation.ts`, CSS-Variablen und `.ctable` in `office/src/styles.css`.
         Noch nicht gebaute Seiten zeigen, mit welcher Phase sie kommen (`screens/office/Planned.tsx`). Zahlen im Menü und
         „Zu erledigen“ kommen mit dem Arbeitskorb (`tempo-pl6.9`)
-  - [ ] Mobile (`tempo-gig`)
+  - [x] Mobile (`tempo-gig`): `Rahmen.tsx` → `Page` mit Menü unten (`components/Menu.tsx`), Menü und Startseite je Bereich in
+        `pwa/src/navigation.tsx` (englische Adressen `/worker/…`, `/site-foreman/…`, `/site-manager/…`, `/subcontractor/…`;
+        welches Menü, entscheiden die Rechte `app.*` aus `…/auth/me`, ohne `app.*` die Seite `/no-pages`), Kopf mit Hilfe-Link,
+        alle Icons, `Teile.tsx` → `Controls.tsx` (`Notice`, `LinkRow`, `Checkmark`, `Done`, `TimeField`, `Choice`, `PinPad`, `Back`,
+        `Button` mit `huge`/`medium`), Polier und Bauleitung immer deutsch (Neuladen beim Wechsel der Sprache). Noch nicht gebaute
+        Seiten zeigen „Kommt noch“ (`screens/Planned.tsx`), „Mehr“ zeigt bis `tempo-hm8.1` Konto, API, Sperren und Abmelden.
+        `ZuschlagInfo` und `BaustelleWahl` kommen mit der Stunden-Kette, `components/Leitung.tsx` mit Phase 2
 - [x] Datenbank-Grundlage: Schemas `tempo`/`audit`, Rollen `tempo_app`/`tempo_purge`, Request-Listener für
       `app.person_id`, `app.role`, `app.channel`, `app.reason`, Protokoll-Trigger, RLS für `audit.entry`
       (`docs/database/foundation.md`; Aufzählungen als `text` mit `CHECK` je Tabelle)

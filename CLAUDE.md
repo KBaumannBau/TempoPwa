@@ -191,6 +191,9 @@ Ein Repo, kein Git-Submodule. API und PWA ändern sich gemeinsam in einem Commit
 - App-Icons: `pwa/scripts/icons.mjs` (weißes „K.“ auf `#0077c8`), Installation auf dem Handy im README.
 - Die Struktur der Bildschirme aus TempoVibe bleibt erhalten, mit englischen Ordnern: `ma` → `worker`, `polier` →
   `site-foreman`, `bau` → `site-manager`, `nu` → `subcontractor` (`src/screens/…`).
+- Rahmen jeder Handy-Seite: `Page` (`pwa/src/components/Controls.tsx`, TempoVibe `Seite`) mit `menu` für das Menü unten.
+  Menü, Adressen (englisch) und Startseite je Bereich in `pwa/src/navigation.tsx`, Bereich nach den Rechten `app.*`. Eine fertige
+  Seite ersetzt in `App.tsx` (`BUILT`) den Platzhalter `Planned`.
 
 **Office-App (`office/`)**
 - Die PC-Seiten aus TempoVibe (`#/pc/…`, dort „Desktop-Version“ in derselben App) sind eine **eigene App**:
