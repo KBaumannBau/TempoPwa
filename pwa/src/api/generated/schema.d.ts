@@ -453,6 +453,170 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/office/sites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Active sites, by cost center descending
+         * @description Active sites, by cost center descending
+         */
+        get: operations["api_officesites_get_collection"];
+        put?: never;
+        /**
+         * Create a site with its site manager (required) and site foreman (optional) from today
+         * @description 409 `cost_center_taken`, `cost_center_archived`; 422 `site_manager_invalid`, `site_foreman_invalid`.
+         */
+        post: operations["api_officesites_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/office/sites-people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * People to choose as site manager and site foreman
+         * @description People to choose as site manager and site foreman
+         */
+        get: operations["api_officesites-people_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/office/sites/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Archived sites, last archived first
+         * @description Archived sites, last archived first
+         */
+        get: operations["office_sites_archive"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/office/sites/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One site
+         * @description One site
+         */
+        get: operations["api_officesites_id_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/office/sites/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Archive: not offered in the app any more; hours stay
+         * @description Archive: not offered in the app any more; hours stay
+         */
+        post: operations["api_officesites_idarchive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/office/sites/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Back to the active sites (undo, warranty work)
+         * @description Back to the active sites (undo, warranty work)
+         */
+        post: operations["api_officesites_idrestore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/office/sites/{id}/site-foreman": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * New site foreman (or foreman) from today; null removes him
+         * @description New site foreman (or foreman) from today; null removes him
+         */
+        post: operations["api_officesites_idsite-foreman_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/office/sites/{id}/site-manager": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * New site manager from today (required, not null)
+         * @description New site manager from today (required, not null)
+         */
+        post: operations["api_officesites_idsite-manager_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/office/staff": {
         parameters: {
             query?: never;
@@ -834,6 +998,78 @@ export interface components {
             code: string;
         };
         /**
+         * @description Sites in the office (TempoVibe /pc/baustellen with the tab archive): right sites.manage. A new site can be chosen
+         *     in the app at once; an archived one cannot.
+         */
+        OfficeSite: {
+            id: string;
+            /** @example 2417 */
+            costCenter: string;
+            street: string | null;
+            /** @example 84028 Landshut */
+            postalCodeCity: string | null;
+            /** @description Baumaßnahme */
+            description: string | null;
+            /** @description false = no fixed place (e.g. small jobs), no location check */
+            locationCheck: boolean;
+            /** @description Position of the site known (needed for the location check) */
+            located: boolean;
+            siteManager: components["schemas"]["SitePersonView"] | null;
+            /** @description Responsible site foreman, can be a foreman */
+            siteForeman: components["schemas"]["SitePersonView"] | null;
+            /** Format: date-time */
+            archivedAt: string | null;
+        };
+        /**
+         * @description Sites in the office (TempoVibe /pc/baustellen with the tab archive): right sites.manage. A new site can be chosen
+         *     in the app at once; an archived one cannot.
+         */
+        "OfficeSite.NewSiteRequest": {
+            /**
+             * @description Only digits, 3 to 5
+             * @default
+             * @example 2417
+             */
+            costCenter: string;
+            /**
+             * @description Street and house number
+             * @default
+             */
+            street: string;
+            /** @default  */
+            postalCode: string;
+            /** @default  */
+            city: string;
+            /** @description Baumaßnahme (optional) */
+            description?: string | null;
+            /** @default true */
+            locationCheck: boolean;
+            /**
+             * Format: uuid
+             * @default
+             */
+            siteManagerId: string;
+            /**
+             * Format: uuid
+             * @description Site foreman or foreman (optional)
+             */
+            siteForemanId?: string | null;
+        };
+        /**
+         * @description Sites in the office (TempoVibe /pc/baustellen with the tab archive): right sites.manage. A new site can be chosen
+         *     in the app at once; an archived one cannot.
+         */
+        "OfficeSite.SiteAssignmentRequest": {
+            /** Format: uuid */
+            personId?: string | null;
+        };
+        /** @description Who can be chosen for a site: site managers, and site foremen or foremen as the responsible one. */
+        OfficeSitePeople: {
+            siteManagers: components["schemas"]["SitePersonView"][];
+            /** @description Site foremen first, then foremen */
+            siteForemen: components["schemas"]["SitePersonView"][];
+        };
+        /**
          * @description A user in "Benutzer und Rollen" (TempoVibe /pc/admin, PcAdmin). Only for the right office.admin: the admin manages
          *     access and roles and sees no hours, absences, wages or costs.
          */
@@ -1005,6 +1241,16 @@ export interface components {
             otpauthUri: string;
             /** @description QR code as SVG markup */
             qrCodeSvg: string;
+        };
+        SitePersonView: {
+            personId: string;
+            firstName: string;
+            lastName: string;
+            /**
+             * @description Company-wide role today
+             * @example site_foreman
+             */
+            role: string;
         };
         /**
          * @description Staff master data in the office (TempoVibe /pc/mitarbeiter, PcMitarbeiter): right staff.manage (payroll,
@@ -3134,6 +3380,713 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error. The body (application/problem+json) holds requestId; quote it when reporting the error. */
+            500: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    api_officesites_get_collection: {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @description Optional correlation id chosen by the client (8–128 characters A–Z a–z 0–9 . _ : -), e.g. a UUID per call. Missing or invalid: the server creates one. Returned in the response header X-Request-Id and in error responses as requestId.
+                 * @example 01938f3e-7c1a-7b2e-9f00-3c2d1e0a4b5c
+                 */
+                "X-Request-Id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OfficeSite collection */
+            200: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfficeSite"][];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unexpected error. The body (application/problem+json) holds requestId; quote it when reporting the error. */
+            500: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    api_officesites_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @description Optional correlation id chosen by the client (8–128 characters A–Z a–z 0–9 . _ : -), e.g. a UUID per call. Missing or invalid: the server creates one. Returned in the response header X-Request-Id and in error responses as requestId.
+                 * @example 01938f3e-7c1a-7b2e-9f00-3c2d1e0a4b5c
+                 */
+                "X-Request-Id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The new OfficeSite resource */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfficeSite.NewSiteRequest"];
+            };
+        };
+        responses: {
+            /** @description OfficeSite resource created */
+            201: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfficeSite"];
+                };
+            };
+            /** @description Invalid input */
+            400: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Cost center taken or in the archive */
+            409: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["ConstraintViolation.jsonld"];
+                    "application/problem+json": components["schemas"]["ConstraintViolation"];
+                    "application/json": components["schemas"]["ConstraintViolation"];
+                };
+            };
+            /** @description Unexpected error. The body (application/problem+json) holds requestId; quote it when reporting the error. */
+            500: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    "api_officesites-people_get": {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @description Optional correlation id chosen by the client (8–128 characters A–Z a–z 0–9 . _ : -), e.g. a UUID per call. Missing or invalid: the server creates one. Returned in the response header X-Request-Id and in error responses as requestId.
+                 * @example 01938f3e-7c1a-7b2e-9f00-3c2d1e0a4b5c
+                 */
+                "X-Request-Id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OfficeSitePeople resource */
+            200: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfficeSitePeople"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unexpected error. The body (application/problem+json) holds requestId; quote it when reporting the error. */
+            500: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    office_sites_archive: {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @description Optional correlation id chosen by the client (8–128 characters A–Z a–z 0–9 . _ : -), e.g. a UUID per call. Missing or invalid: the server creates one. Returned in the response header X-Request-Id and in error responses as requestId.
+                 * @example 01938f3e-7c1a-7b2e-9f00-3c2d1e0a4b5c
+                 */
+                "X-Request-Id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OfficeSite collection */
+            200: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfficeSite"][];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unexpected error. The body (application/problem+json) holds requestId; quote it when reporting the error. */
+            500: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    api_officesites_id_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @description Optional correlation id chosen by the client (8–128 characters A–Z a–z 0–9 . _ : -), e.g. a UUID per call. Missing or invalid: the server creates one. Returned in the response header X-Request-Id and in error responses as requestId.
+                 * @example 01938f3e-7c1a-7b2e-9f00-3c2d1e0a4b5c
+                 */
+                "X-Request-Id"?: string;
+            };
+            path: {
+                /** @description OfficeSite identifier */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OfficeSite resource */
+            200: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfficeSite"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description site_not_found */
+            404: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error. The body (application/problem+json) holds requestId; quote it when reporting the error. */
+            500: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    api_officesites_idarchive_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @description Optional correlation id chosen by the client (8–128 characters A–Z a–z 0–9 . _ : -), e.g. a UUID per call. Missing or invalid: the server creates one. Returned in the response header X-Request-Id and in error responses as requestId.
+                 * @example 01938f3e-7c1a-7b2e-9f00-3c2d1e0a4b5c
+                 */
+                "X-Request-Id"?: string;
+            };
+            path: {
+                /** @description OfficeSite identifier */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OfficeSite resource created */
+            200: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfficeSite"];
+                };
+            };
+            /** @description Invalid input */
+            400: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description site_not_found */
+            404: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description An error occurred */
+            422: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["ConstraintViolation.jsonld"];
+                    "application/problem+json": components["schemas"]["ConstraintViolation"];
+                    "application/json": components["schemas"]["ConstraintViolation"];
+                };
+            };
+            /** @description Unexpected error. The body (application/problem+json) holds requestId; quote it when reporting the error. */
+            500: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    api_officesites_idrestore_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @description Optional correlation id chosen by the client (8–128 characters A–Z a–z 0–9 . _ : -), e.g. a UUID per call. Missing or invalid: the server creates one. Returned in the response header X-Request-Id and in error responses as requestId.
+                 * @example 01938f3e-7c1a-7b2e-9f00-3c2d1e0a4b5c
+                 */
+                "X-Request-Id"?: string;
+            };
+            path: {
+                /** @description OfficeSite identifier */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OfficeSite resource created */
+            200: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfficeSite"];
+                };
+            };
+            /** @description Invalid input */
+            400: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description site_not_found */
+            404: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description An error occurred */
+            422: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["ConstraintViolation.jsonld"];
+                    "application/problem+json": components["schemas"]["ConstraintViolation"];
+                    "application/json": components["schemas"]["ConstraintViolation"];
+                };
+            };
+            /** @description Unexpected error. The body (application/problem+json) holds requestId; quote it when reporting the error. */
+            500: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    "api_officesites_idsite-foreman_post": {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @description Optional correlation id chosen by the client (8–128 characters A–Z a–z 0–9 . _ : -), e.g. a UUID per call. Missing or invalid: the server creates one. Returned in the response header X-Request-Id and in error responses as requestId.
+                 * @example 01938f3e-7c1a-7b2e-9f00-3c2d1e0a4b5c
+                 */
+                "X-Request-Id"?: string;
+            };
+            path: {
+                /** @description OfficeSite identifier */
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** @description The new OfficeSite resource */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfficeSite.SiteAssignmentRequest"];
+            };
+        };
+        responses: {
+            /** @description OfficeSite resource created */
+            200: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfficeSite"];
+                };
+            };
+            /** @description Invalid input */
+            400: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description site_not_found */
+            404: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description site_foreman_invalid */
+            422: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["ConstraintViolation.jsonld"];
+                    "application/problem+json": components["schemas"]["ConstraintViolation"];
+                    "application/json": components["schemas"]["ConstraintViolation"];
+                };
+            };
+            /** @description Unexpected error. The body (application/problem+json) holds requestId; quote it when reporting the error. */
+            500: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    "api_officesites_idsite-manager_post": {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @description Optional correlation id chosen by the client (8–128 characters A–Z a–z 0–9 . _ : -), e.g. a UUID per call. Missing or invalid: the server creates one. Returned in the response header X-Request-Id and in error responses as requestId.
+                 * @example 01938f3e-7c1a-7b2e-9f00-3c2d1e0a4b5c
+                 */
+                "X-Request-Id"?: string;
+            };
+            path: {
+                /** @description OfficeSite identifier */
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** @description The new OfficeSite resource */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfficeSite.SiteAssignmentRequest"];
+            };
+        };
+        responses: {
+            /** @description OfficeSite resource created */
+            200: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfficeSite"];
+                };
+            };
+            /** @description Invalid input */
+            400: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description site_not_found */
+            404: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description site_manager_required or site_manager_invalid */
+            422: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["ConstraintViolation.jsonld"];
+                    "application/problem+json": components["schemas"]["ConstraintViolation"];
+                    "application/json": components["schemas"]["ConstraintViolation"];
                 };
             };
             /** @description Unexpected error. The body (application/problem+json) holds requestId; quote it when reporting the error. */

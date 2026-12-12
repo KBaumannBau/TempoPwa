@@ -1,4 +1,4 @@
-// Calls of "Benutzer und Rollen" (/api/office/users, /api/office/rights, /api/office/technical-log; tag "Office Admin"). Texts of the codes are shared with the staff page.
+// Calls of "Benutzer und Rollen" (/api/office/users, /api/office/rights, /api/office/technical-log; tag "Office Admin"). Texts of the codes are shared with the staff and site pages.
 // Only for the right office.admin. Rejections carry a code (e.g. own_account), shown here as German text.
 
 import type { components } from '../api/generated/schema';
@@ -37,6 +37,13 @@ const ADMIN_TEXT: Record<string, string> = {
   weekly_hours_out_of_range: 'Wochenarbeitszeit bitte zwischen 1 und 48 Stunden.',
   working_time_too_early: 'Gruppe und Arbeitszeit gelten frühestens ab dem 1. des nächsten Monats (der laufende Monat ist schon in der Abrechnung).',
   child_birth_month_invalid: 'Bitte Geburtsmonat und -jahr als MM/JJJJ eintragen.',
+  cost_center_taken: 'Diese Kostenstelle ist schon vergeben.',
+  cost_center_archived: 'Diese Kostenstelle liegt im Archiv. Dort kannst du die Baustelle wiederherstellen.',
+  cost_center_invalid: 'Kostenstelle: nur Ziffern, 3 bis 5 Stellen.',
+  site_manager_required: 'Eine Baustelle braucht einen Bauleiter.',
+  site_manager_invalid: 'Diese Person ist kein Bauleiter (Rolle unter „Benutzer und Rollen“).',
+  site_foreman_invalid: 'Diese Person ist weder Polier noch Vorarbeiter.',
+  site_not_found: 'Diese Baustelle gibt es nicht mehr. Bitte die Seite neu laden.',
 };
 
 /** Text for a failed admin call; null if the office session ended (the frame then shows the sign-in) */

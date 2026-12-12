@@ -27,14 +27,21 @@ class SiteAssignment
         return new self($id, $personId, $siteId, $role, $validFrom->setTime(0, 0), $grantedBy, $now);
     }
 
-    /** The last day in the role (inclusive) */
+    /** The last day in the role (inclusive); the day before the start cancels an assignment that has not begun */
     public function end(\DateTimeImmutable $lastDay): void
     {
         $lastDay = $lastDay->setTime(0, 0);
-        if ($lastDay < $this->validFrom) {
+        if ($lastDay < $this->validFrom->modify('-1 day')) {
             throw new \InvalidArgumentException('An assignment cannot end before it starts.');
         }
         $this->validTo = $lastDay;
+    }
+
+    /** Ends the assignment so that it no longer applies from $day on (cancelled if it starts on $day or later) */
+    public function endBefore(\DateTimeImmutable $day): void
+    {
+        $day = $day->setTime(0, 0);
+        $this->end($this->validFrom < $day ? $day->modify('-1 day') : $this->validFrom->modify('-1 day'));
     }
 
     public function isValidOn(\DateTimeImmutable $day): bool

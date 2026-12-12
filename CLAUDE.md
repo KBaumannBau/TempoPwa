@@ -326,6 +326,8 @@ Konten in der eigenen Datenbank.
 - **Mitarbeiter** (Office `/staff`, Recht `staff.manage`, `/api/office/staff…`): anlegen (Personalnummer vom System), Stammdaten,
   Gruppe und Arbeitszeit ab dem nächsten Monat, Brief, Zugang sperren. Ohne Office weiterhin `bin/console tempo:access:create-person`
   (mit `--email` für das Office) und `bin/console tempo:access:issue-letter`. Ablauf Schritt für Schritt: `docs/howto/first-login.md`.
+- **Baustellen** (Office `/sites` mit Reiter Archiv, Recht `sites.manage`, `/api/office/sites…`): anlegen, Bauleiter/Polier ab heute
+  wechseln, archivieren, wiederherstellen.
 - Lokale Testuser für alle Rollen: `bin/console tempo:dev:seed-test-users` (Passwort `baumann1`, ohne Passwortwechsel,
   nur dev/test, Tabelle im README; Office mit E-Mail und festem TOTP-Schlüssel, Code mit `bin/console tempo:dev:totp-code`). Der echte Weg für den Go-Live bleibt Brief mit Einmal-Passwort → eigenes Passwort.
 - Nachunternehmer-Personen kommen später (eigene Kennung als `username`, Spalte für die NU-Firma).

@@ -70,6 +70,13 @@ class Site
         }
     }
 
+    /** Back to the active list, e.g. for warranty work */
+    public function restore(): void
+    {
+        $this->archivedAt = null;
+        $this->archivedBy = null;
+    }
+
     public function id(): string
     {
         return $this->id;

@@ -238,8 +238,8 @@ lesend `tag`/`stempelung` für Ist-Stunden
 
 | | Pfad | Bildschirm | Quelle |
 |---|---|---|---|
-| [ ] | `/pc/baustellen` | Baustellen (Reiter „Laufende Baustellen“ und Archiv) | `screens/pc/Baustellen.tsx` · `PcBaustellen` |
-| [ ] | `/pc/archiv` | Baustellenarchiv | `screens/pc/Baustellen.tsx` · `PcArchiv` |
+| [x] | `/pc/baustellen` → Office `/sites` | Baustellen (`tempo-6di.6`, `/api/office/sites…`): anlegen (Kostenstelle 3–5 Ziffern, eindeutig auch gegen das Archiv, Bauleiter Pflicht, Polier oder Vorarbeiter freiwillig, Ortung ja/ohne), Bauleiter und Polier ab heute wechseln, archivieren mit Rückfrage und „Rückgängig“. Offen: Lage aus der Adresse (`✓ (Lage fehlt)`), „erst archivierbar ohne offene Tage“ (Phase 2) | `screens/pc/Baustellen.tsx` · `PcBaustellen` |
+| [x] | `/pc/archiv` → Office `/sites/archive` (Reiter) | Baustellenarchiv mit „Wiederherstellen“ | `screens/pc/Baustellen.tsx` · `PcArchiv` |
 | [ ] | `/pc/projektkosten` | Projektkosten | `screens/pc/Baustellen.tsx` · `PcProjektkosten` |
 | [ ] | `/pc/auswertung/baustelle` | Auswertung je Baustelle | `screens/pc/Auswertung.tsx` · `PcAuswertungBaustelle` |
 | [ ] | `/pc/auswertung/mitarbeiter` | Auswertung je Mitarbeiter | `screens/pc/Auswertung.tsx` · `PcAuswertungMitarbeiter` |

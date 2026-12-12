@@ -2,7 +2,7 @@
 // herunterladen, Aufklapper, Zaehler, InfoKnopf, ZuErledigen). Colours, radii and font sizes only through the CSS
 // variables in styles.css.
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { NavLink } from 'react-router';
 
 export type StatusColor = 'green' | 'orange' | 'red' | 'blue';
@@ -42,7 +42,9 @@ export function useToast(): [ReactNode, (text: string, color?: StatusColor) => v
       <button type="button" className="link" onClick={() => setToast(null)} aria-label="Schließen">×</button>
     </div>
   ) : null;
-  return [element, (text, color = 'green') => setToast({ text, color })];
+  // Stable, so that hooks and effects that depend on it do not run again on every render
+  const show = useCallback((text: string, color: StatusColor = 'green') => setToast({ text, color }), []);
+  return [element, show];
 }
 
 /** Switch between views of one page (not addresses: those are the tabs of the menu entry) */

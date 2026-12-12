@@ -246,3 +246,4 @@ table.ctable { width: 100%; border-collapse: separate; border-spacing: 0; font-s
 .check input { margin-top: 3px; }
 .input.narrow, .field input.narrow { max-width: 120px; }
 .mono { font-family: ui-monospace, monospace; }
+.ctable select.input { max-width: 210px; min-height: 32px; }

@@ -6,6 +6,7 @@ namespace App\MasterData\Infrastructure\Doctrine;
 
 use App\MasterData\Domain\SiteAssignment;
 use App\MasterData\Domain\SiteAssignmentRepository;
+use App\MasterData\Domain\SiteRole;
 use Doctrine\ORM\EntityManagerInterface;
 
 final readonly class DoctrineSiteAssignmentRepository implements SiteAssignmentRepository
@@ -22,6 +23,22 @@ final readonly class DoctrineSiteAssignmentRepository implements SiteAssignmentR
     public function onSite(string $siteId, \DateTimeImmutable $day): array
     {
         return $this->validOn('a.siteId = :id', $siteId, $day);
+    }
+
+    public function openOnSite(string $siteId, SiteRole $role, \DateTimeImmutable $day): array
+    {
+        /** @var list<SiteAssignment> */
+        return $this->em->createQueryBuilder()
+            ->select('a')
+            ->from(SiteAssignment::class, 'a')
+            ->where('a.siteId = :site')
+            ->andWhere('a.role = :role')
+            ->andWhere('a.validTo IS NULL OR a.validTo >= :day')
+            ->setParameter('site', $siteId)
+            ->setParameter('role', $role)
+            ->setParameter('day', $day->setTime(0, 0), 'date_immutable')
+            ->getQuery()
+            ->getResult();
     }
 
     public function ofPerson(string $personId, \DateTimeImmutable $day): array

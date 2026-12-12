@@ -43,6 +43,17 @@ final class AdminRejected extends \DomainException
         return new self('account_locked', 409);
     }
 
+    /** A conflict with the state, e.g. cost_center_taken, cost_center_archived */
+    public static function conflict(string $code): self
+    {
+        return new self($code, 409);
+    }
+
+    public static function siteNotFound(): self
+    {
+        return new self('site_not_found', 404);
+    }
+
     /** Input against a business rule, e.g. vacation_out_of_range, weekly_hours_out_of_range, working_time_too_early */
     public static function invalid(string $code): self
     {
