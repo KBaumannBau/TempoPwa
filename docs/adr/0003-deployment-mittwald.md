@@ -43,6 +43,10 @@ auch dann nicht erreichbar sind, wenn die Domain auf `tempo-api` statt auf `temp
   `tempo_purge` selbst an und geben sie `CURRENT_USER`; geprüft am 12.12.2026 mit allen Migrationen gegen ein PostgreSQL 17
   mit einem Benutzer ohne Superuser und mit `CREATEROLE`. Testdaten kommen nicht aus dem Deploy, sondern einmalig mit den
   Seed-Befehlen (README, „Testdaten auf der Testinstanz“).
+- Suchpfad: Jede Verbindung setzt `SET search_path TO public` (`RequestContextDriver`). Sonst ist das aktuelle Schema lokal
+  und in CI `tempo` (Benutzer `tempo`, `"$user"` steht vorn), auf Supabase `public`, und Doctrine fand die
+  Migrationstabelle `public.doctrine_migration_versions` auf Supabase nicht (erster Deploy mit Office, 12.12.2026:
+  „relation doctrine_migration_versions already exists“). Eigene Tabellen und Funktionen nennen ihr Schema immer selbst.
 - Drei Ordner heißt drei Origins (API, PWA, Office). Das Office bekommt dieselbe API-Adresse beim Build wie die PWA.
 - Zwei Ordner heißt meist zwei Origins. Das weicht von ADR 0001 ab (ein Origin). Bis das geklärt ist:
   die PWA bekommt die API-Adresse beim Build (`vars.TEMPO_API_URL` → `VITE_API_URL`), die API lässt den Origin

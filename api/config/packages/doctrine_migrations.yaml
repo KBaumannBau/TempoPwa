@@ -5,7 +5,9 @@ doctrine_migrations:
         'DoctrineMigrations': '%kernel.project_dir%/migrations'
     storage:
         table_storage:
-            # Schema-qualified: locally the database user is called "tempo" like the schema, so the default search_path
-            # ("$user", public) would look for the table in tempo once that schema exists and run everything again.
-            table_name: 'public.doctrine_migration_versions'
+            # In public: every connection sets "SET search_path TO public" (System RequestContextDriver), so the current
+            # schema is public everywhere (locally the user "tempo" would otherwise put the schema tempo first, on Supabase
+            # it is public). Not schema-qualified: Doctrine lists tables of the current schema without schema, a
+            # qualified name would not be found there and the table would be created again (Supabase, 12.12.2026).
+            table_name: 'doctrine_migration_versions'
     enable_profiler: false
