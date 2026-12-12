@@ -110,6 +110,23 @@ services:
     networks:
       - app_network
 
+  # Click tests (Playwright), only on demand: docker compose --profile test run --rm e2e (docs/testing.md).
+  # Shares the network of nginx, so the app is at localhost:8001 (the Secure session cookies need localhost over http).
+  e2e:
+    image: mcr.microsoft.com/playwright:v1.66.0-noble
+    container_name: tempo-e2e
+    profiles: ["test"]
+    working_dir: /var/www/html/e2e
+    volumes:
+      - .:/var/www/html:cached
+    environment:
+      E2E_BASE_URL: http://localhost:8001
+      CI: ${CI:-}
+    network_mode: "service:nginx"
+    depends_on:
+      - nginx
+    command: ["sh", "-c", "npm install --no-audit --no-fund && npx playwright test"]
+
   office:
     image: node:22
     container_name: tempo-office

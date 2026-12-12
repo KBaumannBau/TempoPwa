@@ -66,6 +66,7 @@ Tempo/
 ├── log/                    # nginx- und PHP-Logs, ignoriert
 ├── api/                    # Symfony + API Platform
 ├── pwa/                    # Handy-App: Vite + React + TypeScript + vite-plugin-pwa
+├── e2e/                    # Klick-Tests (Playwright) und Prüfung der Übersetzungen, Dienst e2e (Profil test)
 ├── office/                 # Office-App (PC/Büro): Vite + React + TypeScript, unter /office/, ohne Service Worker
 ├── deploy/mittwald/        # Apache-Dateien und Server-Skript für die Testinstanz
 ├── deployment.sh           # Deploy (Push auf main) und Release (Version, Tag) über Git
@@ -116,6 +117,8 @@ Ein Repo, kein Git-Submodule. API und PWA ändern sich gemeinsam in einem Commit
 - PHP: `docker compose exec php bin/console …`, `docker compose exec php composer …`, Tests `docker compose exec php vendor/bin/phpunit`
   (vorher einmal `bin/console doctrine:database:create --env=test` und nach jeder neuen Migration
   `bin/console doctrine:migrations:migrate -n --env=test`).
+- Klick-Tests und Übersetzungen: `docker compose --profile test run --rm e2e` (Playwright in `e2e/`, gegen den lokalen Stack mit
+  Testusern, nur lokal). Jede Kette bekommt ihre Klick-Tests und übernimmt die Fälle aus TempoVibe; Doku `docs/testing.md`.
 - Statische Analyse: `docker compose exec php vendor/bin/phpstan` (Level 9, ohne Baseline, `api/phpstan.dist.neon`;
   braucht den dev-Container-Cache, notfalls vorher `bin/console cache:warmup`). Muss fehlerfrei sein, läuft auch in CI.
 - Logging: jede Anfrage hat eine Request-ID (`X-Request-Id`, in Antwort, Fehlern, Logs und `audit.entry`). Keine

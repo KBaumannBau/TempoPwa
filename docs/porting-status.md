@@ -37,6 +37,9 @@ Reihenfolge und Phasen: [`roadmap.md`](roadmap.md). Abgeglichen mit TempoVibe `7
 - [x] Datenbank-Grundlage: Schemas `tempo`/`audit`, Rollen `tempo_app`/`tempo_purge`, Request-Listener für
       `app.person_id`, `app.role`, `app.channel`, `app.reason`, Protokoll-Trigger, RLS für `audit.entry`
       (`docs/database/foundation.md`; Aufzählungen als `text` mit `CHECK` je Tabelle)
+- [x] Testgrundlage (`tempo-6di.7`, `docs/testing.md`): Klick-Tests mit Playwright im Dienst `e2e` (Handy- und Office-Anmeldung,
+      Menü je Rolle, feste Uhr wie in TempoVibe), Prüfung der Übersetzungen, Fälle aus `rechte.test.ts`/`schutz.test.ts` in PHPUnit.
+      Die übrigen Fälle aus TempoVibe kommen mit ihrer Kette
 - [x] Fixtures aus `src/domain/seed.ts` (erfundene Personen): `tempo:dev:seed-test-users`, Passwort `baumann1`, nur dev; Baustellen, Rollen je Baustelle, Arbeitszeit und Urlaub: `tempo:dev:seed-master-data` (Stempelungen folgen mit ihren Ketten)
 - [x] Stammdaten-Grundlage (API, `tempo-6di.3`): Baustelle, Rollen je Baustelle, Vertretung, Arbeitszeit, Urlaubsanspruch, Einstellungen, Feiertage Bayern (`GET /api/{mobile,office}/public-holidays`); Bildschirme dafür folgen (`/pc/baustellen`, `/pc/mitarbeiter`)
 

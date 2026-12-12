@@ -164,6 +164,7 @@ Die Testdatenbank muss einmalig vorher mit `bin/console doctrine:database:create
 | Symfony-Konsole | `docker compose exec php bin/console …` |
 | Composer | `docker compose exec php composer …` |
 | Tests (PHPUnit) | `docker compose exec php vendor/bin/phpunit` (einmalig vorher `bin/console doctrine:database:create --env=test`) |
+| Klick-Tests (Playwright) und Übersetzungen | `docker compose --profile test run --rm e2e` (Stack läuft, Testuser angelegt; [`docs/testing.md`](docs/testing.md)) |
 | PWA bauen (Typecheck + Build) | `docker compose exec pwa npm run build` |
 | Office-App bauen (Typecheck + Build) | `docker compose exec office npm run build` |
 | API-Typen für die PWA erzeugen | `docker compose exec pwa npm run api:types` (Office: `docker compose exec office npm run api:types`) |
