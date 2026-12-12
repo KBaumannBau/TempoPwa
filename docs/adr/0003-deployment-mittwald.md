@@ -11,27 +11,39 @@ API und PWA; auf dem Server liegen sie in zwei Ordnern. Mittwald liefert über A
 
 ## Entscheidung
 
-Workflow `.github/workflows/deploy.yml` mit drei Jobs:
+Workflow `.github/workflows/deploy.yml` mit vier Bau-Jobs und je einem Deploy-Job (Office ergänzt am 12.12.2026, `tempo-xkh`):
 
 1. **api:** PHP 8.4, `composer install`, PHPUnit gegen PostgreSQL 17 (Service-Container), `lint:container` für prod;
    danach `composer install --no-dev`, `assets:install`, Apache-Dateien aus `deploy/mittwald/api/` einfügen, packen.
 2. **app:** Node 22, `npm ci`, `npm run build` (Typecheck + Vite), `.htaccess` aus `deploy/mittwald/app/htaccess.template`.
    Keine Basic Auth (entfernt am 21.11.2026: Handys luden Manifest und Icons ohne Zugangsdaten und zeigten kein Logo;
    die App hat ihre eigene Anmeldung).
-3. **deploy** (nur wenn beide grün): rsync über SSH (`easingthemes/ssh-deploy`, Secrets `TEMPO_SSH_*` wie in TempoVibe)
+3. **office:** Node 22, `npm ci`, `npm run build` (Typecheck + Vite, `base: '/office/'`). Der Build kommt in den Ordner
+   `office/`, die `.htaccess` aus `deploy/mittwald/office/htaccess.template` liegt in der Wurzel und leitet `/` und alles
+   außerhalb von `/office/` dorthin weiter; unter `/office/` bekommen alle Pfade `office/index.html` (Client-Routing).
+   So bleibt der Build derselbe wie lokal hinter nginx (`/office/`).
+4. **deploy** (nur wenn API, PWA und Office grün, je Ziel ein eigener Job): rsync über SSH (`easingthemes/ssh-deploy`, Secrets `TEMPO_SSH_*` wie in TempoVibe)
    - API → `/home/p-yt27xz/html/tempo-api/`, danach auf dem Server `post-deploy.sh`
      (`.env.local` beim ersten Mal anlegen, Cache aufbauen, Migrationen, falls die Datenbank erreichbar ist)
    - PWA → `/home/p-yt27xz/html/tempo-app/`
+   - Office → `/home/p-yt27xz/html/tempo-office/` (`https://tempo-office.p-yt27xz.project.space`, leitet auf `/office/`)
 
 Geheimnisse der API (`APP_SECRET`, `TOTP_ENCRYPTION_KEY`, `DATABASE_URL`, `CORS_ALLOW_ORIGIN`) liegen nur in `tempo-api/.env.local`
 auf dem Server; rsync löscht sie nie. Der Deploy-Job schreibt eine `.env.local.initial` (DATABASE_URL aus dem
 Secret `TEMPO_API_DATABASE_URL`, CORS und `DEFAULT_URI` aus dem Workflow); `post-deploy.sh` übernimmt daraus nur
 fehlende Schlüssel oder Platzhalter (`change-me`), erzeugt `APP_SECRET` und `TOTP_ENCRYPTION_KEY` einmalig auf dem Server und löscht die Datei wieder.
-Von Hand gepflegte Werte bleiben unangetastet. `.env.local.example` wird bei jedem Deploy mit synchronisiert. `tempo-api/.htaccess` leitet alles nach `public/`, damit Code und `.env.local`
+Von Hand gepflegte Werte bleiben unangetastet. Ausnahme seit 12.12.2026: `CORS_ALLOW_ORIGIN` (PWA und Office) und
+`DEFAULT_URI` gehören dem Workflow. Er schreibt sie in eine `.env.local.managed`, und `post-deploy.sh` setzt sie bei jedem
+Deploy, damit eine neue App-Adresse ohne Handarbeit auf dem Server ankommt. `.env.local.example` wird bei jedem Deploy mit synchronisiert. `tempo-api/.htaccess` leitet alles nach `public/`, damit Code und `.env.local`
 auch dann nicht erreichbar sind, wenn die Domain auf `tempo-api` statt auf `tempo-api/public` zeigt.
 
 ## Folgen
 
+- Supabase: der Login-Benutzer `postgres` ist kein Superuser, hat aber `CREATEROLE`. Die Migrationen legen `tempo_app` und
+  `tempo_purge` selbst an und geben sie `CURRENT_USER`; geprüft am 12.12.2026 mit allen Migrationen gegen ein PostgreSQL 17
+  mit einem Benutzer ohne Superuser und mit `CREATEROLE`. Testdaten kommen nicht aus dem Deploy, sondern einmalig mit den
+  Seed-Befehlen (README, „Testdaten auf der Testinstanz“).
+- Drei Ordner heißt drei Origins (API, PWA, Office). Das Office bekommt dieselbe API-Adresse beim Build wie die PWA.
 - Zwei Ordner heißt meist zwei Origins. Das weicht von ADR 0001 ab (ein Origin). Bis das geklärt ist:
   die PWA bekommt die API-Adresse beim Build (`vars.TEMPO_API_URL` → `VITE_API_URL`), die API lässt den Origin
   der PWA per `CORS_ALLOW_ORIGIN` zu. Für die Cookie-Anmeldung (ADR 0002) sollten beide unter derselben Domain

@@ -30,7 +30,7 @@ nicht. Ändert sich die Reihenfolge oder der Zuschnitt einer Phase, wird diese D
 
 ## Stand heute (abgeschlossen)
 
-- Docker (nginx, PHP-FPM, PostgreSQL 17, Node), ein Origin, Deploy nach Mittwald bei jedem Push (API und PWA)
+- Docker (nginx, PHP-FPM, PostgreSQL 17, Node), ein Origin, Deploy nach Mittwald bei jedem Push (API, PWA und Office)
 - Symfony 8.1 und API Platform 5, Aufbau je Kontext (`api/src/Access`), OpenAPI-Typen für PWA und Office
 - **Tempo Mobile:** Anmeldung mit Brief → eigenes Passwort → Gerät bleibt angemeldet (Cookie `tempo_device`),
   App sperren und offline öffnen (Tresor), Sprachen

@@ -355,7 +355,8 @@ Konten in der eigenen Datenbank.
   Actions).
 - **Tempo deployt ebenso bei jedem Push auf `main`** (`.github/workflows/deploy.yml`, ADR 0003): erst API bauen und
   testen sowie PWA bauen, nur wenn beides grün ist per rsync nach Mittwald:
-  API → `/home/p-yt27xz/html/tempo-api`, PWA → `/home/p-yt27xz/html/tempo-app`. Ein Push ist also sofort live.
+  API → `/home/p-yt27xz/html/tempo-api`, PWA → `/home/p-yt27xz/html/tempo-app`, Office → `/home/p-yt27xz/html/tempo-office`
+  (Build unter `office/`, die Wurzel leitet auf `/office/`). Ein Push ist also sofort live.
   - Secrets wie in TempoVibe: `TEMPO_SSH_PRIVATE_KEY`, `TEMPO_SSH_HOST`, `TEMPO_SSH_USER`, `TEMPO_SSH_PORT`;
     dazu die Variable `TEMPO_API_URL`. Die PWA auf Mittwald hat **keine Basic Auth** mehr (sonst laden Handys
     Manifest und Icons nicht, und das Logo fehlt); geschützt ist sie durch die eigene Anmeldung der App.
@@ -367,13 +368,14 @@ Konten in der eigenen Datenbank.
   - Geheimnisse der API nur in `tempo-api/.env.local` auf dem Server. Der Deploy legt sie an bzw. ergänzt nur fehlende
     Werte und Platzhalter: `APP_SECRET` und `TOTP_ENCRYPTION_KEY` (Schlüssel für den 2. Faktor, nie ändern) entstehen
     einmalig auf dem Server, `DATABASE_URL` kommt aus dem Secret
-    `TEMPO_API_DATABASE_URL`, CORS und `DEFAULT_URI` aus dem Workflow. Von Hand Geändertes bleibt erhalten.
+    `TEMPO_API_DATABASE_URL`, CORS (PWA und Office) und `DEFAULT_URI` aus dem Workflow; diese beiden setzt der Deploy jedes Mal
+    (`.env.local.managed`). Sonst bleibt von Hand Geändertes erhalten. Testdaten auf Supabase einmalig mit den Seed-Befehlen (README).
     Das Beispiel `deploy/mittwald/api/.env.local.example` wird mit auf den Server synchronisiert.
 
 ## Offene Punkte
 
 - [ ] Betrieb: On-Prem-VM (laut README); Pipeline für die Testinstanz bei Mittwald ist eingerichtet (ADR 0003)
-- [ ] Mittwald: Domains für tempo-app/tempo-api (ein Origin mit Pfad `/api`?)
+- [ ] Mittwald: Domains für tempo-app/tempo-api/tempo-office (ein Origin mit Pfad `/api`?)
 - Datenbank der Testinstanz: Supabase-Projekt `tempo-test` (Region eu-central-1, PostgreSQL 17), Verbindung über den
   Session-Pooler `aws-0-eu-central-1.pooler.supabase.com:5432` mit TLS (ADR 0003). Nur Testdaten.
 - [ ] Offene Punkte aus dem Schema: Verschlüsselung NU-Stundensätze, RLS für `ausweis_sichtung`,

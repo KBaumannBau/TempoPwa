@@ -2,7 +2,8 @@
 # Tempo: build, test and deploy to Mittwald (rsync over SSH)
 #   API (Symfony)  -> /home/p-yt27xz/html/tempo-api
 #   PWA (Vite)     -> /home/p-yt27xz/html/tempo-app
-# Deploys only when API and PWA are both built and tested without errors.
+#   Office (Vite)  -> /home/p-yt27xz/html/tempo-office (build in office/, the root forwards to /office/)
+# Deploys only when API, PWA and office are all built and tested without errors.
 #
 # Secrets in the repo (Settings → Secrets and variables → Actions), as in TempoVibe:
 #   TEMPO_SSH_PRIVATE_KEY, TEMPO_SSH_HOST, TEMPO_SSH_USER, TEMPO_SSH_PORT
@@ -33,9 +34,11 @@ concurrency:
 env:
   TARGET_API: /home/p-yt27xz/html/tempo-api/
   TARGET_APP: /home/p-yt27xz/html/tempo-app/
+  TARGET_OFFICE: /home/p-yt27xz/html/tempo-office/
   # Addresses of the test instance (CORS and DEFAULT_URI of the API)
   API_ORIGIN: https://tempo-api.p-yt27xz.project.space
   APP_ORIGIN: https://tempo-app.p-yt27xz.project.space
+  OFFICE_ORIGIN: https://tempo-office.p-yt27xz.project.space
 
 jobs:
   # ---------------------------------------------------------------- Version
@@ -224,12 +227,56 @@ jobs:
           include-hidden-files: true
           retention-days: 3
 
+  # ---------------------------------------------------------------- Office
+  office:
+    name: Build office
+    needs: version
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: office
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: office/package-lock.json
+
+      - name: npm ci
+        run: npm ci
+
+      # Typecheck (tsc -b) + Vite build → dist/ (base /office/). A TypeScript error stops here.
+      - name: Build
+        run: npm run build
+        env:
+          VITE_API_URL: ${{ vars.TEMPO_API_URL }}
+          APP_VERSION: ${{ needs.version.outputs.version }}
+
+      # The build goes into office/, the .htaccess in the root forwards there and serves the client routing
+      - name: Package with .htaccess
+        run: |
+          set -euo pipefail
+          mkdir -p ../office-site
+          cp -R dist ../office-site/office
+          cp ../deploy/mittwald/office/htaccess.template ../office-site/.htaccess
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: office-build
+          path: office-site/
+          include-hidden-files: true
+          retention-days: 3
+
   # ---------------------------------------------------------------- Deploy
-  # Two separate deploy jobs: if the server script of the API fails, the PWA still arrives
-  # (and vice versa). Both start only when API and PWA are built without errors.
+  # Separate deploy jobs: if the server script of the API fails, PWA and office still arrive
+  # (and vice versa). All start only when API, PWA and office are built without errors.
   deploy-api:
     name: Deploy API to Mittwald
-    needs: [version, api, app]
+    needs: [version, api, app, office]
     if: needs.version.outputs.deploy == 'true'
     runs-on: ubuntu-latest
     steps:
@@ -244,6 +291,8 @@ jobs:
       # Values for the .env.local on the server. post-deploy.sh takes over only what is missing there
       # or still a placeholder, and deletes the file afterwards. APP_SECRET is generated on the server.
       # The file is created only here in the deploy job and is not part of the build artifact.
+      # .env.local.managed holds the addresses the pipeline owns (CORS for PWA and office, DEFAULT_URI):
+      # they are always set, so a new app address arrives on the server without a hand edit.
       - name: Initial values for .env.local
         env:
           DATABASE_URL: ${{ secrets.TEMPO_API_DATABASE_URL }}
@@ -256,14 +305,16 @@ jobs:
             echo "APP_ENV=prod"
             echo "APP_DEBUG=0"
             if [ -n "$DATABASE_URL" ]; then printf 'DATABASE_URL="%s"\n' "$DATABASE_URL"; fi
-            printf "CORS_ALLOW_ORIGIN='%s'\n" "^${APP_ORIGIN//./\\.}\$"
-            echo "DEFAULT_URI=${API_ORIGIN}"
           } > api/.env.local.initial
+          {
+            printf "CORS_ALLOW_ORIGIN='%s'\n" "^(${APP_ORIGIN//./\\.}|${OFFICE_ORIGIN//./\\.})\$"
+            echo "DEFAULT_URI=${API_ORIGIN}"
+          } > api/.env.local.managed
           sed -e 's/^DATABASE_URL=.*/DATABASE_URL="***"/' api/.env.local.initial
 
       # API: --delete removes what is no longer in the build. Protected (EXCLUDE) are
       # .env.local (secrets, only on the server), var/ (cache, logs) and ACME challenges.
-      # Synced as well: .env.local.example (example) and .env.local.initial (consumed by the script).
+      # Synced as well: .env.local.example (example), .env.local.initial and .env.local.managed (consumed by the script).
       # Then on the server: create/complete .env.local, warm up the cache, migrations.
       - name: Deploy API (tempo-api)
         uses: easingthemes/ssh-deploy@v6.0.1
@@ -282,7 +333,7 @@ jobs:
 
   deploy-app:
     name: Deploy PWA to Mittwald
-    needs: [version, api, app]
+    needs: [version, api, app, office]
     if: needs.version.outputs.deploy == 'true'
     runs-on: ubuntu-latest
     steps:
@@ -305,12 +356,37 @@ jobs:
           SSH_CMD_ARGS: "-o StrictHostKeyChecking=no,-o IdentitiesOnly=yes"
           EXCLUDE: "/.well-known/"
 
+  deploy-office:
+    name: Deploy office to Mittwald
+    needs: [version, api, app, office]
+    if: needs.version.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: office-build
+          path: office-site/
+
+      # Office: .htaccess in the root, build in office/. --delete removes old hashed assets.
+      - name: Deploy office (tempo-office)
+        uses: easingthemes/ssh-deploy@v6.0.1
+        with:
+          SSH_PRIVATE_KEY: ${{ secrets.TEMPO_SSH_PRIVATE_KEY }}
+          REMOTE_HOST: ${{ secrets.TEMPO_SSH_HOST }}
+          REMOTE_USER: ${{ secrets.TEMPO_SSH_USER }}
+          REMOTE_PORT: ${{ secrets.TEMPO_SSH_PORT }}
+          SOURCE: office-site/
+          TARGET: ${{ env.TARGET_OFFICE }}
+          ARGS: "-rlptgoDzv --delete"
+          SSH_CMD_ARGS: "-o StrictHostKeyChecking=no,-o IdentitiesOnly=yes"
+          EXCLUDE: "/.well-known/"
+
   # ---------------------------------------------------------------- Release
   # Only for tags vX.Y.Z: GitHub release with generated notes after both are deployed.
   # There is no prod system yet (operations open, CLAUDE.md); a prod deploy is added here.
   release:
     name: Create GitHub release
-    needs: [version, deploy-api, deploy-app]
+    needs: [version, deploy-api, deploy-app, deploy-office]
     if: needs.version.outputs.release == 'true'
     runs-on: ubuntu-latest
     permissions:

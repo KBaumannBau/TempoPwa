@@ -15,7 +15,7 @@
 #       X.Y.Z and creates a GitHub release.
 #
 # Options:
-#   --skip-tests   do not run PHPUnit and the PWA build first
+#   --skip-tests   do not run PHPUnit and the PWA and office builds first
 #   --yes          push without asking
 #   -h, --help     this help
 #
@@ -77,6 +77,9 @@ if [ "$TESTS" = 1 ]; then
   info "PWA-Build (Typecheck + Vite) …"
   docker compose exec -T pwa npm run build >/dev/null || fail "npm run build ist fehlgeschlagen."
   ok "PWA-Build fehlerfrei"
+  info "Office-Build (Typecheck + Vite) …"
+  docker compose exec -T office npm run build >/dev/null || fail "npm run build im Office ist fehlgeschlagen."
+  ok "Office-Build fehlerfrei"
 fi
 
 # --- Version --------------------------------------------------------------------------------

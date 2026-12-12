@@ -20,6 +20,7 @@ echo "PHP: $($PHP -r 'echo PHP_VERSION;') ($PHP)"
 # --- Create or complete .env.local ----------------------------------------------------
 # The real .env.local is never overwritten. Only keys that are missing or still hold a
 # placeholder (change-me) are added. Source: .env.local.initial from the pipeline.
+# Exception: the keys in .env.local.managed (CORS_ALLOW_ORIGIN, DEFAULT_URI) belong to the pipeline and are always set.
 umask 077
 [ -f .env.local ] || { : > .env.local; echo ".env.local neu angelegt."; }
 chmod 600 .env.local
@@ -37,6 +38,28 @@ set_if_missing() {
     echo "  .env.local: $key gesetzt"
   fi
 }
+
+# Set line "KEY=VALUE" always: values the pipeline owns (addresses of the apps for CORS, DEFAULT_URI)
+set_always() {
+  line="$1"
+  key="${line%%=*}"
+  current="$(grep -E "^${key}=" .env.local | tail -n 1 || true)"
+  if [ "$current" != "$line" ]; then
+    grep -vE "^${key}=" .env.local > .env.local.tmp || true
+    printf '%s\n' "$line" >> .env.local.tmp
+    mv .env.local.tmp .env.local
+    chmod 600 .env.local
+    echo "  .env.local: $key aktualisiert (vom Deploy verwaltet)"
+  fi
+}
+
+if [ -f .env.local.managed ]; then
+  while IFS= read -r line || [ -n "$line" ]; do
+    case "$line" in ''|'#'*) continue ;; esac
+    set_always "$line"
+  done < .env.local.managed
+  rm -f .env.local.managed
+fi
 
 if [ -f .env.local.initial ]; then
   while IFS= read -r line || [ -n "$line" ]; do

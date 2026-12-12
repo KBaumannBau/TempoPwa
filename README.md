@@ -235,11 +235,12 @@ Samsung Internet: **Menü** → **Seite hinzufügen zu** → **Startbildschirm**
 ## Deployment und Versionen
 
 Deployt wird ausschließlich über **GitHub Actions** ([`deploy.yml`](.github/workflows/deploy.yml)).
-Erst werden die API (PHPUnit gegen PostgreSQL 17) und die PWA (Typecheck und Build) gebaut. Nur wenn beides grün
-ist, kopiert rsync die Pakete nach Mittwald:
+Erst werden die API (PHPUnit gegen PostgreSQL 17), die PWA und das Office (Typecheck und Build) gebaut. Nur wenn alles
+grün ist, kopiert rsync die Pakete nach Mittwald:
 
 - API → `/home/p-yt27xz/html/tempo-api` (danach auf dem Server: `.env.local` ergänzen, Cache, Migrationen)
-- PWA → `/home/p-yt27xz/html/tempo-app`
+- PWA → `/home/p-yt27xz/html/tempo-app` (`https://tempo-app.p-yt27xz.project.space`)
+- Office → `/home/p-yt27xz/html/tempo-office` (`https://tempo-office.p-yt27xz.project.space`, leitet auf `/office/`)
 
 Ausgelöst wird der Deploy mit [`deployment.sh`](deployment.sh):
 
@@ -268,10 +269,10 @@ Settings → Secrets and variables → Actions:
 |---|---|---|
 | `TEMPO_SSH_PRIVATE_KEY`, `TEMPO_SSH_HOST`, `TEMPO_SSH_USER`, `TEMPO_SSH_PORT` | Secret | Zugang zu Mittwald (wie TempoVibe) |
 | `TEMPO_API_DATABASE_URL` | Secret, optional | `DATABASE_URL` für `tempo-api/.env.local`, nur wenn sie dort fehlt oder ein Platzhalter ist |
-| `TEMPO_API_URL` | Variable | Adresse der API für die PWA (`https://tempo-api.p-yt27xz.project.space`) |
+| `TEMPO_API_URL` | Variable | Adresse der API für PWA und Office (`https://tempo-api.p-yt27xz.project.space`) |
 
 Geheimnisse der API liegen nur in `tempo-api/.env.local` auf dem Server. Was dort von Hand steht, bleibt
-erhalten. Ein Beispiel liegt in [`deploy/mittwald/api/.env.local.example`](deploy/mittwald/api/.env.local.example)
+erhalten, außer `CORS_ALLOW_ORIGIN` und `DEFAULT_URI`: die setzt der Deploy jedes Mal (Adressen von PWA und Office). Ein Beispiel liegt in [`deploy/mittwald/api/.env.local.example`](deploy/mittwald/api/.env.local.example)
 und wird bei jedem Deploy mit kopiert. Details: [ADR 0003](docs/adr/0003-deployment-mittwald.md).
 
 ## Datenbank
@@ -281,6 +282,19 @@ und wird bei jedem Deploy mit kopiert. Details: [ADR 0003](docs/adr/0003-deploym
   TLS. **Nur Testdaten.** Im Free-Plan pausiert Supabase das Projekt nach etwa einer Woche ohne Aktivität. Dann
   meldet `/api/health` den Status `degraded` und bei `database` den Wert `unavailable`. Dann muss das Projekt im
   Supabase-Dashboard wieder gestartet werden.
+- **Testdaten auf der Testinstanz:** Das Schema kommt mit jedem Deploy (Migrationen in `post-deploy.sh`). Die Testuser und
+  Stammdaten wie lokal legst du einmalig aus dem lokalen php-Container an, mit der `DATABASE_URL` von Supabase und dem
+  `TOTP_ENCRYPTION_KEY` aus `tempo-api/.env.local` auf dem Server (sonst passt der 2. Faktor im Office nicht). Die Befehle
+  stehen unten. Sie laufen in `APP_ENV=dev`, weil die Testuser in prod abgelehnt werden. Achtung: die Testinstanz ist
+  öffentlich erreichbar, die Testuser haben das bekannte Passwort `baumann1`.
+
+  ```bash
+  docker compose exec -e APP_ENV=dev -e DATABASE_URL='<DATABASE_URL von Supabase>' -e TOTP_ENCRYPTION_KEY='<aus tempo-api/.env.local>' php bin/console tempo:dev:seed-test-users
+  ```
+
+  ```bash
+  docker compose exec -e APP_ENV=dev -e DATABASE_URL='<DATABASE_URL von Supabase>' -e TOTP_ENCRYPTION_KEY='<aus tempo-api/.env.local>' php bin/console tempo:dev:seed-master-data
+  ```
 - Zielschema: `TempoVibe/docs/datenbankschema.sql` (Schemas `se` und `protokoll`, Row Level Security). Es wird
   Kette für Kette als Doctrine-Migration übernommen.
 
