@@ -126,6 +126,11 @@ a { color: var(--blue); }
 .office-card { padding: 16px 20px; display: flex; flex-direction: column; gap: 10px; }
 .office-card h2 { margin: 0; font-family: Archivo, sans-serif; font-size: var(--fs-section); font-weight: 700; }
 .office-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.kpi { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow); padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: inherit; }
+.kpi .label { font-size: 14px; font-weight: 600; color: var(--text-3); }
+.kpi .value { font-family: Archivo, sans-serif; font-weight: 700; font-size: 26px; font-variant-numeric: tabular-nums; color: var(--text); }
+a.kpi:hover { border-color: var(--border); background: var(--surface-2); }
+.office-card .ctable-wrap { box-shadow: none; }
 .office-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
 
 /* Buttons in the frame: primary blue, secondary white with border, same height as fields */

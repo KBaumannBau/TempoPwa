@@ -23,7 +23,7 @@ und Abläufe werden hier Kette für Kette nachgebaut.
 | App | Lokal | Testinstanz (Mittwald) |
 |---|---|---|
 | **Tempo Mobile** (Handy-PWA) | [localhost:8011](http://localhost:8011) | [tempo-app.p-yt27xz.project.space](https://tempo-app.p-yt27xz.project.space/) |
-| **Tempo Office** (PC/Büro) | [localhost:8011/office/](http://localhost:8011/office/) | noch nicht deployt |
+| **Tempo Office** (PC/Büro) | [localhost:8011/office/](http://localhost:8011/office/) | [tempo-office.p-yt27xz.project.space/office/](https://tempo-office.p-yt27xz.project.space/office/) |
 | **Baumann API** | [/api/docs](http://localhost:8011/api/docs) · [/api/health](http://localhost:8011/api/health) | [/api/docs](https://tempo-api.p-yt27xz.project.space/api/docs) · [/api/health](https://tempo-api.p-yt27xz.project.space/api/health) |
 
 Lokal läuft alles über einen Origin (Port über `HTTP_PORT` in `.env`), dazu der Symfony-Profiler unter `/_profiler`.
@@ -97,35 +97,54 @@ Erfundene Personen aus TempoVibe `seed.ts`, gleiche Personalnummern. **Passwort 
 Passwortwechsel bei der ersten Anmeldung. Anmeldung auf dem Handy mit der Personalnummer, im Office mit der E-Mail
 (`vorname.nachname@k-baumann.example`, Geschäftsleitung `gl@k-baumann.example`; die Personalnummer geht auch).
 
-Im Office kommt danach der **2. Faktor**. Die Testuser mit Office-Recht haben den festen Schlüssel `JBSWY3DPEHPK3PXP`
-(nur lokal). Den aktuellen 6-stelligen Code zeigt:
+Im Office kommt danach der **2. Faktor** (Code siehe unten unter der Tabelle).
 
-```bash
-docker compose exec php bin/console tempo:dev:totp-code
-```
-
-Oder den Schlüssel einmal in eine Authenticator-App eintragen.
-
-| Personalnummer | Name | Rolle | Bereich |
-|---|---|---|---|
-| 1001 | Stefan Brandl | Facharbeiter (`skilled_worker`) | Handy |
-| 1003 | Markus Kern | Vorarbeiter (`foreman`) | Handy |
-| 1018 | Tobias Lechner | Helfer, Azubi unter 18 (`helper`) | Handy |
-| 1002 | Martin Keller | Polier (`site_foreman`) | Handy, Office |
-| 1012 | Thomas Rieger | Polier (`site_foreman`) | Handy, Office |
-| 1017 | Willibald Bürger | Bauleitung (`site_manager`) | Handy, Office |
-| 1020 | Stefanie Gruber | Oberbauleitung (`senior_site_manager`) | Handy, Office |
-| 1019 | Anna Weber | Büro / Lohnbuchhaltung (`payroll`) | Office |
-| 1021 | Sabine Roth | Einkauf (`purchasing`) | Office |
-| 1022 | Geschäftsleitung | Geschäftsleitung (`management`) | Office |
-| 1023 | Thomas Brunner | Administrator (`admin`) | Office |
-| 1009 | Jonas Wimmer | Facharbeiter, **Zugang gesperrt** (zum Testen der Sperre) | – |
-| 1008 | Florin Popescu | Helfer **ohne Handy**, kein Konto (PIN folgt) | – |
+| Personalnummer | Name | Rolle | Bereich | E-Mail (Office) | Passwort |
+|---|---|---|---|---|---|
+| 1001 | Stefan Brandl | Facharbeiter (`skilled_worker`) | Handy | – | `baumann1` |
+| 1003 | Markus Kern | Vorarbeiter (`foreman`) | Handy | – | `baumann1` |
+| 1018 | Tobias Lechner | Helfer, Azubi unter 18 (`helper`) | Handy | – | `baumann1` |
+| 1002 | Martin Keller | Polier (`site_foreman`) | Handy, Office | `martin.keller@k-baumann.example` | `baumann1` |
+| 1012 | Thomas Rieger | Polier (`site_foreman`) | Handy, Office | `thomas.rieger@k-baumann.example` | `baumann1` |
+| 1017 | Willibald Bürger | Bauleitung (`site_manager`) | Handy, Office | `willibald.buerger@k-baumann.example` | `baumann1` |
+| 1020 | Stefanie Gruber | Oberbauleitung (`senior_site_manager`) | Handy, Office | `stefanie.gruber@k-baumann.example` | `baumann1` |
+| 1019 | Anna Weber | Büro / Lohnbuchhaltung (`payroll`) | Office | `anna.weber@k-baumann.example` | `baumann1` |
+| 1021 | Sabine Roth | Einkauf (`purchasing`) | Office | `sabine.roth@k-baumann.example` | `baumann1` |
+| 1022 | Geschäftsleitung | Geschäftsleitung (`management`) | Office | `gl@k-baumann.example` | `baumann1` |
+| 1023 | Thomas Brunner | Administrator (`admin`) | Office | `thomas.brunner@k-baumann.example` | `baumann1` |
+| 1009 | Jonas Wimmer | Facharbeiter, **Zugang gesperrt** (zum Testen der Sperre) | – | – | `baumann1` |
+| 1008 | Florin Popescu | Helfer **ohne Handy**, kein Konto (PIN folgt) | – | – | – |
 
 Weitere Facharbeiter für die Kolonne: 1004 Andrzej Nowak, 1005 Tomislav Marić, 1006 Peter Huber, 1007 Ali Yılmaz,
 1010 Kemal Aydın, 1011 Lukas Berger, 1013 Burak Demir, 1014 Sven Hofmann, 1015 Marco Lehner, 1016 Dragan Petrović.
 Jedes Konto hat schon eine E-Mail-Adresse nach dem Muster `vorname.nachname@k-baumann.example` für die kommende
 Office-Anmeldung per E-Mail. Nach fünf falschen Passwörtern ist ein Konto 15 Minuten gesperrt; der Befehl hebt das auf.
+
+#### 2. Faktor im Office: der 6-stellige Code
+
+Alle Testuser mit Office-Recht haben denselben festen Schlüssel `JBSWY3DPEHPK3PXP`. Der Code hängt nur von diesem
+Schlüssel und der Uhrzeit ab, er gilt 30 Sekunden.
+
+**Lokal:** den aktuellen Code zeigt
+
+```bash
+docker compose exec php bin/console tempo:dev:totp-code
+```
+
+**Testinstanz (Mittwald):** Dort läuft die API in `prod`, der Befehl verweigert das und die Dev-Pakete fehlen.
+Muss er auch nicht: Der Code ist derselbe wie lokal. Also einfach den Befehl oben im lokalen php-Container ausführen
+und den Code auf https://tempo-office.p-yt27xz.project.space/office/ eingeben (die Uhr des Rechners muss stimmen).
+Voraussetzung: Die Testuser wurden auf der Testinstanz mit `tempo:dev:seed-test-users` angelegt, wie unter
+[Datenbank](#datenbank) beschrieben, mit dem `TOTP_ENCRYPTION_KEY` vom Server.
+
+**Bequemer, für beide:** diesen QR-Code einmal mit der Authenticator-App scannen (Google Authenticator, Microsoft
+Authenticator, 1Password …). Der Eintrag heißt „Tempo K. Baumann (Testuser)“ und zeigt lokal und auf der Testinstanz
+den passenden Code für alle Testuser mit Office-Recht. Scannen geht nicht? Den Schlüssel `JBSWY3DPEHPK3PXP` von Hand
+eintragen („Schlüssel manuell eingeben“, zeitbasiert).
+
+<img src="docs/howto/test-users-totp-qr.svg" alt="QR-Code mit dem festen TOTP-Schlüssel der Testuser" width="200" height="200">
+
+Nur für die Testuser. Echte Konten bekommen bei der ersten Office-Anmeldung ihren eigenen Schlüssel mit QR-Code.
 
 ### Echter Zugang wie im Go-Live (Brief mit Einmal-Passwort)
 
@@ -240,7 +259,7 @@ grün ist, kopiert rsync die Pakete nach Mittwald:
 
 - API → `/home/p-yt27xz/html/tempo-api` (danach auf dem Server: `.env.local` ergänzen, Cache, Migrationen)
 - PWA → `/home/p-yt27xz/html/tempo-app` (`https://tempo-app.p-yt27xz.project.space`)
-- Office → `/home/p-yt27xz/html/tempo-office` (`https://tempo-office.p-yt27xz.project.space`, leitet auf `/office/`)
+- Office → `/home/p-yt27xz/html/tempo-office` (`https://tempo-office.p-yt27xz.project.space/office/`, die Wurzel leitet auf `/office/`)
 
 Ausgelöst wird der Deploy mit [`deployment.sh`](deployment.sh):
 

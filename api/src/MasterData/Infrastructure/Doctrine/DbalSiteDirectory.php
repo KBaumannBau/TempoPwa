@@ -39,6 +39,20 @@ final readonly class DbalSiteDirectory implements SiteDirectory
         return $this->select('s.id = :id', ['id' => $siteId], 's.cost_center')[0] ?? null;
     }
 
+    public function responsibleFor(string $personId, string $siteRole): array
+    {
+        if (!Uuid::isValid($personId)) {
+            return [];
+        }
+
+        return $this->select(
+            's.archived_at IS NULL AND EXISTS (SELECT 1 FROM tempo.person_site_role a WHERE a.site_id = s.id AND a.person_id = :person AND a.role = :role
+                AND a.valid_from <= current_date AND (a.valid_to IS NULL OR a.valid_to >= current_date))',
+            ['person' => $personId, 'role' => $siteRole],
+            's.cost_center DESC',
+        );
+    }
+
     public function withRole(string ...$roles): array
     {
         $rows = $this->connection->fetchAllAssociative(
@@ -63,7 +77,7 @@ final readonly class DbalSiteDirectory implements SiteDirectory
     {
         $rows = $this->connection->fetchAllAssociative(
             'SELECT s.id, s.cost_center, s.street, s.postal_code_city, s.description, s.location_check,
-                    s.latitude IS NOT NULL AS located, s.archived_at,
+                    s.latitude IS NOT NULL AS located, s.archived_at, s.planned_hours,
                     '.\sprintf(self::RESPONSIBLE, 'site_manager').' AS site_manager,
                     '.\sprintf(self::RESPONSIBLE, 'site_foreman').' AS site_foreman
                FROM tempo.site s WHERE '.$where.' ORDER BY '.$order,
@@ -81,6 +95,7 @@ final readonly class DbalSiteDirectory implements SiteDirectory
             self::person($row['site_manager']),
             self::person($row['site_foreman']),
             self::optional($row['archived_at']),
+            is_numeric($row['planned_hours']) ? (float) $row['planned_hours'] : null,
         ), $rows);
     }
 

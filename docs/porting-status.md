@@ -124,7 +124,7 @@ Vier-Augen-Regeln setzt der Server durch.
 | [ ] | `/p/helfer` | Helfer- und NU-Stunden eintragen | `screens/polier/Kolonne.tsx` · `PHelfer` |
 | [ ] | `/p/ausfall` | Ausfall (Schlechtwetter u. a.) | `screens/polier/Kolonne.tsx` · `PAusfall` |
 | [ ] | `/p/kolonne` | Kolonne | `screens/polier/Kolonne.tsx` · `PKolonne` |
-| [ ] | `/pc/polier` | PC: Übersicht Polier | `screens/pc/Leitung.tsx` · `PcPolier` |
+| [~] | `/pc/polier` | PC: Übersicht Polier – Office `/site-foreman` (`office/src/screens/office/Overview.tsx`, `GET /api/office/site-foreman/overview`): „Meine Baustellen“ mit Bauleiter, Polier, Soll. Fehlt: Ist, Verbrauch, Vorschau, Kacheln (`tempo-pl6.12`), disponiert (Phase 5), Krank-Anrufe | `screens/pc/Leitung.tsx` · `PcPolier` |
 | [ ] | `/pc/polier/freigabe` | PC: Freigabe Polier | `screens/pc/Leitung.tsx` · `PcPolierFreigabe` |
 | [ ] | `/pc/polier/helfer` | PC: Helfer und NU | `screens/pc/Leitung.tsx` · `PcPolierHelfer` |
 
@@ -138,7 +138,7 @@ Vier-Augen-Regeln setzt der Server durch.
 | [ ] | `/b/tag/:id/zurueck` | zurück an den Polier (Grund Pflicht) | `screens/bau/Bauleitung.tsx` · `BZurueck` |
 | [ ] | `/b/gegenzeichnen` | Helfer- und NU-Stunden gegenzeichnen | `screens/bau/Bauleitung.tsx` · `BGegenzeichnen` |
 | [ ] | `/b/meine-zeit` | eigene Zeit an die Oberbauleitung | `screens/bau/Bauleitung.tsx` · `BMeineZeit` |
-| [ ] | `/pc/bl` | PC: Übersicht Bauleitung | `screens/pc/Leitung.tsx` · `PcBl` |
+| [~] | `/pc/bl` | PC: Übersicht Bauleitung – Office `/site-manager` (`GET /api/office/site-manager/overview`): „Meine Baustellen“. Fehlt: Ist-Stunden, „Mein eigener Tag“ an die Oberbauleitung (`tempo-pl6.12`), Krank-Anrufe | `screens/pc/Leitung.tsx` · `PcBl` |
 | [ ] | `/pc/bl/freigabe` | PC: Freigabe | `screens/pc/Leitung.tsx` · `PcBlFreigabe` |
 | [ ] | `/pc/bl/gegenzeichnen` | PC: Gegenzeichnen | `screens/pc/Leitung.tsx` · `PcBlGegenzeichnen` |
 | [ ] | `/pc/bl/widersprueche` | PC: Widersprüche entscheiden | `screens/pc/Leitung.tsx` · `PcBlWidersprueche` |

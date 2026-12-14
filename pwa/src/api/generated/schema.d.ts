@@ -453,6 +453,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/office/site-foreman/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Overview of the site foreman: his active sites (responsible site foreman today)
+         * @description Overview of the site foreman: his active sites (responsible site foreman today)
+         */
+        get: operations["office_site_foreman_overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/office/site-manager/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Overview of the site manager: his active sites (site manager today)
+         * @description Overview of the site manager: his active sites (site manager today)
+         */
+        get: operations["office_site_manager_overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/office/sites": {
         parameters: {
             query?: never;
@@ -998,6 +1038,19 @@ export interface components {
             code: string;
         };
         /**
+         * @description Overview of the site foreman and the site manager in the office (TempoVibe PcPolier /pc/polier, PcBl /pc/bl): the
+         *     own active sites. Hours, open days and the crew of today follow with the hours chain (tempo-pl6.12).
+         */
+        OfficeOverview: {
+            /**
+             * @description Day of the overview in German time (Y-m-d)
+             * @example 2026-12-14
+             */
+            today: string;
+            /** @description Own active sites, by cost center descending */
+            sites: components["schemas"]["OverviewSiteView"][];
+        };
+        /**
          * @description Sites in the office (TempoVibe /pc/baustellen with the tab archive): right sites.manage. A new site can be chosen
          *     in the app at once; an archived one cannot.
          */
@@ -1157,6 +1210,21 @@ export interface components {
             role: string;
             /** @description Cost center and description of the site */
             site: string;
+        };
+        OverviewSiteView: {
+            id: string;
+            /** @example 2417 */
+            costCenter: string;
+            street: string | null;
+            /** @example 84028 Landshut */
+            postalCodeCity: string | null;
+            /** @description Baumaßnahme */
+            description: string | null;
+            siteManager: components["schemas"]["SitePersonView"] | null;
+            /** @description Responsible site foreman, can be a foreman */
+            siteForeman: components["schemas"]["SitePersonView"] | null;
+            /** @description Planned wage hours (Soll), null = no target */
+            plannedHours: number | null;
         };
         Password: {
             /**
@@ -3380,6 +3448,136 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error. The body (application/problem+json) holds requestId; quote it when reporting the error. */
+            500: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    office_site_foreman_overview: {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @description Optional correlation id chosen by the client (8–128 characters A–Z a–z 0–9 . _ : -), e.g. a UUID per call. Missing or invalid: the server creates one. Returned in the response header X-Request-Id and in error responses as requestId.
+                 * @example 01938f3e-7c1a-7b2e-9f00-3c2d1e0a4b5c
+                 */
+                "X-Request-Id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OfficeOverview resource */
+            200: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfficeOverview"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unexpected error. The body (application/problem+json) holds requestId; quote it when reporting the error. */
+            500: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    office_site_manager_overview: {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @description Optional correlation id chosen by the client (8–128 characters A–Z a–z 0–9 . _ : -), e.g. a UUID per call. Missing or invalid: the server creates one. Returned in the response header X-Request-Id and in error responses as requestId.
+                 * @example 01938f3e-7c1a-7b2e-9f00-3c2d1e0a4b5c
+                 */
+                "X-Request-Id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OfficeOverview resource */
+            200: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfficeOverview"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
                 };
             };
             /** @description Unexpected error. The body (application/problem+json) holds requestId; quote it when reporting the error. */

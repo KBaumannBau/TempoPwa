@@ -12,6 +12,9 @@ interface SiteDirectory
 
     public function find(string $siteId): ?SiteSummary;
 
+    /** @return list<SiteSummary> active sites where the person is responsible today in the role on the site, by cost center descending */
+    public function responsibleFor(string $personId, string $siteRole): array;
+
     /** @return list<SitePerson> people with the company-wide role today (e.g. site_manager; site_foreman and foreman) */
     public function withRole(string ...$roles): array;
 }

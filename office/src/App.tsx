@@ -4,6 +4,7 @@ import { SessionProvider, useSession } from './auth/session';
 import { NAV, can, startPath } from './navigation';
 import { Login } from './screens/Login';
 import { Admin, AdminRights } from './screens/office/Admin';
+import { SiteForemanOverview, SiteManagerOverview } from './screens/office/Overview';
 import { NoPages, Planned } from './screens/office/Planned';
 import { Sites, SitesArchive } from './screens/office/Sites';
 import { Staff } from './screens/office/Staff';
@@ -16,6 +17,8 @@ import { Staff } from './screens/office/Staff';
 const PAGES: Partial<Record<string, ReactNode>> = {
   '/admin': <Admin />,
   '/admin/rights': <AdminRights />,
+  '/site-foreman': <SiteForemanOverview />,
+  '/site-manager': <SiteManagerOverview />,
   '/staff': <Staff />,
   '/sites': <Sites />,
   '/sites/archive': <SitesArchive />,

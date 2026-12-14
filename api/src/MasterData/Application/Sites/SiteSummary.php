@@ -18,6 +18,8 @@ final readonly class SiteSummary
         public ?SitePerson $siteManager,
         public ?SitePerson $siteForeman,
         public ?string $archivedAt,
+        /** Planned wage hours of the site (Soll), null = none */
+        public ?float $plannedHours = null,
     ) {
     }
 }
