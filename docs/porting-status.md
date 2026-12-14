@@ -95,9 +95,9 @@ Vier-Augen-Regeln setzt der Server durch.
 
 | | Pfad | Bildschirm | Quelle |
 |---|---|---|---|
-| [ ] | `/ma/heute` | Heute: stempeln (Beginn, Pause, Weiter, Wechsel, Ende, Raucherpause mit einem Tipp), Hinweis „Arbeitsende fehlt“, offline mit Warteschlange. Büro und Einkauf kommen aus dem Office über „Meine Zeit (Stempeln)“ hierher, GL und Admin nicht | `screens/ma/Stempeln.tsx` · `Heute` |
+| [~] | `/ma/heute` | Heute: stempeln (Beginn, Pause, Weiter, Wechsel, Ende, Raucherpause mit einem Tipp), Hinweis „Arbeitsende fehlt“, offline mit Warteschlange. Büro und Einkauf kommen aus dem Office über „Meine Zeit (Stempeln)“ hierher, GL und Admin nicht. Gebaut: `pwa/src/screens/worker/Today.tsx`, Warteschlange `pwa/src/sync/`, API `POST /api/mobile/clock-events`, `…/{id}/undo`, `GET /api/mobile/today` (Kontext `api/src/TimeTracking`). Fehlt: Standortvergleich (Ergebnis immer `none`), Tag prüfen und senden, Zuschläge, „Meine Zeit“ aus dem Office (`tempo-pl6.2`, `tempo-pl6.3`) | `screens/ma/Stempeln.tsx` · `Heute` |
 | [ ] | `/ma/standort` | Standortvergleich mit der Baustelle | `screens/ma/Stempeln.tsx` · `Standort` |
-| [ ] | `/ma/baustelle` | Baustelle wählen / wechseln | `screens/ma/Stempeln.tsx` · `BaustelleWaehlen` |
+| [x] | `/ma/baustelle` | Baustelle wählen / wechseln (`pwa/src/screens/worker/ChooseSite.tsx`; beim Arbeiten als Wechsel). Begründung bei fremder Baustelle kommt mit der Einteilung (Phase 5) | `screens/ma/Stempeln.tsx` · `BaustelleWaehlen` |
 | [ ] | `/ma/vergessen` | „Vergessen zu stempeln“ melden | `screens/ma/Stempeln.tsx` · `Vergessen` |
 | [ ] | `/ma/tag/:datum`, `/ma/tag/:datum/zuschlaege` | Tagesabschluss Schritt 1: Zuschläge | `screens/ma/Tag.tsx` · `TagAbschluss`, `Zuschlaege` |
 | [ ] | `/ma/tag/:datum/pruefen` | Schritt 2: Tag prüfen und senden | `screens/ma/Tag.tsx` · `TagPruefen` |
@@ -124,7 +124,7 @@ Vier-Augen-Regeln setzt der Server durch.
 | [ ] | `/p/helfer` | Helfer- und NU-Stunden eintragen | `screens/polier/Kolonne.tsx` · `PHelfer` |
 | [ ] | `/p/ausfall` | Ausfall (Schlechtwetter u. a.) | `screens/polier/Kolonne.tsx` · `PAusfall` |
 | [ ] | `/p/kolonne` | Kolonne | `screens/polier/Kolonne.tsx` · `PKolonne` |
-| [~] | `/pc/polier` | PC: Übersicht Polier – Office `/site-foreman` (`office/src/screens/office/Overview.tsx`, `GET /api/office/site-foreman/overview`): „Meine Baustellen“ mit Bauleiter, Polier, Soll. Fehlt: Ist, Verbrauch, Vorschau, Kacheln (`tempo-pl6.12`), disponiert (Phase 5), Krank-Anrufe | `screens/pc/Leitung.tsx` · `PcPolier` |
+| [~] | `/pc/polier` | PC: Übersicht Polier – Office `/site-foreman` (`office/src/screens/office/Overview.tsx`, `GET /api/office/site-foreman/overview`): „Meine Baustellen“ mit Bauleiter, Polier, Soll; „Kolonne heute“ (wer heute auf den eigenen Baustellen gestempelt hat, Stand, Beginn, gearbeitet). Fehlt: Ist, Verbrauch, Vorschau, Kacheln „Zu prüfen“ und „Rückfragen“ (`tempo-pl6.12`), disponiert (Phase 5), Krank-Anrufe | `screens/pc/Leitung.tsx` · `PcPolier` |
 | [ ] | `/pc/polier/freigabe` | PC: Freigabe Polier | `screens/pc/Leitung.tsx` · `PcPolierFreigabe` |
 | [ ] | `/pc/polier/helfer` | PC: Helfer und NU | `screens/pc/Leitung.tsx` · `PcPolierHelfer` |
 
@@ -138,7 +138,7 @@ Vier-Augen-Regeln setzt der Server durch.
 | [ ] | `/b/tag/:id/zurueck` | zurück an den Polier (Grund Pflicht) | `screens/bau/Bauleitung.tsx` · `BZurueck` |
 | [ ] | `/b/gegenzeichnen` | Helfer- und NU-Stunden gegenzeichnen | `screens/bau/Bauleitung.tsx` · `BGegenzeichnen` |
 | [ ] | `/b/meine-zeit` | eigene Zeit an die Oberbauleitung | `screens/bau/Bauleitung.tsx` · `BMeineZeit` |
-| [~] | `/pc/bl` | PC: Übersicht Bauleitung – Office `/site-manager` (`GET /api/office/site-manager/overview`): „Meine Baustellen“. Fehlt: Ist-Stunden, „Mein eigener Tag“ an die Oberbauleitung (`tempo-pl6.12`), Krank-Anrufe | `screens/pc/Leitung.tsx` · `PcBl` |
+| [~] | `/pc/bl` | PC: Übersicht Bauleitung – Office `/site-manager` (`GET /api/office/site-manager/overview`): „Meine Baustellen“, „Auf meinen Baustellen heute“ (Kolonne). Fehlt: Ist-Stunden, „Mein eigener Tag“ an die Oberbauleitung (`tempo-pl6.12`), Krank-Anrufe | `screens/pc/Leitung.tsx` · `PcBl` |
 | [ ] | `/pc/bl/freigabe` | PC: Freigabe | `screens/pc/Leitung.tsx` · `PcBlFreigabe` |
 | [ ] | `/pc/bl/gegenzeichnen` | PC: Gegenzeichnen | `screens/pc/Leitung.tsx` · `PcBlGegenzeichnen` |
 | [ ] | `/pc/bl/widersprueche` | PC: Widersprüche entscheiden | `screens/pc/Leitung.tsx` · `PcBlWidersprueche` |

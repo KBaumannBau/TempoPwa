@@ -9,10 +9,13 @@ import { More, NoPages } from './screens/More';
 import { Planned } from './screens/Planned';
 import { Registration } from './screens/Registration';
 import { SignedIn, Start } from './screens/Start';
+import { ChooseSite } from './screens/worker/ChooseSite';
+import { Today } from './screens/worker/Today';
 
 // Routes as in TempoVibe (src/App.tsx), with real, English paths instead of hash routing (navigation.tsx).
 // Screens are added chain by chain and replace Planned here, status: docs/porting-status.md.
 const BUILT: Record<string, ReactNode> = {
+  '/worker/today': <Today />,
   '/worker/more': <More />,
   '/site-foreman/more': <More />,
   '/site-manager/more': <More />,
@@ -35,6 +38,7 @@ const router = createBrowserRouter([
           { path: '/home', element: <Start /> },
           { path: '/no-pages', element: <NoPages /> },
           ...rolePages,
+          { path: '/worker/site', element: <ChooseSite /> },
         ],
       },
       { path: '*', element: <Navigate to="/" replace /> },

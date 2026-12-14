@@ -4,6 +4,66 @@
  */
 
 export interface paths {
+    "/api/mobile/clock-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Clock: start, pause (also smoking break), resume, switch site, end
+         * @description Idempotent by id. 409 `clock_event_conflict` (same id, other content); 422 `clock_event_in_future`, `site_required`, `site_invalid`, `client_time_invalid`.
+         */
+        post: operations["mobile_clock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mobile/clock-events/{id}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take back a running smoking break tapped by mistake (cancelled, not deleted)
+         * @description Take back a running smoking break tapped by mistake (cancelled, not deleted)
+         */
+        post: operations["mobile_clock_undo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mobile/today": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Own current work day with calculation, and the active sites
+         * @description Own current work day with calculation, and the active sites
+         */
+        get: operations["api_mobiletoday_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -813,6 +873,86 @@ export interface components {
                 [key: string]: "all" | "own_sites" | "self";
             };
         };
+        /**
+         * @description Clocking on the phone (TempoVibe /ma/heute, docs/pwa/offline.md): every tap is an event with an id from the phone.
+         *     Sending it again (outbox) answers with the stored event.
+         */
+        ClockEvent: {
+            id: string;
+            /** @example start */
+            kind: string;
+            /**
+             * Format: date-time
+             * @description Time on the phone (UTC)
+             */
+            clientTime: string;
+            /** Format: date-time */
+            receivedAt: string;
+            siteId: string | null;
+            smoking: boolean;
+            /**
+             * @description clocked, sent_later (from the outbox), added, foreman_no_phone, correction
+             * @example clocked
+             */
+            origin: string;
+            /** @description Work day (German time) the event belongs to */
+            workDate: string;
+            /** @description This row takes back another one (undo) */
+            replacesId: string | null;
+        };
+        /**
+         * @description Clocking on the phone (TempoVibe /ma/heute, docs/pwa/offline.md): every tap is an event with an id from the phone.
+         *     Sending it again (outbox) answers with the stored event.
+         */
+        "ClockEvent.ClockEventRequest": {
+            /**
+             * Format: uuid
+             * @description Id made on the phone (UUID v7); the same id twice is stored once
+             * @default
+             * @example 0193c8a4-6f1e-7a3b-9c2d-1e2f3a4b5c6d
+             */
+            eventId: string;
+            /**
+             * @default
+             * @enum {string}
+             */
+            kind: "start" | "pause" | "resume" | "switch" | "end";
+            /**
+             * @description Time on the phone when tapped, with offset
+             * @default
+             * @example 2026-12-14T06:58:00+01:00
+             */
+            clientTime: string;
+            /**
+             * Format: uuid
+             * @description Site; required for start and switch
+             */
+            siteId?: string | null;
+            /**
+             * @description Smoking break (only with pause): ends by itself after 5 minutes
+             * @default false
+             */
+            smoking: boolean;
+            /**
+             * @description Site chosen by hand instead of the planned one
+             * @default false
+             */
+            chosenByHand: boolean;
+            /** @description Reason for a site chosen by hand */
+            reason?: string | null;
+        };
+        /**
+         * @description Clocking on the phone (TempoVibe /ma/heute, docs/pwa/offline.md): every tap is an event with an id from the phone.
+         *     Sending it again (outbox) answers with the stored event.
+         */
+        "ClockEvent.UndoRequest": {
+            /**
+             * Format: uuid
+             * @description Id of the undo, made on the phone (idempotent)
+             * @default
+             */
+            eventId: string;
+        };
         /** @description Unprocessable entity */
         ConstraintViolation: {
             /** @default 422 */
@@ -864,6 +1004,45 @@ export interface components {
             readonly type?: string;
             readonly title?: string | null;
             readonly instance?: string | null;
+        };
+        CrewMemberView: {
+            personId: string;
+            firstName: string;
+            lastName: string;
+            /** @description Site now (last event), one of the own sites */
+            siteId: string;
+            /**
+             * @description working, pause, finished
+             * @example working
+             */
+            state: string;
+            /** Format: date-time */
+            start: string | null;
+            /** Format: date-time */
+            end: string | null;
+            /** @description Worked minutes until now */
+            workMinutes: number;
+            /** Format: date-time */
+            lastEventAt: string;
+            /** @description Not finished, and the shift is longer ago than it can last */
+            endMissing: boolean;
+        };
+        DayEventView: {
+            id: string;
+            /**
+             * @description start, pause, resume, switch, end
+             * @example start
+             */
+            kind: string;
+            /**
+             * Format: date-time
+             * @description Time on the phone (UTC)
+             */
+            clientTime: string;
+            siteId: string | null;
+            smoking: boolean;
+            /** @description clocked, sent_later, added, foreman_no_phone, correction */
+            origin: string;
         };
         /** @description A representation of common errors. */
         Error: {
@@ -1039,7 +1218,7 @@ export interface components {
         };
         /**
          * @description Overview of the site foreman and the site manager in the office (TempoVibe PcPolier /pc/polier, PcBl /pc/bl): the
-         *     own active sites. Hours, open days and the crew of today follow with the hours chain (tempo-pl6.12).
+         *     own active sites and who clocked on them today. Hours and open days follow with the hours chain (tempo-pl6.12).
          */
         OfficeOverview: {
             /**
@@ -1049,6 +1228,8 @@ export interface components {
             today: string;
             /** @description Own active sites, by cost center descending */
             sites: components["schemas"]["OverviewSiteView"][];
+            /** @description Who clocked today on the own sites, by last name */
+            crew: components["schemas"]["CrewMemberView"][];
         };
         /**
          * @description Sites in the office (TempoVibe /pc/baustellen with the tab archive): right sites.manage. A new site can be chosen
@@ -1233,6 +1414,17 @@ export interface components {
              */
             newPassword: string;
         };
+        PauseView: {
+            /** Format: date-time */
+            from: string;
+            /**
+             * Format: date-time
+             * @description null = running
+             */
+            to: string | null;
+            minutes: number;
+            smoking: boolean;
+        };
         /** @description Public holidays in Bavaria for calendars, target hours and requests (same list in both apps). */
         PublicHoliday: {
             /**
@@ -1309,6 +1501,16 @@ export interface components {
             otpauthUri: string;
             /** @description QR code as SVG markup */
             qrCodeSvg: string;
+        };
+        SiteChoiceView: {
+            id: string;
+            /** @example 25050 */
+            costCenter: string;
+            street: string | null;
+            /** @example 84028 Landshut */
+            postalCodeCity: string | null;
+            /** @description Name of the responsible site foreman */
+            siteForeman: string | null;
         };
         SitePersonView: {
             personId: string;
@@ -1500,6 +1702,57 @@ export interface components {
             event: string | null;
             changes: components["schemas"]["TechnicalLogChange"][];
         };
+        /**
+         * @description The own day for the clock screen (TempoVibe /ma/heute) and the read model of the phone (docs/pwa/offline.md):
+         *     the valid events, the calculation of the server and the sites to choose. The phone adds events from its outbox
+         *     as a preview until they are confirmed.
+         */
+        Today: {
+            /** @description Today in German time (Y-m-d) */
+            today: string;
+            /**
+             * Format: date-time
+             * @description Server time of the answer (clock difference of the phone)
+             */
+            serverTime: string;
+            firstName: string;
+            /** @description wage_earner, salaried, apprentice */
+            employmentType: string;
+            /** @description Date of the current work day (the day before for a shift over midnight) */
+            workDate: string;
+            /** @example open */
+            status: string;
+            /**
+             * @description off, working, pause, finished
+             * @example working
+             */
+            state: string;
+            /** Format: date-time */
+            start: string | null;
+            /** Format: date-time */
+            end: string | null;
+            workMinutes: number;
+            pauseMinutes: number;
+            /** @description Pause blocks of at least 15 minutes (§ 4 ArbZG) */
+            legalPauseMinutes: number;
+            /** @description Missing legal pause deducted at the end */
+            autoPauseMinutes: number;
+            /**
+             * Format: date-time
+             * @description Planned end of a running smoking break
+             */
+            smokingEndsAt: string | null;
+            /** @description Current site (last event with a site) */
+            siteId: string | null;
+            /** @description Site of the last clock event of the person (proposal for the start) */
+            lastSiteId: string | null;
+            events: components["schemas"]["DayEventView"][];
+            pauses: components["schemas"]["PauseView"][];
+            /** @description Active sites, by cost center descending */
+            sites: components["schemas"]["SiteChoiceView"][];
+            /** @description Earlier days of the last 10 where the end is missing */
+            endMissingDates: string[];
+        };
         WorkingTimeView: {
             /** @description Y-m-d */
             validFrom: string;
@@ -1544,6 +1797,273 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    mobile_clock: {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @description Optional correlation id chosen by the client (8–128 characters A–Z a–z 0–9 . _ : -), e.g. a UUID per call. Missing or invalid: the server creates one. Returned in the response header X-Request-Id and in error responses as requestId.
+                 * @example 01938f3e-7c1a-7b2e-9f00-3c2d1e0a4b5c
+                 */
+                "X-Request-Id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The new ClockEvent resource */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClockEvent.ClockEventRequest"];
+            };
+        };
+        responses: {
+            /** @description ClockEvent resource created */
+            201: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClockEvent"];
+                };
+            };
+            /** @description Invalid input */
+            400: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Same id with other content */
+            409: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not taken */
+            422: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["ConstraintViolation.jsonld"];
+                    "application/problem+json": components["schemas"]["ConstraintViolation"];
+                    "application/json": components["schemas"]["ConstraintViolation"];
+                };
+            };
+            /** @description Unexpected error. The body (application/problem+json) holds requestId; quote it when reporting the error. */
+            500: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    mobile_clock_undo: {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @description Optional correlation id chosen by the client (8–128 characters A–Z a–z 0–9 . _ : -), e.g. a UUID per call. Missing or invalid: the server creates one. Returned in the response header X-Request-Id and in error responses as requestId.
+                 * @example 01938f3e-7c1a-7b2e-9f00-3c2d1e0a4b5c
+                 */
+                "X-Request-Id"?: string;
+            };
+            path: {
+                /** @description ClockEvent identifier */
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** @description The new ClockEvent resource */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClockEvent.UndoRequest"];
+            };
+        };
+        responses: {
+            /** @description ClockEvent resource created */
+            201: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClockEvent"];
+                };
+            };
+            /** @description Invalid input */
+            400: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description clock_event_not_found */
+            404: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description smoking_break_not_undoable or clock_event_conflict */
+            409: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description An error occurred */
+            422: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["ConstraintViolation.jsonld"];
+                    "application/problem+json": components["schemas"]["ConstraintViolation"];
+                    "application/json": components["schemas"]["ConstraintViolation"];
+                };
+            };
+            /** @description Unexpected error. The body (application/problem+json) holds requestId; quote it when reporting the error. */
+            500: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    api_mobiletoday_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @description Optional correlation id chosen by the client (8–128 characters A–Z a–z 0–9 . _ : -), e.g. a UUID per call. Missing or invalid: the server creates one. Returned in the response header X-Request-Id and in error responses as requestId.
+                 * @example 01938f3e-7c1a-7b2e-9f00-3c2d1e0a4b5c
+                 */
+                "X-Request-Id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Today resource */
+            200: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Today"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unexpected error. The body (application/problem+json) holds requestId; quote it when reporting the error. */
+            500: {
+                headers: {
+                    /** @description Correlation id of this request (the one sent by the client or a new one). Same value as requestId in error responses, in the API logs and in the audit log. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     api_health_get: {
         parameters: {
             query?: never;

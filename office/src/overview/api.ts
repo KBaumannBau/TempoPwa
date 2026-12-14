@@ -6,6 +6,7 @@ import { call } from '../auth/api';
 type Schemas = components['schemas'];
 export type Overview = Schemas['OfficeOverview'];
 export type OverviewSite = Schemas['OverviewSiteView'];
+export type CrewMember = Schemas['CrewMemberView'];
 
 export const overviewApi = {
   siteForeman: () => call<Overview>('GET', '/api/office/site-foreman/overview'),

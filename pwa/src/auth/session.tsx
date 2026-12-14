@@ -10,6 +10,7 @@ import { language, syncLanguage, tx } from '../i18n';
 import { useOnline } from '../offline/online';
 import type { Account } from './account';
 import { authApi, type Rejection } from './api';
+import { clearClock } from '../sync/clock';
 import { clearAll, read, remove, write } from './storage';
 import { createVault, openVault, recordServerContact } from './vault';
 
@@ -68,9 +69,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     syncLanguage(account.language);
   }, []);
 
-  /** Delete everything on the phone: account, vault (later also read model and outbox) */
+  /** Delete everything on the phone: account, vault, read model and outbox (docs/pwa/offline.md, section 6) */
   const wipe = useCallback(async (reason?: SignedOutReason) => {
-    await clearAll();
+    await Promise.all([clearAll(), clearClock()]);
     setSession({ state: 'signed_out', reason });
   }, []);
 

@@ -1,12 +1,12 @@
 // Übersicht of the site foreman and the site manager at the PC (TempoVibe screens/pc/Leitung.tsx, PcPolier, PcBl):
-// the own active sites from the master data. Hours, open days, the crew of today and the own day come with the
-// hours chain (tempo-pl6.12) and are shown as "kommt mit Phase 2" until then.
+// the own active sites from the master data and the crew of today from the clock events. Hours, open days and the
+// own day come with the hours chain (tempo-pl6.12) and are shown as "kommt mit Phase 2" until then.
 
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { OfficePage } from '../../components/OfficePage';
 import { hours, InfoButton, useToast } from '../../components/Controls';
-import { overviewApi, type Overview, type OverviewSite } from '../../overview/api';
+import { overviewApi, type CrewMember, type Overview, type OverviewSite } from '../../overview/api';
 import type { SitePerson } from '../../sites/api';
 import { useAdminCall } from './Admin';
 
@@ -49,6 +49,43 @@ function SitesTable({ sites }: { sites: OverviewSite[] | null }) {
   );
 }
 
+const clockTime = (iso: string | null) => (iso ? new Date(iso).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '–');
+const workTime = (minutes: number) => `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')} h`;
+
+function CrewState({ member }: { member: CrewMember }) {
+  if (member.endMissing) return <span className="pill red" title="Seit über 16 Stunden kein Arbeitsende">Ende fehlt</span>;
+  if (member.state === 'working') return <span className="pill green">arbeitet</span>;
+  if (member.state === 'pause') return <span className="pill orange">Pause</span>;
+  return <span className="pill">Feierabend</span>;
+}
+
+/** Who clocked in today on the own sites (live from the phones; the site is the one of the last clock event) */
+function CrewTable({ crew, sites }: { crew: CrewMember[] | null; sites: OverviewSite[] | null }) {
+  const site = (id: string) => sites?.find((s) => s.id === id);
+  return (
+    <div className="ctable-wrap"><table className="ctable">
+      <thead><tr><th>Mitarbeiter</th><th>Baustelle</th><th>Stand</th><th className="num">Beginn</th><th className="num">Ende</th><th className="num">gearbeitet</th></tr></thead>
+      <tbody>
+        {crew === null && <tr><td colSpan={6} className="quiet">Einen Moment …</td></tr>}
+        {crew?.length === 0 && <tr><td colSpan={6} className="quiet">Heute hat auf deinen Baustellen noch niemand gestempelt.</td></tr>}
+        {crew?.map((m) => {
+          const s = site(m.siteId);
+          return (
+            <tr key={m.personId}>
+              <td>{m.lastName}, {m.firstName}</td>
+              <td className="short">{s ? `${s.costCenter} ${s.street ?? ''}` : '–'}</td>
+              <td><CrewState member={m} /></td>
+              <td className="num">{clockTime(m.start)}</td>
+              <td className="num">{clockTime(m.end)}</td>
+              <td className="num">{workTime(m.workMinutes)}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table></div>
+  );
+}
+
 function Later() {
   return <p className="quiet">Ist-Stunden, Verbrauch und Vorschau kommen mit Phase 2 (Stunden-Kette), „disponiert“ mit der Disposition (Phase 5).</p>;
 }
@@ -56,10 +93,12 @@ function Later() {
 export function SiteForemanOverview() {
   const { toast, overview } = useOverview(overviewApi.siteForeman);
   const sites = overview?.sites ?? null;
+  const crew = overview?.crew ?? null;
+  const onSite = crew?.filter((m) => m.state !== 'finished').length ?? 0;
   return (
     <OfficePage title="Übersicht" path={`Polier › Übersicht${overview ? ` · ${dayText(overview.today)}` : ''}`}
       bar={<>
-        <span className="quiet">{sites?.length ?? 0} Baustellen</span>
+        <span className="quiet">{sites?.length ?? 0} Baustellen · Kolonne heute {crew?.length ?? 0} Personen</span>
         <span className="push" />
         <InfoButton title="Erklärung Übersicht Polier">
           <span>Du siehst nur deine Baustellen und deine Kolonne. Keine Löhne einzelner Kollegen, keine Standortdaten.</span>
@@ -69,9 +108,10 @@ export function SiteForemanOverview() {
       {toast}
       <div className="office-grid">
         <Link to="/site-foreman/approval" className="kpi"><span className="label">Zu prüfen</span><span className="value">–</span><span className="small">Tage bei dir · {LATER}</span></Link>
-        <div className="kpi"><span className="label">Kolonne heute</span><span className="value">–</span><span className="small">Personen auf {sites?.length ?? 0} Baustellen · {LATER}</span></div>
+        <div className="kpi"><span className="label">Kolonne heute</span><span className="value">{crew?.length ?? '–'}</span><span className="small">Personen auf {sites?.length ?? 0} Baustellen · {onSite} gerade da</span></div>
         <div className="kpi"><span className="label">Offene Rückfragen</span><span className="value">–</span><span className="small">Widersprüche gegen Korrekturen (entscheidet der Bauleiter) · {LATER}</span></div>
       </div>
+      <section className="office-card"><h2>Kolonne heute</h2><CrewTable crew={crew} sites={sites} /><p className="quiet">Stand beim Öffnen der Seite. Der Mitarbeiter stempelt am Handy; ohne Netz kommen seine Stempelungen nach, sobald er wieder Netz hat.</p></section>
       <section className="office-card"><h2>Meine Baustellen</h2><SitesTable sites={sites} /><Later /></section>
     </OfficePage>
   );
@@ -94,6 +134,7 @@ export function SiteManagerOverview() {
       </>}>
       {toast}
       <section className="office-card"><h2>Meine Baustellen</h2><SitesTable sites={sites} /><Later /></section>
+      <section className="office-card"><h2>Auf meinen Baustellen heute</h2><CrewTable crew={overview?.crew ?? null} sites={sites} /></section>
       <section className="office-card">
         <h2>Mein eigener Tag{overview ? `: ${dayText(overview.today)}` : ''}</h2>
         <p className="quiet">Stempeln und „Tag an die Oberbauleitung senden“ {LATER}.</p>

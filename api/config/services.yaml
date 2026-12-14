@@ -15,6 +15,7 @@ services:
             - '../src/*/Api/Resource/'
             - '../src/*/Application/{LoginCommand,LoginResult,SetPasswordCommand,RegistrationTicket,RegistrationChannel,OfficeLoginResult,AuthenticatedDevice,Profile,IssuedLetter,CheckedCredentials,OfficeSignIn}.php'
             - '../src/Kernel.php'
+            - '../src/TimeTracking/Application/{NewClockEvent,StoredClockEvent,ClockRejected,TodaySnapshot,CrewMember}.php'
 
     # Ports of the access context
     App\Access\Domain\AccountRepository: '@App\Access\Infrastructure\Doctrine\DoctrineAccountRepository'
@@ -45,6 +46,11 @@ services:
     App\MasterData\Domain\SiteRepository: '@App\MasterData\Infrastructure\Doctrine\DoctrineSiteRepository'
     App\MasterData\Domain\SiteAssignmentRepository: '@App\MasterData\Infrastructure\Doctrine\DoctrineSiteAssignmentRepository'
     App\MasterData\Application\Settings: '@App\MasterData\Infrastructure\Doctrine\DbalSettings'
+
+    # Ports of the time tracking context
+    App\TimeTracking\Application\ClockEventStore: '@App\TimeTracking\Infrastructure\Doctrine\DbalClockEventStore'
+    App\TimeTracking\Application\TodayReader: '@App\TimeTracking\Infrastructure\Doctrine\DbalTodayReader'
+    App\TimeTracking\Application\CrewReader: '@App\TimeTracking\Infrastructure\Doctrine\DbalCrewReader'
 
     App\Access\Infrastructure\Security\CacheLoginThrottle:
         arguments:
